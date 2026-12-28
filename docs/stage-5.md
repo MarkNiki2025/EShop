@@ -19,7 +19,7 @@ Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanSta
   - `GET /orders/:id`: items, total, status, cancel reason
   - SSE: stock changes and order status changes
 - Settle here: price in hryvnias or kopiykas, and the HTTP error shape.
-- **Choice A:** where the contract lives.
+- **Choice A:** where the contract lives. Mark chose Zod schemas in `shared/src/contracts`.
 
 ### 2. Data layer and mocks
 - TanStack Query provider, `src/shared/api` client, base URL from env, MSW with a few products. Mocks run only in development and are switched by env.
@@ -57,7 +57,7 @@ Needs `gateway` endpoints. The happy path comes in stage 3, cancellations and ti
 
 | | Question | Needed before | Suggestion |
 |---|---|---|---|
-| A | Contract as Zod schemas in `shared/src/contracts`, or a document in `docs/` | step 1 | Zod schemas: one source for both sides |
+| A | Contract as Zod schemas in `shared/src/contracts`, or a document in `docs/` | step 1 | chosen: Zod schemas |
 | B | Cart in Zustand + localStorage, or React Context | step 4 | Zustand, as in `delivery_food` |
 | C | Disabled button only, or also a unique key per checkout that the server checks | step 5 | both |
 
