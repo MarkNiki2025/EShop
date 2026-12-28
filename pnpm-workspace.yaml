@@ -10,6 +10,7 @@ engineStrict: true
 # Packages reference it as "zod": "catalog:". "strict" makes `pnpm add` enforce it.
 catalogMode: strict
 catalog:
+  "@biomejs/biome": ^2.6.12
   "@types/node": ^26.6.12
   typescript: ~6.0.3
   zod: ^4.6.7

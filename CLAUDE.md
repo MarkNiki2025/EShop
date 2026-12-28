@@ -18,7 +18,7 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 - Mark wants to understand the project, so teach as you go. He makes the design decisions.
 - Work in small steps. For each step, present the options with an in-depth explanation of each, and let Mark choose.
 - Before implementing something that uses a **new** concept, have Mark explain it in his own words. Check the explanation and correct mistakes first.
-- Do not ask again about concepts he has already explained correctly. So far: outbox publish order, how a pnpm workspace shares one package, and what Pino, Loki, Prometheus, Compose and Turborepo each do. Add to this list as he learns.
+- Do not ask again about concepts he has already explained correctly. So far: outbox publish order, how a pnpm workspace shares one package, what Pino, Loki, Prometheus, Compose and Turborepo each do, and why `import type` breaks NestJS injection. Add to this list as he learns.
 - If a choice is not settled in `docs/plan.md`, do not decide it yourself. Present the options and ask Mark.
 - If a library makes life simpler, use it.
 
@@ -81,4 +81,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 
 ## Commands
 
-None yet. Add them as stage 1 creates them.
+- `pnpm install`: install everything
+- `pnpm lint`: Biome check (lint and formatting); `pnpm format` applies the fixes
+
+Add more as stage 1 creates them.
