@@ -1,0 +1,8 @@
+@use "variables" as *;
+
+// Styles for screens from 768px and wider.
+@mixin tablet {
+  @media (min-width: $breakpoint-tablet) {
+    @content;
+  }
+}

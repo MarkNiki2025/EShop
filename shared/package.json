@@ -7,7 +7,8 @@
     "./contracts": {
       "types": "./dist/contracts/index.d.ts",
       "default": "./dist/contracts/index.js"
-    }
+    },
+    "./styles": "./src/styles/_index.scss"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
