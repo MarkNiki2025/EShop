@@ -54,7 +54,7 @@ Mark runs two threads and approved starting the scaffold on 2026-12-28.
 - `/health` with `@nestjs/terminus`: process is alive. Readiness checks for DB and Kafka come in stage 2.
 - `/metrics` with `@prometheus-io/client`: default Node.js metrics. The older `prom-client` is deprecated in its favour.
 - Done when: `curl` works for both endpoints and a log line carries the sent correlation id.
-- **Choice C:** keep this code in each service, or move it to a shared folder (for example `shared/src/service-kit`).
+- **Choice C:** keep this code in each service, or move it to a shared folder (for example `shared/src/backend-infra`).
 
 ### 7. Remaining five services
 - Repeat the approved `orders` skeleton for gateway, inventory, payments, notifications, monitoring. Each has its own port, not 4000 or 4001 (used by the frontend apps).
@@ -81,5 +81,5 @@ Mark runs two threads and approved starting the scaffold on 2026-12-28.
 |---|---|---|---|
 | A | Import `dist` or source | step 4 | chosen: `dist` |
 | B | Env validation library | step 5 | chosen: Zod |
-| C | Shared service code or copies | step 6 | chosen: `shared/src/service-kit` |
+| C | Shared service code or copies | step 6 | chosen: `shared/src/backend-infra` |
 | D | Shared or per-app SCSS base | step F1 | none yet, present options |

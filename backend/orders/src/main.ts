@@ -1,6 +1,7 @@
-import { createApp } from "./app.js";
-import { parseEnv } from "./infra/config/env.js";
+import { createApp, parseEnv } from "@eshop/shared/backend-infra";
+import { envSchema } from "@/infra/config/env.js";
+import { AppModule } from "./app.module.js";
 
-const env = parseEnv(process.env);
-const app = await createApp();
+const env = parseEnv(envSchema, process.env);
+const app = await createApp(AppModule);
 await app.listen(env.PORT);

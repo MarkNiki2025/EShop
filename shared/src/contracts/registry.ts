@@ -1,13 +1,11 @@
 import type { z } from "zod";
 
-/** Payload schemas by event type, then by version. */
 export type EventSchemas = Record<string, Record<number, z.ZodType>>;
 
 export type SchemaLookup =
   | { ok: true; schema: z.ZodType }
   | { ok: false; reason: "unknown_type" | "unknown_version"; message: string };
 
-/** Returns a result instead of throwing, so a consumer can send unknown events to the DLQ. */
 export function findPayloadSchema(
   schemas: EventSchemas,
   type: string,

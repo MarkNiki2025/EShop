@@ -59,7 +59,7 @@ Mark will run a frontend thread and a backend thread at the same time.
 - **Shared files** (`shared/**`, root configs, lockfile, `CLAUDE.md`, `docs/plan.md`): one thread changes them at a time, in a separate small commit merged first. The other thread then updates its branch.
 - **Contract first:** HTTP endpoints, SSE messages and error shapes are written down and approved by Mark before either side codes. Frontend works against mocks of that contract until the backend is ready.
 - **Contract change:** the thread that needs it stops, asks Mark, updates the contract, then messages the other thread.
-- **Git:** one branch and one git worktree (own folder) per thread, so they never edit the same working copy. Merge small and often.
+- **Git:** no worktrees (Mark's decision). All threads share one folder, so one thread edits at a time and nobody switches branches while another is working. Merge small and often.
 - **Status:** each thread keeps its own `docs/stage-N.md`, so a new thread can continue from it.
 - **Integration:** after both sides merge, one thread runs the flow end to end.
 

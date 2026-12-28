@@ -1,7 +1,3 @@
-# The build context is the repository root. Unlike .gitignore, patterns match
-# from the root only, so nested folders need the **/ prefix.
-
-# Installed and built inside the image
 **/node_modules
 **/.pnpm-store
 **/dist
@@ -12,12 +8,10 @@
 **/coverage
 **/*.tsbuildinfo
 
-# Never bake secrets into an image
 **/.env
 **/.env.*
 !**/.env.example
 
-# Not needed to build
 .git
 .gitignore
 **/*.log

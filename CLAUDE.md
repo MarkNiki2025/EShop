@@ -7,10 +7,23 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 ## Layout
 
 - `backend/<service>`: gateway, orders, inventory, payments, notifications, monitoring
-- `frontend/storefront`, `frontend/console`
-- `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), Kafka wrapper later
+- `frontend/storefront` (port 4000), `frontend/console` (port 4001)
+- `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), `@eshop/shared/backend-infra` (logs, `/health`, `/metrics`, env parsing, app start for every backend service), Kafka wrapper later. The frontend never imports `backend-infra`. SCSS spacing, breakpoints and mixins: `shared/src/styles`
 - `docker/`: Compose and infrastructure configs
 - `docs/`: short plans in English
+
+### Inside a backend service (same as Mark's Table project)
+
+- `src/api/<feature>`, `src/common`, `src/infra` (env, DB, Kafka), `src/internal`
+
+### Inside a frontend app (same as Mark's delivery_food project)
+
+- `src/app`: routes only
+- `src/screens/<name>/<Name>Screen.tsx`
+- `src/features`
+- `src/entities/<entity>/<entity>.{api,queries,types}.ts`
+- `src/components/ui`, `src/shared`, `src/styles` (each app keeps its own colors)
+- Imports go downward only. Alias: `@/`
 
 ## Working with Mark
 
@@ -18,7 +31,7 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 - Mark wants to understand the project, so teach as you go: short and plain, one idea at a time, with concrete examples from this repo (real files, commands, snippets). No analogies unless he asks. He makes the design decisions.
 - Work in small steps. For each step, present the options with an in-depth explanation of each, and let Mark choose.
 - Before implementing something that uses a **new** concept, have Mark explain it in his own words. Check the explanation and correct mistakes first.
-- Do not ask again about concepts he has already explained correctly. So far: outbox publish order, how a pnpm workspace shares one package, what Pino, Loki, Prometheus, Compose and Turborepo each do, why `import type` breaks NestJS injection, and what Turborepo takes from cache. Add to this list as he learns.
+- Do not ask again about concepts he has already explained correctly. So far: outbox publish order, how a pnpm workspace shares one package, what Pino, Loki, Prometheus, Compose and Turborepo each do, why `import type` breaks NestJS injection, what Turborepo takes from cache, why env is validated at startup, and how `correlationId` traces one order through the logs. Add to this list as he learns.
 - If a choice is not settled in `docs/plan.md`, do not decide it yourself. Present the options and ask Mark.
 - If a library makes life simpler, use it.
 
@@ -38,6 +51,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 - Saga rules are pure functions in `*.domain.ts`: no Nest, Kafka or DB imports.
 - Zod for events and frontend forms, class-validator for HTTP DTOs.
 - SCSS only. Tailwind is forbidden.
+- `sass` stays on 1.x: Next.js 16 does not support sass 2 yet.
 
 ### Kafka events
 
@@ -66,6 +80,8 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 
 ### Engineering conventions
 
+- **No comments in code**, ever: TypeScript, SCSS, tests, YAML, ignore files. Names must explain themselves. Explain in chat; record decisions in `docs/`.
+- **Imports:** `@/` points to `src` in every package. Use `@/...` across folders and `./` only inside the same folder. In `backend/**` and `shared/**` keep the `.js` ending; `tsc-alias` turns the alias into a real path after `tsc`.
 - **TypeScript:** `strict` everywhere. No `any`; treat external data as `unknown` until validated.
 - **Logs:** structured JSON through nestjs-pino, no `console.log`. Every request or event log line has `service` and `correlationId`.
 - **correlationId:** taken from the HTTP request or generated at the entry point, then copied into every event and restored by the consumer. `causationId` is the `id` of the event that caused this one.
@@ -74,6 +90,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 - **Health:** `/health` says the process is alive and does not check dependencies. DB and Kafka readiness is a separate check, from stage 2.
 - **HTTP errors:** use NestJS exceptions with correct 4xx/5xx codes. Log the details with `correlationId`; never return stack traces or DB errors to the client.
 - **Git:** branches are `type/short-name` (`feat/...`, `fix/...`, `chore/...`), because git forbids `:` in branch names. Commit and PR titles are `type: description`.
+- **One folder:** no git worktrees, Mark finds them confusing. All threads work in this folder: one thread edits at a time, and nobody switches branches while another thread may be working.
 
 ## Tests
 

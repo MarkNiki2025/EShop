@@ -13,7 +13,7 @@
   },
   "overrides": [
     {
-      "includes": ["backend/**"],
+      "includes": ["backend/**", "shared/src/backend-infra/**"],
       "javascript": {
         "parser": {
           "unsafeParameterDecoratorsEnabled": true
@@ -23,6 +23,9 @@
         "rules": {
           "style": {
             "useImportType": "off"
+          },
+          "complexity": {
+            "noStaticOnlyClass": "off"
           }
         }
       }

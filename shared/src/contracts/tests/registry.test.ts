@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { findPayloadSchema } from "../registry.js";
+import { findPayloadSchema } from "@/contracts/registry.js";
 
 const orderCreatedV1 = z.object({ orderId: z.string() });
 const schemas = { OrderCreated: { 1: orderCreatedV1 } };
@@ -21,7 +21,6 @@ describe("findPayloadSchema", () => {
     });
   });
 
-  // "constructor" exists on every JS object, so a plain lookup would find it.
   it.each(["OrderExploded", "constructor"])(
     "reports unknown type %s",
     (type) => {

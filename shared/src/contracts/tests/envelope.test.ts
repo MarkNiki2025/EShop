@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventEnvelopeSchema } from "../envelope.js";
+import { eventEnvelopeSchema } from "@/contracts/envelope.js";
 
 const validEnvelope = {
   id: "3f0c1a52-8f4e-4b7a-9c55-0d4a5b1f7e21",
