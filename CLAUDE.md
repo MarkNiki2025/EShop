@@ -15,10 +15,10 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 ## Working with Mark
 
 - Talk to Mark in Ukrainian. Files in the repo are in English and short; retell plans to him in Ukrainian in chat.
-- Mark wants to understand the project, so teach as you go. He makes the design decisions.
+- Mark wants to understand the project, so teach as you go: short and plain, one idea at a time, with concrete examples from this repo (real files, commands, snippets). No analogies unless he asks. He makes the design decisions.
 - Work in small steps. For each step, present the options with an in-depth explanation of each, and let Mark choose.
 - Before implementing something that uses a **new** concept, have Mark explain it in his own words. Check the explanation and correct mistakes first.
-- Do not ask again about concepts he has already explained correctly. So far: outbox publish order, how a pnpm workspace shares one package, what Pino, Loki, Prometheus, Compose and Turborepo each do, and why `import type` breaks NestJS injection. Add to this list as he learns.
+- Do not ask again about concepts he has already explained correctly. So far: outbox publish order, how a pnpm workspace shares one package, what Pino, Loki, Prometheus, Compose and Turborepo each do, why `import type` breaks NestJS injection, and what Turborepo takes from cache. Add to this list as he learns.
 - If a choice is not settled in `docs/plan.md`, do not decide it yourself. Present the options and ask Mark.
 - If a library makes life simpler, use it.
 
@@ -83,5 +83,6 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 
 - `pnpm install`: install everything
 - `pnpm lint`: Biome check (lint and formatting); `pnpm format` applies the fixes
+- `pnpm build`, `pnpm dev`, `pnpm typecheck`, `pnpm test`: run that script in every package through Turborepo
 
 Add more as stage 1 creates them.
