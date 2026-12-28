@@ -1,0 +1,8 @@
+@use "colors" as *;
+
+body {
+  margin: 0;
+  color: $text;
+  background: $background;
+  font-family: system-ui, sans-serif;
+}
