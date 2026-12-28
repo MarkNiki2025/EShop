@@ -1,0 +1,87 @@
+# EShop plan
+
+Event-driven shop on Kafka (trainee test task). Correctness under duplicates, delays and crashes beats feature count. Only decisions Mark approved are listed; open ones are at the end.
+
+## Layout (pnpm workspaces)
+
+- `backend/<service>`: NestJS: gateway, orders, inventory, payments, notifications, monitoring
+- `frontend/storefront`, `frontend/console`: Next.js, two separate apps
+- `shared/contracts`: event envelope + Zod event schemas
+- `shared/<name TBD>`: KafkaJS wrapper
+- `docker/`: Compose, Prometheus and Loki configs
+
+## Decisions
+
+- **Tooling:** pnpm, Turborepo, Biome. Compose runs containers; Turborepo runs dev/build/test/lint.
+- **Service code:** NestJS modules; saga rules are pure functions in `*.domain.ts` (no Nest, Kafka or DB imports).
+- **Boundaries:** Kafka is the only channel between services for order logic. One PostgreSQL database per service, no shared tables.
+- **DB:** Prisma + Prisma Migrate. Stock changes via raw SQL: `UPDATE ... WHERE stock >= qty`, row locks via `$queryRaw`.
+- **Kafka:** thin own `KafkaModule` over KafkaJS: manual offset commit after success only, retries with growing backoff, DLQ.
+- **Validation:** Zod for events and frontend forms, class-validator for backend HTTP DTOs.
+- **Frontend:** TanStack Query/Table, SCSS (no Tailwind), React Hook Form, Recharts, SSE for live updates.
+- **Logs/metrics:** nestjs-pino + AsyncLocalStorage; `/health` and `/metrics` everywhere. Prometheus + Loki, no Grafana: `frontend/console` shows the data through `monitoring` (PromQL, LogQL, Kafka admin).
+
+## Frontend and backend
+
+No calls in stage 1; they start with the storefront (stage 5).
+
+- Browser to backend: HTTP only. The frontend never touches Kafka or a database.
+- `storefront` talks only to `gateway`: requests over HTTP, live updates over SSE.
+- Order flow: POST to `gateway`, quick "accepted" response, services work through Kafka, status changes come back over SSE.
+- After a lost SSE connection the client reconnects and gets the current state.
+- `frontend/*` never imports `backend/*`. Shared types come from `shared/contracts`.
+
+## Events
+
+Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. One Zod schema per type+version. All start at v1; one event later gets v2 to demo and test migration. Unknown version goes to DLQ. Message key: `orderId`.
+
+| Topic | Events |
+|---|---|
+| orders.events | OrderCreated, OrderConfirmed, OrderCancelled |
+| inventory.events | StockReserved, StockReservationFailed, StockReleased |
+| payments.commands | PaymentRequested |
+| payments.events | PaymentSucceeded, PaymentFailed |
+| DLQ | messages that could not be processed |
+
+Happy path: OrderCreated, StockReserved, PaymentRequested, PaymentSucceeded, OrderConfirmed.
+
+## Outbox
+
+`src/outbox`: `outbox.service.ts` writes, `outbox.publisher.ts` sends. One DB transaction writes the order and the outbox row (`sent=false`). The publisher polls in row order, publishes to Kafka, THEN sets `sent=true`. A crash in between causes a duplicate, which idempotent consumers drop by unique `eventId`.
+
+## Parallel Claude threads
+
+Mark will run a frontend thread and a backend thread at the same time.
+
+- **When:** from stage 1, by Mark's decision. Stage 1 split is in [stage-1.md](stage-1.md). Feature work starts once the HTTP/SSE contract for the screen is agreed.
+- **Ownership:** frontend thread edits `frontend/**`; backend thread edits `backend/**` and `docker/**`.
+- **Shared files** (`shared/**`, root configs, lockfile, `CLAUDE.md`, `docs/plan.md`): one thread changes them at a time, in a separate small commit merged first. The other thread then updates its branch.
+- **Contract first:** HTTP endpoints, SSE messages and error shapes are written down and approved by Mark before either side codes. Frontend works against mocks of that contract until the backend is ready.
+- **Contract change:** the thread that needs it stops, asks Mark, updates the contract, then messages the other thread.
+- **Git:** one branch and one git worktree (own folder) per thread, so they never edit the same working copy. Merge small and often.
+- **Status:** each thread keeps its own `docs/stage-N.md`, so a new thread can continue from it.
+- **Integration:** after both sides merge, one thread runs the flow end to end.
+
+## Stages (draft order)
+
+1. Monorepo scaffold: see [stage-1.md](stage-1.md)
+2. Docker Compose, Kafka, PostgreSQL per service, migrations, one-command start
+3. Happy path + outbox
+4. Reliability: idempotency, retries, DLQ, 2 min payment timeout, compensations
+5. Storefront
+6. Console + monitoring + Prometheus/Loki
+7. Tests (real Kafka, 500-order chaos test) and README
+8. Kubernetes + Terraform
+
+## Open (Mark decides)
+
+- Exact stage order and boundaries; `monitoring` as its own stage or not
+- Gateway auth details; table schemas
+- Where the HTTP contract lives: OpenAPI generated from NestJS DTOs, or a hand-written document
+- `console` access: directly to `monitoring`, or through `gateway` (the brief names gateway as the HTTP entry for both apps)
+- How `gateway` gets catalog and order data to show, given Kafka-only communication (e.g. its own read model built from events)
+- KafkaJS: last release was Feb 2023. Confirm it, and check it against the chosen broker version, before stage 3
+- Payment arriving after the reservation expired; reservation TTL
+- Graceful shutdown; projection rebuild; how the chaos panel stops a service
+
+At the end of planning, remind Mark to study Kafka, microservice architecture and Turborepo in depth.

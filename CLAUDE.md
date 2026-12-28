@@ -1,0 +1,84 @@
+# EShop
+
+Event-driven shop on Kafka: 6 NestJS services, 2 Next.js apps, pnpm monorepo. Mark's trainee test task.
+
+Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md` before working. Current stage: 1, in progress.
+
+## Layout
+
+- `backend/<service>`: gateway, orders, inventory, payments, notifications, monitoring
+- `frontend/storefront`, `frontend/console`
+- `shared/*`: `contracts` (event envelope, Zod schemas), Kafka wrapper later
+- `docker/`: Compose and infrastructure configs
+- `docs/`: short plans in English
+
+## Working with Mark
+
+- Talk to Mark in Ukrainian. Files in the repo are in English and short; retell plans to him in Ukrainian in chat.
+- Mark wants to understand the project, so teach as you go. He makes the design decisions.
+- Work in small steps. For each step, present the options with an in-depth explanation of each, and let Mark choose.
+- Before implementing something that uses a **new** concept, have Mark explain it in his own words. Check the explanation and correct mistakes first.
+- Do not ask again about concepts he has already explained correctly. So far: outbox publish order, how a pnpm workspace shares one package, and what Pino, Loki, Prometheus, Compose and Turborepo each do. Add to this list as he learns.
+- If a choice is not settled in `docs/plan.md`, do not decide it yourself. Present the options and ask Mark.
+- If a library makes life simpler, use it.
+
+## Parallel threads
+
+Several Claude threads may work at once. Details are in "Parallel Claude threads" in `docs/plan.md`.
+
+- **Frontend thread** edits only `frontend/**`. **Backend thread** edits only `backend/**` and `docker/**`.
+- **Shared area:** `shared/**`, root configs, the lockfile, `CLAUDE.md`, `docs/plan.md`. Do not change it without Mark's approval, unless the current stage plan assigns that change to your thread.
+- One thread changes the shared area or installs dependencies at a time. Tell the other thread what changed.
+- Need something outside your area? Stop and ask. Do not work around it with a local copy of a contract.
+
+## Code rules
+
+- Services never call each other or share tables for order logic. Kafka only.
+- Services never import each other's code. Shared code goes in `shared/*`.
+- Saga rules are pure functions in `*.domain.ts`: no Nest, Kafka or DB imports.
+- Zod for events and frontend forms, class-validator for HTTP DTOs.
+- SCSS only. Tailwind is forbidden.
+
+### Kafka events
+
+- Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. Its schema lives in `shared/contracts`.
+- `eventId` means the envelope `id`: a UUID created once with the event. Retries and republishing keep the same `id`.
+- `aggregateId` means the entity the event is about: `orderId` in the order flow. It is carried in `payload`, not as an envelope field.
+- `occurredAt` is when the event happened (ISO 8601, UTC), not when it was published. Never use it for ordering.
+- Partition key: always `orderId`. Order is guaranteed only within one partition of one topic.
+- Validate with Zod both before publishing and after receiving. Never trust a parsed message without validation.
+- Names: events are PascalCase in the past tense (`StockReserved`); topics are `<domain>.events` or `<domain>.commands`.
+- Versioning: one schema per type + version, starting at 1. Never edit a version already in use: add a new one and keep the old one while anything can still read it. Unknown versions go to the DLQ.
+
+### Outbox
+
+- Write the business change and the outbox row in one DB transaction. Never publish to Kafka directly from business code.
+- Publish to Kafka first, then set `sent=true`. Never the other way round.
+- Delivery is at-least-once: a crash after publishing but before `sent=true` sends the same event again. This is expected, so every consumer must be idempotent.
+
+### Consumers
+
+- In one DB transaction: save the processed `eventId` (unique), apply the business change, and write any outbox rows. If the `eventId` already exists, skip the event.
+- Commit the offset only after that transaction commits, or after the message is safely in the DLQ.
+- Temporary errors (DB down, timeout): retry with growing backoff and a limit, then DLQ.
+- Poison messages (invalid JSON or schema, unknown type or version): straight to the DLQ, no retries. One bad message must not block the queue.
+- Keep the original message, error and attempt count in the DLQ, so it can be replayed safely with the same `eventId`.
+
+### Engineering conventions
+
+- **TypeScript:** `strict` everywhere. No `any`; treat external data as `unknown` until validated.
+- **Logs:** structured JSON through nestjs-pino, no `console.log`. Every request or event log line has `service` and `correlationId`.
+- **correlationId:** taken from the HTTP request or generated at the entry point, then copied into every event and restored by the consumer. `causationId` is the `id` of the event that caused this one.
+- **Secrets:** only in environment variables. Never commit `.env` or log secrets. Keep `.env.example` current, with fake values.
+- **Migrations:** Prisma Migrate only, one history per service, committed with the code that needs it. Never edit an applied migration.
+- **Health:** `/health` says the process is alive and does not check dependencies. DB and Kafka readiness is a separate check, from stage 2.
+- **HTTP errors:** use NestJS exceptions with correct 4xx/5xx codes. Log the details with `correlationId`; never return stack traces or DB errors to the client.
+
+## Tests
+
+- Fix every bug together with a test for it.
+- Otherwise test only what is likely to break, plus what the task brief requires. No component tests.
+
+## Commands
+
+None yet. Add them as stage 1 creates them.

@@ -1,0 +1,15 @@
+packages:
+  - backend/*
+  - frontend/*
+  - shared/*
+
+# Refuse to install on an unsupported Node.js version (see "engines" in package.json).
+engineStrict: true
+
+# One version of each dependency for the whole monorepo.
+# Packages reference it as "zod": "catalog:". "strict" makes `pnpm add` enforce it.
+catalogMode: strict
+catalog:
+  "@types/node": ^26.6.12
+  typescript: ~6.0.3
+  zod: ^4.6.7
