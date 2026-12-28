@@ -69,7 +69,7 @@ Mark will run a frontend thread and a backend thread at the same time.
 2. Docker Compose, Kafka, PostgreSQL per service, migrations, one-command start
 3. Happy path + outbox
 4. Reliability: idempotency, retries, DLQ, 2 min payment timeout, compensations
-5. Storefront
+5. Storefront: see [stage-5.md](stage-5.md). Part 1 runs on mocks in parallel with stages 2 to 4
 6. Console + monitoring + Prometheus/Loki
 7. Tests (real Kafka, 500-order chaos test) and README
 8. Kubernetes + Terraform

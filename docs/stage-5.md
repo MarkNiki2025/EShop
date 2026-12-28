@@ -1,0 +1,67 @@
+# Stage 5: storefront
+
+**Goal:** catalog with live stock, cart and checkout, order page with live status.
+
+Mark wants the frontend thread busy while the backend does stages 2 to 4, so this stage is split: part 1 runs now on mocked data, part 2 connects the real `gateway`.
+
+**Rules:** only `frontend/storefront/**`, except the contract files and new dependencies (Mark's OK first). One folder, no worktrees: start editing after the backend thread's step is committed, and only one thread edits at a time. One step = one review.
+
+Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanStack Query 5.109, React Hook Form 7.94, `@hookform/resolvers` 7.0, Zustand 5.1.
+
+## Part 1: on mocks (now)
+
+### 1. HTTP contract
+- Agree with Mark on requests, responses, error shape and SSE messages. The backend builds `gateway` to the same contract.
+- Draft to discuss:
+  - `GET /products`: list of `{ id, name, price, available }`
+  - `POST /orders`: `{ items: [{ productId, quantity }] }`, answers "accepted" with `orderId`
+  - `GET /orders`: my orders
+  - `GET /orders/:id`: items, total, status, cancel reason
+  - SSE: stock changes and order status changes
+- Settle here: price in hryvnias or kopiykas, and the HTTP error shape.
+- **Choice A:** where the contract lives.
+
+### 2. Data layer and mocks
+- TanStack Query provider, `src/shared/api` client, base URL from env, MSW with a few products. Mocks run only in development and are switched by env.
+- Done when: a test page shows products from `GET /products`, and turning mocks off gives a clear error.
+
+### 3. Catalog
+- `entities/product`, `screens/catalog`. Loading, error and empty states. Labels: in stock, few left, sold out. Responsive.
+
+### 4. Cart
+- `features/cart`: add, change quantity, remove, total. Survives a page reload.
+- Stock in the catalog is only a hint: the server decides at checkout.
+- **Choice B:** where the cart is stored.
+
+### 5. Checkout
+- React Hook Form + Zod, `POST /orders`, then go to the order page.
+- **Choice C:** how to protect against a double click.
+
+### 6. Order page
+- Stages: created, reserved, payment, confirmed, or cancelled with a clear reason and "order again". Plus a "my orders" list.
+- First on plain `GET /orders/:id`.
+
+### 7. Live updates
+- SSE updates the TanStack Query cache for stock and order status.
+- Connection lost: show it, reconnect, then refetch the current state.
+- Test the reconnect logic: likely to break.
+
+## Part 2: real backend
+
+Needs `gateway` endpoints. The happy path comes in stage 3, cancellations and timeouts in stage 4.
+
+### 8. Connect `gateway`
+- Turn mocks off, fix contract mismatches, check the flow end to end, including a cancelled order and a lost connection.
+
+## Choices for Mark
+
+| | Question | Needed before | Suggestion |
+|---|---|---|---|
+| A | Contract as Zod schemas in `shared/src/contracts`, or a document in `docs/` | step 1 | Zod schemas: one source for both sides |
+| B | Cart in Zustand + localStorage, or React Context | step 4 | Zustand, as in `delivery_food` |
+| C | Disabled button only, or also a unique key per checkout that the server checks | step 5 | both |
+
+## Open
+
+- Login and "my orders" depend on gateway auth, which is not decided. Part 1 uses one mocked customer.
+- How `gateway` gets catalog and order data (see `plan.md`).
