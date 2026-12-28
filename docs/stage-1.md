@@ -19,7 +19,7 @@ Mark runs two threads and approved starting the scaffold on 2026-12-28.
 ## Steps
 
 ### 1. Workspace root
-- `package.json` (private, `packageManager`, `engines`), `pnpm-workspace.yaml` with `backend/*`, `frontend/*`, `shared/*`. `.gitignore` and `.dockerignore` already exist.
+- `package.json` (private, `packageManager`, `engines`), `pnpm-workspace.yaml` with `backend/*`, `frontend/*`, `shared`. `.gitignore` and `.dockerignore` already exist.
 - Shared dependency versions in the pnpm `catalog`, so all services use the same ones.
 - Node: an LTS line supported by all tools (24 or 26). Check what Mark has installed first.
 - Done when: `pnpm install` succeeds.
@@ -34,18 +34,18 @@ Mark runs two threads and approved starting the scaffold on 2026-12-28.
 - `turbo.json`: `build` (depends on `^build`, outputs `dist/**`), `dev` (persistent, no cache), `lint`, `typecheck`, `test`.
 - Done when: `turbo run build` runs, and real caching is confirmed in step 4.
 
-### 4. `shared/contracts`
+### 4. `shared/src/contracts`
 - `EventEnvelope` Zod schema with the seven agreed fields and its inferred type.
 - A lookup by `type + version` that returns a clear "unknown type/version" result.
 - No real event schemas yet: they come with stage 3.
 - `causationId` is nullable: the first event in a chain has no cause.
 - Test: valid envelope, missing field, unknown version. Contract breakage is a likely failure point.
 - Done when: tests pass and a second `turbo run build` is a cache hit.
-- **Choice A:** import compiled `dist` (simple, same as production) or TS source (no rebuild in dev, more setup).
+- **Choice A:** import compiled `dist` (simple, same as production) or TS source (no rebuild in dev, more setup). Mark chose `dist`.
 
 ### 5. First service: `backend/orders`
 - Minimal NestJS 12 app, ESM, port from env, env validated at startup, shutdown hooks on.
-- Imports `@eshop/contracts` to prove the workspace link.
+- Imports `@eshop/shared/contracts` to prove the workspace link.
 - Done when: it starts, and a missing env variable stops it with a clear message.
 - **Choice B:** env validation with Zod or class-validator.
 
@@ -54,10 +54,10 @@ Mark runs two threads and approved starting the scaffold on 2026-12-28.
 - `/health` with `@nestjs/terminus`: process is alive. Readiness checks for DB and Kafka come in stage 2.
 - `/metrics` with `@prometheus-io/client`: default Node.js metrics. The older `prom-client` is deprecated in its favour.
 - Done when: `curl` works for both endpoints and a log line carries the sent correlation id.
-- **Choice C:** keep this code in each service, or move it to a shared package (for example `shared/service-kit`).
+- **Choice C:** keep this code in each service, or move it to a shared folder (for example `shared/src/service-kit`).
 
 ### 7. Remaining five services
-- Repeat the approved `orders` skeleton for gateway, inventory, payments, notifications, monitoring. Each has its own port.
+- Repeat the approved `orders` skeleton for gateway, inventory, payments, notifications, monitoring. Each has its own port, not 4000 or 4001 (used by the frontend apps).
 - Done when: `pnpm dev` starts all six and every `/health` returns 200.
 
 ### 8. `.env.example` and wrap-up
@@ -79,7 +79,7 @@ Mark runs two threads and approved starting the scaffold on 2026-12-28.
 
 | | Question | Needed before | Suggestion |
 |---|---|---|---|
-| A | Import `dist` or source | step 4 | `dist` |
+| A | Import `dist` or source | step 4 | chosen: `dist` |
 | B | Env validation library | step 5 | Zod |
-| C | Shared service code or copies | step 6 | shared package |
+| C | Shared service code or copies | step 6 | shared folder |
 | D | Shared or per-app SCSS base | step F1 | none yet, present options |

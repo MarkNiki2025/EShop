@@ -1,7 +1,7 @@
 packages:
   - backend/*
   - frontend/*
-  - shared/*
+  - shared
 
 # Refuse to install on an unsupported Node.js version (see "engines" in package.json).
 engineStrict: true
@@ -14,4 +14,5 @@ catalog:
   "@types/node": ^26.6.12
   turbo: ^2.11.17
   typescript: ~6.0.3
+  vitest: ^5.1.2
   zod: ^4.6.7

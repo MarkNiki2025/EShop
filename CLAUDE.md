@@ -8,7 +8,7 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 
 - `backend/<service>`: gateway, orders, inventory, payments, notifications, monitoring
 - `frontend/storefront`, `frontend/console`
-- `shared/*`: `contracts` (event envelope, Zod schemas), Kafka wrapper later
+- `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), Kafka wrapper later
 - `docker/`: Compose and infrastructure configs
 - `docs/`: short plans in English
 
@@ -34,14 +34,14 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 ## Code rules
 
 - Services never call each other or share tables for order logic. Kafka only.
-- Services never import each other's code. Shared code goes in `shared/*`.
+- Services never import each other's code. Shared code goes in `shared/src/<topic>`.
 - Saga rules are pure functions in `*.domain.ts`: no Nest, Kafka or DB imports.
 - Zod for events and frontend forms, class-validator for HTTP DTOs.
 - SCSS only. Tailwind is forbidden.
 
 ### Kafka events
 
-- Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. Its schema lives in `shared/contracts`.
+- Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. Its schema lives in `shared/src/contracts`.
 - `eventId` means the envelope `id`: a UUID created once with the event. Retries and republishing keep the same `id`.
 - `aggregateId` means the entity the event is about: `orderId` in the order flow. It is carried in `payload`, not as an envelope field.
 - `occurredAt` is when the event happened (ISO 8601, UTC), not when it was published. Never use it for ordering.
@@ -78,6 +78,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 
 - Fix every bug together with a test for it.
 - Otherwise test only what is likely to break, plus what the task brief requires. No component tests.
+- Tests live in a `tests/` folder next to the code they cover.
 
 ## Commands
 

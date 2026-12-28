@@ -6,8 +6,9 @@ Event-driven shop on Kafka (trainee test task). Correctness under duplicates, de
 
 - `backend/<service>`: NestJS: gateway, orders, inventory, payments, notifications, monitoring
 - `frontend/storefront`, `frontend/console`: Next.js, two separate apps
-- `shared/contracts`: event envelope + Zod event schemas
-- `shared/<name TBD>`: KafkaJS wrapper
+- `shared/`: one package `@eshop/shared`, a folder and an import path per topic (Mark's choice, as in his Table project)
+  - `shared/src/contracts`: event envelope + Zod event schemas
+  - `shared/src/<name TBD>`: KafkaJS wrapper
 - `docker/`: Compose, Prometheus and Loki configs
 
 ## Decisions
@@ -29,7 +30,7 @@ No calls in stage 1; they start with the storefront (stage 5).
 - `storefront` talks only to `gateway`: requests over HTTP, live updates over SSE.
 - Order flow: POST to `gateway`, quick "accepted" response, services work through Kafka, status changes come back over SSE.
 - After a lost SSE connection the client reconnects and gets the current state.
-- `frontend/*` never imports `backend/*`. Shared types come from `shared/contracts`.
+- `frontend/*` never imports `backend/*`. Shared types come from `@eshop/shared/contracts`, the only shared path the frontend may import.
 
 ## Events
 
