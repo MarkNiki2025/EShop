@@ -12,7 +12,8 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "env:init": "pnpm --filter './backend/*' exec sh -c 'test -f .env || cp .env.example .env'"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

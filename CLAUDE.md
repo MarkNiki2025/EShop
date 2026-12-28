@@ -2,7 +2,7 @@
 
 Event-driven shop on Kafka: 6 NestJS services, 2 Next.js apps, pnpm monorepo. Mark's trainee test task.
 
-Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md` before working. Current stage: 1, in progress.
+Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md` before working. Current stage: 1, implemented, waiting for Mark's review. Stage 2 is not planned in detail yet.
 
 ## Layout
 
@@ -100,8 +100,24 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 
 ## Commands
 
-- `pnpm install`: install everything
-- `pnpm lint`: Biome check (lint and formatting); `pnpm format` applies the fixes
-- `pnpm build`, `pnpm dev`, `pnpm typecheck`, `pnpm test`: run that script in every package through Turborepo
+First start: `pnpm install`, `pnpm env:init`, `pnpm dev`.
 
-Add more as stage 1 creates them.
+- `pnpm env:init`: creates a missing `backend/<service>/.env` from its `.env.example`, never overwrites one
+- `pnpm dev`: starts all services and both frontend apps. One service only: `pnpm exec turbo run dev --filter=@eshop/orders`
+- `pnpm build`, `pnpm typecheck`, `pnpm test`: run in every package through Turborepo
+- `pnpm lint`: Biome check (lint and formatting); `pnpm format` applies the fixes
+
+## Ports and environment variables
+
+| Service | `PORT` |
+|---|---|
+| gateway | 3000 |
+| orders | 3001 |
+| inventory | 3002 |
+| payments | 3003 |
+| notifications | 3004 |
+| monitoring | 3005 |
+| storefront | 4000 (fixed in its `package.json`) |
+| console | 4001 (fixed in its `package.json`) |
+
+`PORT` is the only variable so far. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.
