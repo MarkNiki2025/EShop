@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+<<<<<<< HEAD
 import "../styles/globals.scss";
+=======
+import "@/styles/globals.scss";
+>>>>>>> feat/frontend-scaffold
 
 export const metadata: Metadata = {
   title: "EShop",

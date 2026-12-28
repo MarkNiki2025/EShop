@@ -1,6 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+<<<<<<< HEAD
+=======
+    "paths": { "@/*": ["./src/*"] },
+>>>>>>> feat/frontend-scaffold
     "lib": ["dom", "dom.iterable", "es2024"],
     "module": "esnext",
     "moduleResolution": "bundler",

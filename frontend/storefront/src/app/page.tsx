@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import styles from "./page.module.scss";
 
 export default function HomePage() {
@@ -7,4 +8,10 @@ export default function HomePage() {
       <p>Placeholder page.</p>
     </main>
   );
+=======
+import { HomeScreen } from "@/screens/home/HomeScreen";
+
+export default function Page() {
+  return <HomeScreen />;
+>>>>>>> feat/frontend-scaffold
 }

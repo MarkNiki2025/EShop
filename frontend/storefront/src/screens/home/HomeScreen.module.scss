@@ -1,0 +1,14 @@
+@use "@eshop/shared/styles" as *;
+@use "../../styles/colors" as *;
+
+.page {
+  padding: $space-md;
+
+  @include tablet {
+    padding: $space-lg;
+  }
+}
+
+.title {
+  color: $primary;
+}

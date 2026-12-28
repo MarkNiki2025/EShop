@@ -80,6 +80,6 @@ Mark runs two threads and approved starting the scaffold on 2026-12-28.
 | | Question | Needed before | Suggestion |
 |---|---|---|---|
 | A | Import `dist` or source | step 4 | chosen: `dist` |
-| B | Env validation library | step 5 | Zod |
-| C | Shared service code or copies | step 6 | shared folder |
+| B | Env validation library | step 5 | chosen: Zod |
+| C | Shared service code or copies | step 6 | chosen: `shared/src/service-kit` |
 | D | Shared or per-app SCSS base | step F1 | none yet, present options |

@@ -73,6 +73,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 - **Migrations:** Prisma Migrate only, one history per service, committed with the code that needs it. Never edit an applied migration.
 - **Health:** `/health` says the process is alive and does not check dependencies. DB and Kafka readiness is a separate check, from stage 2.
 - **HTTP errors:** use NestJS exceptions with correct 4xx/5xx codes. Log the details with `correlationId`; never return stack traces or DB errors to the client.
+- **Git:** branches are `type/short-name` (`feat/...`, `fix/...`, `chore/...`), because git forbids `:` in branch names. Commit and PR titles are `type: description`.
 
 ## Tests
 
