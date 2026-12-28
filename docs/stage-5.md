@@ -22,7 +22,8 @@ Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanSta
 - **Choice A:** where the contract lives. Mark chose Zod schemas in `shared/src/contracts`.
 
 ### 2. Data layer and mocks
-- TanStack Query provider, `src/shared/api` client, base URL from env, MSW with a few products. Mocks run only in development and are switched by env.
+- Requests: axios + TanStack Query (Mark's choice, as in `delivery_food`). One axios instance in `src/shared/api`, base URL from env; responses are parsed with the contract's Zod schema in `<entity>.api.ts`.
+- MSW with a few products. Mocks run only in development and are switched by env.
 - Done when: a test page shows products from `GET /products`, and turning mocks off gives a clear error.
 
 ### 3. Catalog
@@ -31,11 +32,11 @@ Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanSta
 ### 4. Cart
 - `features/cart`: add, change quantity, remove, total. Survives a page reload.
 - Stock in the catalog is only a hint: the server decides at checkout.
-- **Choice B:** where the cart is stored.
+- Zustand with `persist` to localStorage (Mark's choice). Store only `productId` and `quantity`; take name and price from the products query.
 
 ### 5. Checkout
 - React Hook Form + Zod, `POST /orders`, then go to the order page.
-- **Choice C:** how to protect against a double click.
+- Double-submit protection (Mark's choice, mandatory): the button is disabled while pending, and an `Idempotency-Key` header is created once per checkout. A repeated key returns the same `orderId`. After a lost response the retry reuses the same key.
 
 ### 6. Order page
 - Stages: created, reserved, payment, confirmed, or cancelled with a clear reason and "order again". Plus a "my orders" list.
@@ -58,8 +59,8 @@ Needs `gateway` endpoints. The happy path comes in stage 3, cancellations and ti
 | | Question | Needed before | Suggestion |
 |---|---|---|---|
 | A | Contract as Zod schemas in `shared/src/contracts`, or a document in `docs/` | step 1 | chosen: Zod schemas |
-| B | Cart in Zustand + localStorage, or React Context | step 4 | Zustand, as in `delivery_food` |
-| C | Disabled button only, or also a unique key per checkout that the server checks | step 5 | both |
+| B | Cart in Zustand + localStorage, or React Context | step 4 | chosen: Zustand + localStorage |
+| C | Disabled button only, or also a unique key per checkout that the server checks | step 5 | chosen: both |
 
 ## Open
 

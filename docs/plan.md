@@ -18,6 +18,7 @@ Event-driven shop on Kafka (trainee test task). Correctness under duplicates, de
 - **Boundaries:** Kafka is the only channel between services for order logic. One PostgreSQL database per service, no shared tables.
 - **DB:** Prisma + Prisma Migrate. Stock changes via raw SQL: `UPDATE ... WHERE stock >= qty`, row locks via `$queryRaw`.
 - **Kafka:** thin own `KafkaModule` over KafkaJS: manual offset commit after success only, retries with growing backoff, DLQ.
+- **Idempotency keys (mandatory):** `POST /orders` takes an `Idempotency-Key` header; the same key returns the same order. Payment is also protected by a key, so one order is never charged twice.
 - **Validation:** Zod for events and frontend forms, class-validator for backend HTTP DTOs.
 - **Frontend:** TanStack Query/Table, SCSS (no Tailwind), React Hook Form, Recharts, SSE for live updates.
 - **Logs/metrics:** nestjs-pino + AsyncLocalStorage; `/health` and `/metrics` everywhere. Prometheus + Loki, no Grafana: `frontend/console` shows the data through `monitoring` (PromQL, LogQL, Kafka admin).
@@ -66,7 +67,7 @@ Mark will run a frontend thread and a backend thread at the same time.
 ## Stages (draft order)
 
 1. Monorepo scaffold: see [stage-1.md](stage-1.md)
-2. Docker Compose, Kafka, PostgreSQL per service, migrations, one-command start
+2. Docker Compose, Kafka, PostgreSQL per service, migrations, one-command start: see [stage-2.md](stage-2.md)
 3. Happy path + outbox
 4. Reliability: idempotency, retries, DLQ, 2 min payment timeout, compensations
 5. Storefront: see [stage-5.md](stage-5.md). Part 1 runs on mocks in parallel with stages 2 to 4
@@ -81,7 +82,8 @@ Mark will run a frontend thread and a backend thread at the same time.
 - Where the HTTP contract lives: OpenAPI generated from NestJS DTOs, or a hand-written document
 - `console` access: directly to `monitoring`, or through `gateway` (the brief names gateway as the HTTP entry for both apps)
 - How `gateway` gets catalog and order data to show, given Kafka-only communication (e.g. its own read model built from events)
-- KafkaJS: last release was Feb 2023. Confirm it, and check it against the chosen broker version, before stage 3
+- KafkaJS: last release was Feb 2023, but its basic operations work with Kafka 4.4 (tested, see stage-2.md). Mark confirms it before stage 3
+- Which value is the payment idempotency key (e.g. `orderId`), before stage 3
 - Payment arriving after the reservation expired; reservation TTL
 - Graceful shutdown; projection rebuild; how the chaos panel stops a service
 
