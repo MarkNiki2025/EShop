@@ -12,5 +12,6 @@ catalogMode: strict
 catalog:
   "@biomejs/biome": ^2.6.12
   "@types/node": ^26.6.12
+  turbo: ^2.11.17
   typescript: ~6.0.3
   zod: ^4.6.7
