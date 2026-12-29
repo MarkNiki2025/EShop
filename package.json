@@ -13,7 +13,9 @@
     "dev": "turbo run dev",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "env:init": "pnpm --filter './backend/*' exec sh -c 'test -f .env || cp .env.example .env'"
+    "env:init": "pnpm --filter './backend/*' exec sh -c 'test -f .env || cp .env.example .env' && (test -f docker/.env || cp docker/.env.example docker/.env)",
+    "infra:up": "docker compose -f docker/compose.yml up -d --wait postgres kafka && docker compose -f docker/compose.yml run --rm kafka-topics",
+    "infra:down": "docker compose -f docker/compose.yml down"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

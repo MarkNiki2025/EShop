@@ -100,9 +100,10 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 
 ## Commands
 
-First start: `pnpm install`, `pnpm env:init`, `pnpm dev`.
+First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm dev`.
 
-- `pnpm env:init`: creates a missing `backend/<service>/.env` from its `.env.example`, never overwrites one
+- `pnpm env:init`: creates every missing `.env` in `backend/<service>` and `docker` from its `.env.example`, never overwrites one
+- `pnpm infra:up`: starts PostgreSQL and Kafka in Docker and creates the topics; `pnpm infra:down` stops them and keeps the data
 - `pnpm dev`: starts all services and both frontend apps. One service only: `pnpm exec turbo run dev --filter=@eshop/orders`
 - `pnpm build`, `pnpm typecheck`, `pnpm test`: run in every package through Turborepo
 - `pnpm lint`: Biome check (lint and formatting); `pnpm format` applies the fixes

@@ -24,7 +24,7 @@ One step = one review. Mark picks the open choice and explains new concepts befo
 ### 2. Kafka in Compose
 - One node, healthcheck, two addresses: `localhost:9092` for services started by `pnpm dev`, `kafka:9093` for services in containers.
 - Auto-creation of topics is off, so a typo in a topic name fails instead of creating a new topic.
-- Topics from `plan.md`: 6 partitions each, DLQ 1 (as in the brief's mockup). DLQ naming is still open.
+- Topics from `plan.md`: 6 partitions each, DLQ 1 (as in the brief's mockup). DLQ name: `<topic>.dlq`, as in the brief's mockup.
 - **Choice B:** who creates the topics.
 
 ### 3. Prisma in `orders`
@@ -54,6 +54,6 @@ One step = one review. Mark picks the open choice and explains new concepts befo
 
 | | Question | Needed before | Suggestion |
 |---|---|---|---|
-| A | One PostgreSQL with six databases, or six containers | step 1 | one: less memory, still separate databases and users |
-| B | Topics created by a one-time Compose container, or by the services at start | step 2 | one-time container: all topics in one place |
+| A | One PostgreSQL with six databases, or six containers | step 1 | chosen: one PostgreSQL with six databases |
+| B | Topics created by a one-time Compose container, or by the services at start | step 2 | chosen: one-time container |
 | C | Migrations as a separate step before start, or inside each service at start | step 4 | separate step: safe with several copies of a service |
