@@ -90,6 +90,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 - **Health:** `/health` says the process is alive and does not check dependencies. DB and Kafka readiness is a separate check, from stage 2.
 - **HTTP errors:** use NestJS exceptions with correct 4xx/5xx codes. Log the details with `correlationId`; never return stack traces or DB errors to the client.
 - **Git:** branches are `type/short-name` (`feat/...`, `fix/...`, `chore/...`), because git forbids `:` in branch names. Commit and PR titles are `type: description`.
+- **One branch, one topic** (Mark's strict rule): a branch contains only changes that match its name. A frontend branch has only frontend changes, a backend branch only backend changes, plus the shared code and docs that this topic itself needs. Anything else goes to its own branch from an updated `main`. Before writing code, check `git branch --show-current`; if the task does not fit the branch, stop and give Mark the command for a new one. Before a commit, check `git status` and list files by name; no `git add .`. Finish and commit one topic before switching to another.
 - **One folder:** no git worktrees, Mark finds them confusing. All threads work in this folder: one thread edits at a time, and nobody switches branches while another thread may be working.
 
 ## Tests

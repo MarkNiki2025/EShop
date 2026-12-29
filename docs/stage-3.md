@@ -18,6 +18,10 @@ Approved by Mark on 2026-12-29. Before each step Mark explains it in his own wor
 - New topic `products.events` (key `productId`): `ProductChanged` with name, price, photo and available stock. Keyed by product, because stock changes of one product must stay in order. Exception to "the key is always `orderId`".
 - Event topics keep messages without a time limit. Kafka's default is 7 days, after which a copy could not be rebuilt from zero, as the brief requires.
 
+## Branches
+
+One topic each: `feat/order-flow` (steps 1 to 8), `feat/gateway` (steps 9 to 12), `feat/storefront-api` (step 13). Each starts from `main` after the previous one is merged.
+
 ## Part 1: order path
 
 1. **Kafka code in `shared`**: publish and consume with Zod validation, offset commit only after success, `correlationId` restored into the logs, `causationId` filled in. Duplicate protection through `processed_events` is included from the start. Kafka joins `/ready`. The client is a native module: allow its install script in `pnpm-workspace.yaml` and check that it loads in the Docker image. Until stage 4 a failing message stops its partition and is tried again.
