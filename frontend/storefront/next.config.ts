@@ -4,6 +4,8 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin();
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingRoot: new URL("../..", import.meta.url).pathname,
   agentRules: false,
   experimental: {
     agentUpgrade: false,

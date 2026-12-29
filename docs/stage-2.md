@@ -43,6 +43,7 @@ One step = one review. Mark picks the open choice and explains new concepts befo
 
 ### 6. Dockerfiles
 - One pattern for all services: multi-stage build from the repo root, only the needed packages, non-root user. Next.js apps get their own variant.
+- Mark chose one shared file: `docker/service.Dockerfile` (`--build-arg SERVICE=orders`) for the six services, `docker/next.Dockerfile` (`--build-arg APP=storefront`) for the Next.js apps. `NEXT_PUBLIC_API_URL` is a build argument, because Next.js writes it into the browser code. `.env` never enters an image.
 - Services stop cleanly on `docker compose stop`.
 
 ### 7. One command
