@@ -2,7 +2,7 @@
 
 Event-driven shop on Kafka: 6 NestJS services, 2 Next.js apps, pnpm monorepo. Mark's trainee test task.
 
-Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md` before working. Current stage: 1, implemented, waiting for Mark's review. Stage 2 is not planned in detail yet.
+Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md` before working. Current stage: 3, plan approved by Mark on 2026-12-29.
 
 ## Layout
 
@@ -59,7 +59,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 - `eventId` means the envelope `id`: a UUID created once with the event. Retries and republishing keep the same `id`.
 - `aggregateId` means the entity the event is about: `orderId` in the order flow. It is carried in `payload`, not as an envelope field.
 - `occurredAt` is when the event happened (ISO 8601, UTC), not when it was published. Never use it for ordering.
-- Partition key: always `orderId`. Order is guaranteed only within one partition of one topic.
+- Partition key: always `orderId`. The only exception is `products.events`, keyed by `productId`. Order is guaranteed only within one partition of one topic.
 - Validate with Zod both before publishing and after receiving. Never trust a parsed message without validation.
 - Names: events are PascalCase in the past tense (`StockReserved`); topics are `<domain>.events` or `<domain>.commands`.
 - Versioning: one schema per type + version, starting at 1. Never edit a version already in use: add a new one and keep the old one while anything can still read it. Unknown versions go to the DLQ.
@@ -104,6 +104,7 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 
 - `pnpm env:init`: creates every missing `.env` in `backend/<service>` and `docker` from its `.env.example`, never overwrites one
 - `pnpm infra:up`: starts PostgreSQL and Kafka in Docker and creates the topics; `pnpm infra:down` stops them and keeps the data
+- `pnpm stack:up`: builds and starts the whole project in Docker, no `pnpm dev` needed (stop `pnpm dev` first, the ports are the same); `pnpm stack:down` stops it and keeps the data
 - `pnpm dev`: starts all services and both frontend apps. One service only: `pnpm exec turbo run dev --filter=@eshop/orders`
 - `pnpm build`, `pnpm typecheck`, `pnpm test`: run in every package through Turborepo
 - `pnpm db:migrate`: applies the existing migrations of every service; run it before the services start
