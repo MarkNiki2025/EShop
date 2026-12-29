@@ -2,6 +2,7 @@ import { BackendInfraModule } from "@eshop/shared/backend-infra";
 import { type DynamicModule, Module } from "@nestjs/common";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
+import { PrismaService } from "@/infra/prisma/prisma.service.js";
 
 @Module({})
 export class AppModule {
@@ -9,7 +10,7 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [
-        BackendInfraModule.forRoot("inventory"),
+        BackendInfraModule.forRoot("inventory", { database: PrismaService }),
         PrismaModule.forRoot(env.DATABASE_URL),
       ],
     };

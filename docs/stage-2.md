@@ -38,7 +38,7 @@ One step = one review. Mark picks the open choice and explains new concepts befo
 - **Choice C:** when migrations run.
 
 ### 5. `/ready`
-- `/health`: the process is alive. `/ready`: the database answers. The Kafka check joins in stage 3 with the wrapper.
+- `/health`: the process is alive. `/ready`: the database answers (gateway and monitoring have no database client yet, so only the process). The Kafka check joins in stage 3 with the wrapper.
 - Done when: with PostgreSQL stopped, `/health` returns 200 and `/ready` returns 503; after it starts again, `/ready` recovers without a restart.
 
 ### 6. Dockerfiles
