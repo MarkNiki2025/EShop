@@ -7,6 +7,56 @@ datasource db {
   provider = "postgresql"
 }
 
+enum OrderStatus {
+  created
+  reserved
+  payment
+  confirmed
+  cancelled
+}
+
+enum CancelReason {
+  OUT_OF_STOCK
+  PAYMENT_FAILED
+  PAYMENT_TIMEOUT
+}
+
+model Order {
+  id           String        @id @db.Uuid
+  customerName String
+  email        String
+  phone        String
+  address      String
+  total        Int
+  status       OrderStatus   @default(created)
+  cancelReason CancelReason?
+  createdAt    DateTime      @default(now())
+  items        OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int    @id @default(autoincrement())
+  orderId   String @db.Uuid
+  productId String @db.Uuid
+  name      String
+  price     Int
+  quantity  Int
+  order     Order  @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model ProductCopy {
+  id    String @id @db.Uuid
+  name  String
+  price Int
+
+  @@map("product_copies")
+}
+
 model OutboxEvent {
   position  BigInt    @id @default(autoincrement())
   eventId   String    @unique @db.Uuid
