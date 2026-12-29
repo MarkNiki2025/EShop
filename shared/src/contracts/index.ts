@@ -1,4 +1,38 @@
+export {
+  type ApiError,
+  type ApiErrorCode,
+  apiErrorCodeSchema,
+  apiErrorSchema,
+} from "./api-error.js";
 export { type EventEnvelope, eventEnvelopeSchema } from "./envelope.js";
+export {
+  type LiveUpdateName,
+  liveUpdateSchemas,
+  type ProductStockUpdate,
+  productStockUpdateSchema,
+} from "./live-updates.js";
+export {
+  type CancelReason,
+  type CreateOrderRequest,
+  type CreateOrderResponse,
+  cancelReasonSchema,
+  createOrderRequestSchema,
+  createOrderResponseSchema,
+  IDEMPOTENCY_KEY_HEADER,
+  type Order,
+  type OrderStatus,
+  type OrderStatusUpdate,
+  orderSchema,
+  orderStatusSchema,
+  orderStatusUpdateSchema,
+  ordersSchema,
+} from "./order.js";
+export {
+  type Product,
+  priceSchema,
+  productSchema,
+  productsSchema,
+} from "./product.js";
 export {
   type EventSchemas,
   findPayloadSchema,

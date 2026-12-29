@@ -12,19 +12,26 @@ Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanSta
 
 ### 1. HTTP contract
 - Agree with Mark on requests, responses, error shape and SSE messages. The backend builds `gateway` to the same contract.
-- Draft to discuss:
+- Agreed with Mark, schemas in `shared/src/contracts`:
   - `GET /products`: list of `{ id, name, price, available }`
-  - `POST /orders`: `{ items: [{ productId, quantity }] }`, answers "accepted" with `orderId`
+  - `POST /orders`: `{ items: [{ productId, quantity }] }` with an `Idempotency-Key` header, answers `{ orderId }`
   - `GET /orders`: my orders
   - `GET /orders/:id`: items, total, status, cancel reason
-  - SSE: stock changes and order status changes
-- Settle here: price in hryvnias or kopiykas, and the HTTP error shape.
+  - Prices are integers in kopiykas.
+  - Error: `{ code, message, correlationId }`. The frontend translates `code`, never shows `message`.
+  - Status: `created`, `reserved`, `payment`, `confirmed`, `cancelled`. Cancel reason only for `cancelled`: `OUT_OF_STOCK`, `PAYMENT_FAILED`, `PAYMENT_TIMEOUT`.
+  - SSE: `product.stock` `{ productId, available }`, `order.status` `{ orderId, status, cancelReason }`
 - **Choice A:** where the contract lives. Mark chose Zod schemas in `shared/src/contracts`.
 
 ### 2. Data layer and mocks
 - Requests: axios + TanStack Query (Mark's choice, as in `delivery_food`). One axios instance in `src/shared/api`, base URL from env; responses are parsed with the contract's Zod schema in `<entity>.api.ts`.
 - MSW with a few products. Mocks run only in development and are switched by env.
 - Done when: a test page shows products from `GET /products`, and turning mocks off gives a clear error.
+
+### 2b. i18n and dark theme
+- Asked for by Mark, done before the pages. `next-intl` (uk, en) and `next-themes`, as in `delivery_food`.
+- Colors become CSS variables (`--color-primary`) with light and dark values, because Sass variables are fixed at build time.
+- Done when: the placeholder page switches language and theme, and keeps both after a reload.
 
 ### 3. Catalog
 - `entities/product`, `screens/catalog`. Loading, error and empty states. Labels: in stock, few left, sold out. Responsive.

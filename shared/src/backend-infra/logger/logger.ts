@@ -3,8 +3,12 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { DynamicModule } from "@nestjs/common";
 import { LoggerModule } from "nestjs-pino";
 import z from "zod";
+
 const CORRELATION_HEADER = "x-correlation-id";
-const correlationIdSchema = z.string().regex(/^[\w.-]{1,128}$/).catch(() => randomUUID())
+const correlationIdSchema = z
+  .string()
+  .regex(/^[\w.-]{1,128}$/)
+  .catch(() => randomUUID());
 const SILENT_PATHS = ["/health", "/metrics"];
 
 function resolveCorrelationId(
