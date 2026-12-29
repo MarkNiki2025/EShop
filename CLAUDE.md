@@ -110,6 +110,7 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 - `pnpm build`, `pnpm typecheck`, `pnpm test`: run in every package through Turborepo
 - `pnpm db:migrate`: applies the existing migrations of every service; run it before the services start
 - `pnpm --filter @eshop/orders migrate:dev --name <name>`: creates and applies a migration after a change in `prisma/schema.prisma`
+- `pnpm --filter @eshop/inventory seed`: adds the starting products and their `ProductChanged` events; needs a build, safe to run twice
 - `pnpm lint`: Biome check (lint and formatting); `pnpm format` applies the fixes
 
 ## Ports and environment variables
