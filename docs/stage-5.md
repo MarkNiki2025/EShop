@@ -22,7 +22,7 @@ Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanSta
   - `imageUrl` may be null. The database stores the link; the files will live in a Docker volume (who serves them is open). Mock photos are in `frontend/storefront/public/mocks/products`.
   - Error: `{ code, message, correlationId }`. The frontend translates `code`, never shows `message`.
   - Status: `created`, `reserved`, `payment`, `confirmed`, `cancelled`. Cancel reason only for `cancelled`: `OUT_OF_STOCK`, `PAYMENT_FAILED`, `PAYMENT_TIMEOUT`.
-  - SSE: `product.stock` `{ productId, available }`, `order.status` `{ orderId, status, cancelReason }`
+  - SSE, `GET /live-updates`: `product.stock` `{ productId, available }`, `order.status` `{ orderId, status, cancelReason }`
 - **Choice A:** where the contract lives. Mark chose Zod schemas in `shared/src/contracts`.
 
 ### 2. Data layer and mocks
@@ -59,6 +59,9 @@ Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanSta
 - SSE updates the TanStack Query cache for stock and order status.
 - Connection lost: show it, reconnect, then refetch the current state.
 - Test the reconnect logic: likely to break.
+- `features/live-updates`: one `EventSource` per page to `GET /live-updates`, event name = update name, `data` = JSON checked with `liveUpdateSchemas`; invalid messages are skipped.
+- Every (re)connect refetches products and orders, so nothing missed while offline stays stale. The browser retries network drops itself; after an HTTP error the client retries in 1, 2, 4... up to 30 seconds.
+- For the gateway: `EventSource` cannot send an `Authorization` header, so auth has to work through a cookie. CORS needs the exact origin and `Access-Control-Allow-Credentials: true`. Send a heartbeat comment, so dead connections are noticed.
 
 ## Part 2: real backend
 

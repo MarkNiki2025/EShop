@@ -2,10 +2,15 @@ import {
   type ApiError,
   createOrderRequestSchema,
   IDEMPOTENCY_KEY_HEADER,
+  type LiveUpdateName,
 } from "@eshop/shared/contracts";
-import { delay, HttpResponse, http } from "msw";
-import { createMockOrder, getMockOrders } from "@/shared/mocks/orders";
-import { mockProducts } from "@/shared/mocks/products";
+import { delay, HttpResponse, http, sse } from "msw";
+import { streamMockUpdates } from "@/shared/mocks/live-updates";
+import {
+  createMockOrder,
+  getMockOrders,
+  getMockProducts,
+} from "@/shared/mocks/orders";
 import { mockProfile } from "@/shared/mocks/profile";
 
 const apiUrl = (path: string) => `${process.env.NEXT_PUBLIC_API_URL}${path}`;
@@ -26,7 +31,10 @@ const notFoundError: ApiError = {
 };
 
 export const handlers = [
-  http.get(apiUrl("/products"), () => HttpResponse.json(mockProducts)),
+  sse<Record<LiveUpdateName, object>>(apiUrl("/live-updates"), ({ client }) => {
+    streamMockUpdates((event, data) => client.send({ event, data }));
+  }),
+  http.get(apiUrl("/products"), () => HttpResponse.json(getMockProducts())),
   http.get(apiUrl("/profile"), () => HttpResponse.json(mockProfile)),
   http.get(apiUrl("/orders"), () => HttpResponse.json(getMockOrders())),
   http.get(apiUrl("/orders/:orderId"), ({ params }) => {

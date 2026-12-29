@@ -48,7 +48,7 @@ One step = one review. Mark picks the open choice and explains new concepts befo
 
 ### 7. One command
 - Development: Compose runs only Kafka and PostgreSQL, services run with `pnpm dev`.
-- Full start: one Compose command runs everything in order: healthy database and Kafka, topics, migrations, services.
+- Full start: one Compose command runs everything in order: healthy database and Kafka, topics, migrations, services. Mark chose Compose profiles: everything beyond the infrastructure has `profiles: [full]` in the same `docker/compose.yml`. Each service with a database has its own `<service>-migrate` container on the same image.
 - Done when: it works on a fresh clone with empty volumes, and again on the second start. Add the commands to `CLAUDE.md`.
 
 ## Choices for Mark

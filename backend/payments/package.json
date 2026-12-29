@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "prisma",
+    "prisma.config.ts"
   ],
   "scripts": {
     "generate": "prisma generate",
@@ -22,6 +24,7 @@
     "@nestjs/platform-express": "catalog:",
     "@prisma/adapter-pg": "catalog:",
     "@prisma/client": "catalog:",
+    "prisma": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
     "zod": "catalog:"
@@ -29,7 +32,6 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "concurrently": "catalog:",
-    "prisma": "catalog:",
     "tsc-alias": "catalog:"
   }
 }
