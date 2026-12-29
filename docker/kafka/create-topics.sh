@@ -7,7 +7,7 @@ create_topic() {
     --if-not-exists \
     --topic "$1" \
     --partitions "$2" \
-    --replication-factor 1
+    --replication-factor 1 2>&1 | sed '/limitations in metric names/d'
 }
 
 pids=()
