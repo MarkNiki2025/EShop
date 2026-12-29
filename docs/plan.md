@@ -8,7 +8,7 @@ Event-driven shop on Kafka (trainee test task). Correctness under duplicates, de
 - `frontend/storefront`, `frontend/console`: Next.js, two separate apps
 - `shared/`: one package `@eshop/shared`, a folder and an import path per topic (Mark's choice, as in his Table project)
   - `shared/src/contracts`: event envelope + Zod event schemas
-  - `shared/src/<name TBD>`: KafkaJS wrapper
+  - `shared/src/<name TBD>`: Kafka wrapper
 - `docker/`: Compose, Prometheus and Loki configs
 
 ## Decisions
@@ -17,8 +17,8 @@ Event-driven shop on Kafka (trainee test task). Correctness under duplicates, de
 - **Service code:** NestJS modules; saga rules are pure functions in `*.domain.ts` (no Nest, Kafka or DB imports).
 - **Boundaries:** Kafka is the only channel between services for order logic. One PostgreSQL database per service, no shared tables.
 - **DB:** Prisma + Prisma Migrate. Stock changes via raw SQL: `UPDATE ... WHERE stock >= qty`, row locks via `$queryRaw`.
-- **Kafka:** thin own `KafkaModule` over KafkaJS: manual offset commit after success only, retries with growing backoff, DLQ.
-- **Idempotency keys (mandatory):** `POST /orders` takes an `Idempotency-Key` header; the same key returns the same order. Payment is also protected by a key, so one order is never charged twice.
+- **Kafka:** thin own `KafkaModule` over `@confluentinc/kafka-javascript` (Mark's choice, 2026-12-29): manual offset commit after success only, retries with growing backoff, DLQ.
+- **Idempotency keys (mandatory):** `POST /orders` takes an `Idempotency-Key` header; the same key returns the same order. Payment is protected by a unique `paymentId` created by `orders`, so one order is never charged twice.
 - **Validation:** Zod for events and frontend forms, class-validator for backend HTTP DTOs.
 - **Frontend:** TanStack Query/Table, SCSS (no Tailwind), React Hook Form, Recharts, SSE for live updates.
 - **Logs/metrics:** nestjs-pino + AsyncLocalStorage; `/health` and `/metrics` everywhere. Prometheus + Loki, no Grafana: `frontend/console` shows the data through `monitoring` (PromQL, LogQL, Kafka admin).
@@ -35,7 +35,7 @@ No calls in stage 1; they start with the storefront (stage 5).
 
 ## Events
 
-Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. One Zod schema per type+version. All start at v1; one event later gets v2 to demo and test migration. Unknown version goes to DLQ. Message key: `orderId`.
+Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. One Zod schema per type+version. All start at v1; one event later gets v2 to demo and test migration. Unknown version goes to DLQ. Message key: `orderId`, except `products.events` (`productId`). Event topics are kept without a time limit, so read copies can be rebuilt.
 
 | Topic | Events |
 |---|---|
@@ -43,6 +43,8 @@ Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. 
 | inventory.events | StockReserved, StockReservationFailed, StockReleased |
 | payments.commands | PaymentRequested |
 | payments.events | PaymentSucceeded, PaymentFailed |
+| orders.commands | CreateOrder |
+| products.events | ProductChanged |
 | DLQ | messages that could not be processed |
 
 Happy path: OrderCreated, StockReserved, PaymentRequested, PaymentSucceeded, OrderConfirmed.
@@ -68,7 +70,7 @@ Mark will run a frontend thread and a backend thread at the same time.
 
 1. Monorepo scaffold: see [stage-1.md](stage-1.md)
 2. Docker Compose, Kafka, PostgreSQL per service, migrations, one-command start: see [stage-2.md](stage-2.md)
-3. Happy path + outbox
+3. Happy path + outbox: see [stage-3.md](stage-3.md)
 4. Reliability: idempotency, retries, DLQ, 2 min payment timeout, compensations
 5. Storefront: see [stage-5.md](stage-5.md). Part 1 runs on mocks in parallel with stages 2 to 4
 6. Console + monitoring + Prometheus/Loki
@@ -78,12 +80,9 @@ Mark will run a frontend thread and a backend thread at the same time.
 ## Open (Mark decides)
 
 - Exact stage order and boundaries; `monitoring` as its own stage or not
-- Gateway auth details; table schemas
-- Where the HTTP contract lives: OpenAPI generated from NestJS DTOs, or a hand-written document
+- Table schemas
 - `console` access: directly to `monitoring`, or through `gateway` (the brief names gateway as the HTTP entry for both apps)
-- How `gateway` gets catalog and order data to show, given Kafka-only communication (e.g. its own read model built from events)
-- KafkaJS: last release was Feb 2023, but its basic operations work with Kafka 4.4 (tested, see stage-2.md). Mark confirms it before stage 3
-- Which value is the payment idempotency key (e.g. `orderId`), before stage 3
+- Can a customer pay for the same order again after a failed payment (stage 4)
 - Payment arriving after the reservation expired; reservation TTL
 - Graceful shutdown; projection rebuild; how the chaos panel stops a service
 
