@@ -8,7 +8,7 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 
 - `backend/<service>`: gateway, orders, inventory, payments, notifications, monitoring
 - `frontend/storefront` (port 4000), `frontend/console` (port 4001)
-- `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), `@eshop/shared/backend-infra` (logs, `/health`, `/metrics`, env parsing, app start for every backend service), Kafka wrapper later. The frontend never imports `backend-infra`. SCSS spacing, breakpoints and mixins: `shared/src/styles`
+- `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), `@eshop/shared/backend-infra` (logs, `/health`, `/metrics`, env parsing, app start for every backend service), `@eshop/shared/kafka` (`KafkaModule`, `@OnEvent`, `createEvent`, `EventPublisher`). The frontend never imports `backend-infra` or `kafka`. SCSS spacing, breakpoints and mixins: `shared/src/styles`
 - `docker/`: Compose and infrastructure configs
 - `docs/`: short plans in English
 
@@ -125,4 +125,4 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 | storefront | 4000 (fixed in its `package.json`) |
 | console | 4001 (fixed in its `package.json`) |
 
-`DATABASE_URL`: orders, inventory, payments and notifications. Every service has `PORT`. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.
+`DATABASE_URL` and `KAFKA_BROKERS`: orders, inventory, payments and notifications. Every service has `PORT`. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.

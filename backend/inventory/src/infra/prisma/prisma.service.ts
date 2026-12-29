@@ -1,10 +1,13 @@
-import type { OnModuleDestroy } from "@nestjs/common";
+import type { OnApplicationShutdown } from "@nestjs/common";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client.js";
 
 const CONNECTION_TIMEOUT_MS = 3000;
 
-export class PrismaService extends PrismaClient implements OnModuleDestroy {
+export class PrismaService
+  extends PrismaClient
+  implements OnApplicationShutdown
+{
   constructor(databaseUrl: string) {
     super({
       errorFormat: "minimal",
@@ -15,7 +18,7 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
     });
   }
 
-  async onModuleDestroy(): Promise<void> {
+  async onApplicationShutdown(): Promise<void> {
     await this.$disconnect();
   }
 }

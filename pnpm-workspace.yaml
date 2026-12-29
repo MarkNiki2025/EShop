@@ -42,8 +42,10 @@ catalog:
   vitest: ^5.1.2
   zod: ^4.6.7
   zustand: ^5.1.1
+  "@confluentinc/kafka-javascript": ^1.11.1
 
 allowBuilds:
+  "@confluentinc/kafka-javascript": true
   "@parcel/watcher": false
   "@prisma/engines": true
   prisma: true

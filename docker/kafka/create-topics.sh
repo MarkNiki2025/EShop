@@ -10,9 +10,22 @@ create_topic() {
     --replication-factor 1 2>&1 | sed '/limitations in metric names/d'
 }
 
+keep_forever() {
+  /opt/kafka/bin/kafka-configs.sh \
+    --bootstrap-server kafka:9093 \
+    --alter \
+    --entity-type topics \
+    --entity-name "$1" \
+    --add-config retention.ms=-1
+}
+
 pids=()
-for topic in orders.events inventory.events payments.commands payments.events; do
-  create_topic "$topic" 6 &
+for topic in orders.commands orders.events inventory.events payments.commands payments.events products.events; do
+  if [[ "$topic" == *.events ]]; then
+    { create_topic "$topic" 6 && keep_forever "$topic"; } &
+  else
+    create_topic "$topic" 6 &
+  fi
   pids+=("$!")
   create_topic "$topic.dlq" 1 &
   pids+=("$!")

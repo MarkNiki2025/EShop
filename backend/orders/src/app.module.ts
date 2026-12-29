@@ -1,4 +1,5 @@
 import { BackendInfraModule } from "@eshop/shared/backend-infra";
+import { KafkaHealth, KafkaModule } from "@eshop/shared/kafka";
 import { type DynamicModule, Module } from "@nestjs/common";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
@@ -10,8 +11,16 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [
-        BackendInfraModule.forRoot("orders", { database: PrismaService }),
+        BackendInfraModule.forRoot("orders", {
+          database: PrismaService,
+          kafka: KafkaHealth,
+        }),
         PrismaModule.forRoot(env.DATABASE_URL),
+        KafkaModule.forRoot({
+          service: "orders",
+          brokers: env.KAFKA_BROKERS,
+          database: PrismaService,
+        }),
       ],
     };
   }

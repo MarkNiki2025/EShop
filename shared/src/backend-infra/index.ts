@@ -1,5 +1,6 @@
 export {
   databaseUrlSchema,
+  kafkaBrokersSchema,
   parseEnv,
   portSchema,
 } from "@/backend-infra/config/env.js";
