@@ -1,0 +1,20 @@
+@use "@eshop/shared/styles" as *;
+
+.page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: $space-md;
+
+  @include tablet {
+    padding: $space-lg;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

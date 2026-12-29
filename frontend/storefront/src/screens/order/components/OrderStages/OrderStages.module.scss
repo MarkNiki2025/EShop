@@ -1,0 +1,31 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.stages {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+  margin: 0 0 $space-lg;
+  padding: 0;
+  list-style: none;
+
+  @include tablet {
+    flex-direction: row;
+  }
+}
+
+.stage {
+  flex: 1;
+  padding: $space-sm 0;
+  border-top: 4px solid $border;
+  color: $muted;
+
+  &[data-reached="true"] {
+    border-color: $primary;
+    color: $text;
+  }
+
+  &[aria-current="step"] {
+    font-weight: 700;
+  }
+}

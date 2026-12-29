@@ -4,6 +4,11 @@ export {
   apiErrorCodeSchema,
   apiErrorSchema,
 } from "./api-error.js";
+export {
+  type Customer,
+  type CustomerInput,
+  customerSchema,
+} from "./customer.js";
 export { type EventEnvelope, eventEnvelopeSchema } from "./envelope.js";
 export {
   type LiveUpdateName,

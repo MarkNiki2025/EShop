@@ -1,0 +1,17 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.nav {
+  display: flex;
+  gap: $space-md;
+}
+
+.link {
+  color: $muted;
+  text-decoration: none;
+
+  &:hover,
+  &[aria-current="page"] {
+    color: $text;
+  }
+}

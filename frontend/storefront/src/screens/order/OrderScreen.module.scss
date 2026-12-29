@@ -1,0 +1,48 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: $space-md;
+
+  @include tablet {
+    padding: $space-lg;
+  }
+}
+
+.number {
+  color: $muted;
+  overflow-wrap: anywhere;
+}
+
+.cancelled {
+  margin-bottom: $space-lg;
+  padding: $space-md;
+  border: 1px solid $danger;
+  border-radius: 8px;
+
+  p {
+    margin-top: 0;
+  }
+}
+
+.items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-md;
+  padding: $space-sm 0;
+  border-bottom: 1px solid $border;
+}
+
+.total {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: right;
+}

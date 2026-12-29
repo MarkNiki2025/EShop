@@ -19,3 +19,9 @@ export function getCartTotal(lines: CartLineData[]) {
     0,
   );
 }
+
+export function canOrder(lines: CartLineData[]) {
+  return lines.every(
+    ({ product, quantity }) => product && quantity <= product.available,
+  );
+}

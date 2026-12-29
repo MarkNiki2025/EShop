@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customerSchema } from "@/contracts/customer.js";
 import { priceSchema } from "@/contracts/product.js";
 
 export const IDEMPOTENCY_KEY_HEADER = "Idempotency-Key";
@@ -41,6 +42,7 @@ export const createOrderRequestSchema = z.object({
       }),
     )
     .min(1),
+  customer: customerSchema,
 });
 
 export const createOrderResponseSchema = z.object({

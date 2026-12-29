@@ -9,5 +9,7 @@
   "remove": "Remove",
   "notEnough": "Only {count} left",
   "productGone": "This product is no longer in the catalog",
-  "total": "Total: {total}"
+  "total": "Total: {total}",
+  "checkout": "Checkout",
+  "fixFirst": "First remove the items that are out of stock from your cart."
 }

@@ -2,5 +2,9 @@
   "language": "Language",
   "toggleTheme": "Change theme",
   "retry": "Try again",
-  "loading": "Loading..."
+  "loading": "Loading...",
+  "nav": {
+    "catalog": "Catalog",
+    "orders": "My orders"
+  }
 }

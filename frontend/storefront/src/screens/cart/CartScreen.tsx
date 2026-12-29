@@ -1,57 +1,33 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/Button/Button";
-import { productsQueryOptions } from "@/entities/product/product.queries";
-import { getCartLines, getCartTotal } from "@/features/cart/model/cart.lines";
-import { useCartStore } from "@/features/cart/model/cart.store";
-import { useCartHydrated } from "@/features/cart/model/useCartHydrated";
+import { QueryError } from "@/components/QueryError/QueryError";
+import { EmptyCart } from "@/features/cart/components/EmptyCart/EmptyCart";
+import { canOrder, getCartTotal } from "@/features/cart/model/cart.lines";
+import { useCart } from "@/features/cart/model/useCart";
 import { Link } from "@/i18n/navigation";
 import { CartLine } from "@/screens/cart/components/CartLine/CartLine";
-import { getErrorCode } from "@/shared/api/error-code";
 import { usePriceFormat } from "@/shared/lib/usePriceFormat";
 import styles from "./CartScreen.module.scss";
 
 export function CartScreen() {
   const t = useTranslations();
   const formatPrice = usePriceFormat();
-  const items = useCartStore((state) => state.items);
-  const isHydrated = useCartHydrated();
-  const {
-    data: products,
-    error,
-    isFetching,
-    refetch,
-  } = useQuery(productsQueryOptions);
-
-  const isEmpty = isHydrated && items.length === 0;
-  const lines = products && getCartLines(items, products);
+  const { lines, isEmpty, error, isFetching, refetch } = useCart();
 
   return (
     <main className={styles.page}>
       <h1>{t("cart.title")}</h1>
 
-      {isEmpty && (
-        <p>
-          {t("cart.empty")} <Link href="/">{t("cart.toCatalog")}</Link>
-        </p>
-      )}
+      {isEmpty && <EmptyCart />}
 
       {!isEmpty && error && (
-        <div role="alert">
-          <p>{t(`errors.${getErrorCode(error)}`)}</p>
-          <Button disabled={isFetching} onClick={() => refetch()}>
-            {t("common.retry")}
-          </Button>
-        </div>
+        <QueryError error={error} isRetrying={isFetching} onRetry={refetch} />
       )}
 
-      {!isEmpty && !error && !(isHydrated && lines) && (
-        <p>{t("common.loading")}</p>
-      )}
+      {!isEmpty && !error && !lines && <p>{t("common.loading")}</p>}
 
-      {isHydrated && lines && lines.length > 0 && (
+      {!isEmpty && lines && (
         <>
           <ul className={styles.lines}>
             {lines.map((line) => (
@@ -61,6 +37,13 @@ export function CartScreen() {
           <p className={styles.total}>
             {t("cart.total", { total: formatPrice(getCartTotal(lines)) })}
           </p>
+          {canOrder(lines) ? (
+            <Link href="/checkout" className={styles.checkout}>
+              {t("cart.checkout")}
+            </Link>
+          ) : (
+            <p className={styles.problem}>{t("cart.fixFirst")}</p>
+          )}
         </>
       )}
     </main>

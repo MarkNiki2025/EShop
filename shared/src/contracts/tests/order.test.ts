@@ -45,12 +45,30 @@ describe("orderStatusUpdateSchema", () => {
   );
 });
 
+const customer = {
+  name: "Olena",
+  email: "olena@example.com",
+  phone: "+380501234567",
+  address: "Kyiv, 1 Example St",
+};
+
 describe("createOrderRequestSchema", () => {
+  it("accepts a phone with spaces and brackets and removes them", () => {
+    const request = createOrderRequestSchema.parse({
+      items: [{ productId, quantity: 1 }],
+      customer: { ...customer, phone: "+380 (50) 123-45-67" },
+    });
+
+    expect(request.customer.phone).toBe("+380501234567");
+  });
+
   it.each([
     { name: "no items", items: [] },
     { name: "zero quantity", items: [{ productId, quantity: 0 }] },
     { name: "fractional quantity", items: [{ productId, quantity: 1.5 }] },
   ])("rejects $name", ({ items }) => {
-    expect(createOrderRequestSchema.safeParse({ items }).success).toBe(false);
+    const request = { items, customer };
+
+    expect(createOrderRequestSchema.safeParse(request).success).toBe(false);
   });
 });

@@ -1,8 +1,11 @@
 @use "@eshop/shared/styles" as *;
 @use "@/styles/colors" as *;
+@use "@/styles/sizes" as *;
 
 .group {
   display: flex;
+  box-sizing: border-box;
+  height: $control-height;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -11,7 +14,7 @@
 }
 
 .option {
-  padding: $space-sm $space-md;
+  padding: 0 $space-md;
   border: 0;
   background: transparent;
   color: $text;

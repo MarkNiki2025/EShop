@@ -13,7 +13,8 @@ export function CartLink() {
 
   return (
     <Link href="/cart" className={styles.link}>
-      {t("title")}
+      <span aria-hidden>🛒</span>
+      <span className={styles.title}>{t("title")}</span>
       {count > 0 && <span className={styles.count}>{count}</span>}
     </Link>
   );

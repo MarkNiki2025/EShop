@@ -1,7 +1,10 @@
 @use "@/styles/colors" as *;
+@use "@/styles/sizes" as *;
 
 .toggle {
-  width: 40px;
+  box-sizing: border-box;
+  width: $control-height;
+  height: $control-height;
   border: 1px solid $border;
   border-radius: 8px;
   background: transparent;

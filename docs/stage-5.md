@@ -14,7 +14,8 @@ Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanSta
 - Agree with Mark on requests, responses, error shape and SSE messages. The backend builds `gateway` to the same contract.
 - Agreed with Mark, schemas in `shared/src/contracts`:
   - `GET /products`: list of `{ id, name, imageUrl, price, available }`
-  - `POST /orders`: `{ items: [{ productId, quantity }] }` with an `Idempotency-Key` header, answers `{ orderId }`
+  - `POST /orders`: `{ items: [{ productId, quantity }], customer: { name, email, phone, address } }` with an `Idempotency-Key` header, answers `{ orderId }`
+  - `GET /profile`: `{ name, email, phone, address }` of the signed-in customer
   - `GET /orders`: my orders
   - `GET /orders/:id`: items, total, status, cancel reason
   - Prices are integers in kopiykas.
@@ -44,11 +45,15 @@ Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanSta
 
 ### 5. Checkout
 - React Hook Form + Zod, `POST /orders`, then go to the order page.
-- Double-submit protection (Mark's choice, mandatory): the button is disabled while pending, and an `Idempotency-Key` header is created once per checkout. A repeated key returns the same `orderId`. After a lost response the retry reuses the same key.
+- Double-submit protection (Mark's choice, mandatory): the button is disabled while pending, and an `Idempotency-Key` header is created once per checkout. A repeated key returns the same `orderId`. After a lost response the retry reuses the same key. The key is saved in `localStorage` with a hash of the request: the same request keeps the key even after a reload, a changed one gets a new key.
+- Customer data (Mark's choice): name, email, phone and delivery address are entered at registration. Checkout is prefilled from `GET /profile` and sends `customer` with the order; edits there apply to this order only (default, not confirmed). Registration and login pages wait for the gateway auth design.
 
 ### 6. Order page
 - Stages: created, reserved, payment, confirmed, or cancelled with a clear reason and "order again". Plus a "my orders" list.
 - First on plain `GET /orders/:id`.
+- "Order again" puts the same items in the cart and opens it; prices and stock are checked there again.
+- Header: catalog, my orders, cart, account first name from `GET /profile`. Dates are shown in the `Europe/Kyiv` time zone.
+- Mock orders live in `localStorage` (`mock-orders`) and move to the next stage every 5 seconds.
 
 ### 7. Live updates
 - SSE updates the TanStack Query cache for stock and order status.
