@@ -1,0 +1,25 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.group {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: 8px;
+}
+
+.option {
+  padding: $space-sm $space-md;
+  border: 0;
+  background: transparent;
+  color: $text;
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    background: $primary;
+    color: $on-primary;
+  }
+}

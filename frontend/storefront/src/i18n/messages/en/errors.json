@@ -1,0 +1,8 @@
+{
+  "VALIDATION_ERROR": "Please check the data you entered",
+  "NOT_FOUND": "Nothing found",
+  "RATE_LIMITED": "Too many requests. Please try again later",
+  "INTERNAL_ERROR": "Server error. Please try again later",
+  "NETWORK_ERROR": "Cannot reach the server",
+  "UNKNOWN_ERROR": "Something went wrong"
+}

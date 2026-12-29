@@ -1,0 +1,26 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $space-sm $space-md;
+  border-bottom: 1px solid $border;
+
+  @include tablet {
+    padding: $space-md $space-lg;
+  }
+}
+
+.logo {
+  color: $primary;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.actions {
+  display: flex;
+  gap: $space-sm;
+}

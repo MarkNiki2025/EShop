@@ -1,0 +1,25 @@
+@use "@/styles/colors" as *;
+
+.toggle {
+  width: 40px;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: transparent;
+  color: $text;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+
+.moon {
+  display: none;
+}
+
+:global([data-theme="dark"]) {
+  .sun {
+    display: none;
+  }
+
+  .moon {
+    display: inline;
+  }
+}

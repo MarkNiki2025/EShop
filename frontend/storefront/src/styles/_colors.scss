@@ -1,3 +1,5 @@
-$primary: #2563eb;
-$text: #1f2937;
-$background: #ffffff;
+$primary: var(--color-primary);
+$on-primary: var(--color-on-primary);
+$text: var(--color-text);
+$background: var(--color-background);
+$border: var(--color-border);
