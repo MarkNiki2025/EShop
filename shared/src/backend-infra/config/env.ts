@@ -19,3 +19,8 @@ export function parseEnv<Schema extends z.ZodType>(
   }
   return result.data;
 }
+
+export const databaseUrlSchema = z.url({
+  protocol: /^postgresql$/,
+  error: "must be a postgresql:// address",
+});

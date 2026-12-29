@@ -9,6 +9,7 @@ out/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
+generated/
 
 .env
 .env.*

@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model OutboxEvent {
+  position  BigInt    @id @default(autoincrement())
+  eventId   String    @unique @db.Uuid
+  topic     String
+  key       String
+  event     Json
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@index([sentAt, position])
+  @@map("outbox")
+}
+
+model ProcessedEvent {
+  eventId     String   @id @db.Uuid
+  processedAt DateTime @default(now())
+
+  @@map("processed_events")
+}

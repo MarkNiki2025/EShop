@@ -30,7 +30,7 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 - Talk to Mark in Ukrainian. Files in the repo are in English and short; retell plans to him in Ukrainian in chat.
 - Mark wants to understand the project, so teach as you go: short and plain, one idea at a time, with concrete examples from this repo (real files, commands, snippets). No analogies unless he asks. He makes the design decisions.
 - Work in small steps. For each step, present the options with an in-depth explanation of each, and let Mark choose.
-- Before implementing something that uses a **new** concept, have Mark explain it in his own words. Check the explanation and correct mistakes first.
+- Before implementing something that uses a **new** concept, have Mark explain it in his own words. Check the explanation and correct mistakes first. Ask about how the project works (who does what, how data flows), not about rare bugs.
 - Do not ask again about concepts he has already explained correctly. So far: outbox publish order, how a pnpm workspace shares one package, what Pino, Loki, Prometheus, Compose and Turborepo each do, why `import type` breaks NestJS injection, what Turborepo takes from cache, why env is validated at startup, and how `correlationId` traces one order through the logs. Add to this list as he learns.
 - If a choice is not settled in `docs/plan.md`, do not decide it yourself. Present the options and ask Mark.
 - If a library makes life simpler, use it.
@@ -67,8 +67,8 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 ### Outbox
 
 - Write the business change and the outbox row in one DB transaction. Never publish to Kafka directly from business code.
-- Publish to Kafka first, then set `sent=true`. Never the other way round.
-- Delivery is at-least-once: a crash after publishing but before `sent=true` sends the same event again. This is expected, so every consumer must be idempotent.
+- Publish to Kafka first, then set `sentAt`. Never the other way round.
+- Delivery is at-least-once: a crash after publishing but before `sentAt` sends the same event again. This is expected, so every consumer must be idempotent.
 
 ### Consumers
 
@@ -106,6 +106,7 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm dev`.
 - `pnpm infra:up`: starts PostgreSQL and Kafka in Docker and creates the topics; `pnpm infra:down` stops them and keeps the data
 - `pnpm dev`: starts all services and both frontend apps. One service only: `pnpm exec turbo run dev --filter=@eshop/orders`
 - `pnpm build`, `pnpm typecheck`, `pnpm test`: run in every package through Turborepo
+- `pnpm --filter @eshop/orders migrate:dev --name <name>`: creates and applies a migration after a change in `prisma/schema.prisma`; `migrate:deploy` only applies existing ones
 - `pnpm lint`: Biome check (lint and formatting); `pnpm format` applies the fixes
 
 ## Ports and environment variables

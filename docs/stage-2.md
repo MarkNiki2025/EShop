@@ -28,8 +28,8 @@ One step = one review. Mark picks the open choice and explains new concepts befo
 - **Choice B:** who creates the topics.
 
 ### 3. Prisma in `orders`
-- `DATABASE_URL` in `envSchema` and `.env.example`. Schema, config and client in `src/infra`; the generated client is not committed.
-- First migration: `outbox` and `processed_events`, the two technical tables already agreed. Agree their columns with Mark first.
+- `DATABASE_URL` in `envSchema` and `.env.example`. Layout as in Table: `prisma/schema.prisma`, `prisma.config.ts`, client in `src/generated` (not committed), `PrismaService` in `src/infra/prisma`.
+- First migration: `outbox` and `processed_events`, the two technical tables already agreed. Mark chose `sentAt` over a `sent` flag. Local database users have `CREATEDB`, because `prisma migrate dev` needs a temporary database.
 - Done when: the migration applies to an empty database, and running it again changes nothing.
 
 ### 4. Prisma in the other services
