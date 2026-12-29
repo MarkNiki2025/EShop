@@ -3,6 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "files": [
+    "dist",
+    "src/styles"
+  ],
   "exports": {
     "./contracts": {
       "types": "./dist/contracts/index.d.ts",

@@ -1,0 +1,250 @@
+name: eshop
+
+x-service: &service
+  profiles: [full]
+  healthcheck:
+    test:
+      - CMD
+      - node
+      - -e
+      - "fetch(`http://localhost:$${process.env.PORT}/ready`).then((response) => { if (!response.ok) process.exit(1); })"
+    interval: 5s
+    timeout: 4s
+    retries: 12
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set it in docker/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in docker/.env}
+      SERVICES_DB_PASSWORD: ${SERVICES_DB_PASSWORD:?set it in docker/.env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:?set it in docker/.env}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/create-service-databases.sh:/docker-entrypoint-initdb.d/create-service-databases.sh:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d postgres',
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  kafka:
+    image: apache/kafka:4.4.0
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9094
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: HOST://:9092,DOCKER://:9093,CONTROLLER://:9094
+      KAFKA_ADVERTISED_LISTENERS: HOST://localhost:${KAFKA_PORT:?set it in docker/.env},DOCKER://kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: HOST:PLAINTEXT,DOCKER:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: DOCKER
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    ports:
+      - "127.0.0.1:${KAFKA_PORT:?set it in docker/.env}:9092"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9093"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  kafka-topics:
+    image: apache/kafka:4.4.0
+    entrypoint: ["bash", "/create-topics.sh"]
+    environment:
+      KAFKA_HEAP_OPTS: -Xmx128m
+    volumes:
+      - ./kafka/create-topics.sh:/create-topics.sh:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  orders-migrate:
+    profiles: [full]
+    image: eshop-orders
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://orders:${SERVICES_DB_PASSWORD}@postgres:5432/orders
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  inventory-migrate:
+    profiles: [full]
+    image: eshop-inventory
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://inventory:${SERVICES_DB_PASSWORD}@postgres:5432/inventory
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  payments-migrate:
+    profiles: [full]
+    image: eshop-payments
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://payments:${SERVICES_DB_PASSWORD}@postgres:5432/payments
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  notifications-migrate:
+    profiles: [full]
+    image: eshop-notifications
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://notifications:${SERVICES_DB_PASSWORD}@postgres:5432/notifications
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  gateway:
+    <<: *service
+    image: eshop-gateway
+    build:
+      context: ..
+      dockerfile: docker/service.Dockerfile
+      args:
+        SERVICE: gateway
+    environment:
+      PORT: 3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      kafka-topics:
+        condition: service_completed_successfully
+
+  orders:
+    <<: *service
+    image: eshop-orders
+    build:
+      context: ..
+      dockerfile: docker/service.Dockerfile
+      args:
+        SERVICE: orders
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgresql://orders:${SERVICES_DB_PASSWORD}@postgres:5432/orders
+    depends_on:
+      orders-migrate:
+        condition: service_completed_successfully
+      kafka-topics:
+        condition: service_completed_successfully
+
+  inventory:
+    <<: *service
+    image: eshop-inventory
+    build:
+      context: ..
+      dockerfile: docker/service.Dockerfile
+      args:
+        SERVICE: inventory
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgresql://inventory:${SERVICES_DB_PASSWORD}@postgres:5432/inventory
+    depends_on:
+      inventory-migrate:
+        condition: service_completed_successfully
+      kafka-topics:
+        condition: service_completed_successfully
+
+  payments:
+    <<: *service
+    image: eshop-payments
+    build:
+      context: ..
+      dockerfile: docker/service.Dockerfile
+      args:
+        SERVICE: payments
+    environment:
+      PORT: 3003
+      DATABASE_URL: postgresql://payments:${SERVICES_DB_PASSWORD}@postgres:5432/payments
+    depends_on:
+      payments-migrate:
+        condition: service_completed_successfully
+      kafka-topics:
+        condition: service_completed_successfully
+
+  notifications:
+    <<: *service
+    image: eshop-notifications
+    build:
+      context: ..
+      dockerfile: docker/service.Dockerfile
+      args:
+        SERVICE: notifications
+    environment:
+      PORT: 3004
+      DATABASE_URL: postgresql://notifications:${SERVICES_DB_PASSWORD}@postgres:5432/notifications
+    depends_on:
+      notifications-migrate:
+        condition: service_completed_successfully
+      kafka-topics:
+        condition: service_completed_successfully
+
+  monitoring:
+    <<: *service
+    image: eshop-monitoring
+    build:
+      context: ..
+      dockerfile: docker/service.Dockerfile
+      args:
+        SERVICE: monitoring
+    environment:
+      PORT: 3005
+    depends_on:
+      kafka-topics:
+        condition: service_completed_successfully
+
+  storefront:
+    profiles: [full]
+    image: eshop-storefront
+    build:
+      context: ..
+      dockerfile: docker/next.Dockerfile
+      args:
+        APP: storefront
+        NEXT_PUBLIC_API_URL: http://localhost:3000
+    environment:
+      PORT: 4000
+    ports:
+      - "127.0.0.1:4000:4000"
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+  console:
+    profiles: [full]
+    image: eshop-console
+    build:
+      context: ..
+      dockerfile: docker/next.Dockerfile
+      args:
+        APP: console
+        NEXT_PUBLIC_API_URL: http://localhost:3000
+    environment:
+      PORT: 4001
+    ports:
+      - "127.0.0.1:4001:4001"
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  kafka-data:

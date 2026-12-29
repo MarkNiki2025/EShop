@@ -1,0 +1,19 @@
+{
+  "title": "Order",
+  "number": "Number: {orderId}",
+  "listTitle": "My orders",
+  "listEmpty": "No orders yet.",
+  "again": "Order again",
+  "status": {
+    "created": "Created",
+    "reserved": "Items reserved",
+    "payment": "Awaiting payment",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled"
+  },
+  "reason": {
+    "OUT_OF_STOCK": "The item sold out while you were placing the order.",
+    "PAYMENT_FAILED": "The payment was declined.",
+    "PAYMENT_TIMEOUT": "The payment did not arrive in time."
+  }
+}

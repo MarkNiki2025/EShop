@@ -1,0 +1,43 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: $space-sm $space-md;
+  padding: $space-md;
+  border: 1px solid $border;
+  border-radius: 12px;
+  color: $text;
+  text-decoration: none;
+
+  &:hover {
+    border-color: $primary;
+  }
+}
+
+.date {
+  color: $muted;
+}
+
+.names {
+  grid-row: 2;
+}
+
+.status {
+  grid-column: 2;
+  text-align: right;
+
+  &[data-status="confirmed"] {
+    color: $success;
+  }
+
+  &[data-status="cancelled"] {
+    color: $danger;
+  }
+}
+
+.total {
+  font-weight: 700;
+  text-align: right;
+}

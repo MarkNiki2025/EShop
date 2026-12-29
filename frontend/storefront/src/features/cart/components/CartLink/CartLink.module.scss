@@ -1,0 +1,46 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+@use "@/styles/sizes" as *;
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  box-sizing: border-box;
+  height: $control-height;
+  padding: 0 $space-md;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: $surface;
+  color: $text;
+  text-decoration: none;
+
+  &:hover {
+    border-color: $primary;
+  }
+}
+
+.count {
+  min-width: 24px;
+  padding: 2px 6px;
+  border-radius: 12px;
+  background: $primary;
+  color: $on-primary;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+
+  @include tablet {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}

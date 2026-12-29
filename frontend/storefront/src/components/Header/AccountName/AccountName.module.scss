@@ -1,0 +1,9 @@
+@use "@/styles/colors" as *;
+
+.name {
+  max-width: 120px;
+  overflow: hidden;
+  color: $muted;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,41 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: $space-md;
+
+  @include tablet {
+    padding: $space-lg;
+  }
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.total {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.checkout {
+  display: block;
+  width: fit-content;
+  margin-left: auto;
+  padding: $space-sm $space-lg;
+  border-radius: 8px;
+  background: $primary;
+  color: $on-primary;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.problem {
+  color: $warning;
+  text-align: right;
+}

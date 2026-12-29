@@ -1,0 +1,59 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-md;
+  padding: $space-md 0;
+  border-bottom: 1px solid $border;
+}
+
+.info {
+  flex: 1 1 100%;
+
+  @include tablet {
+    flex-basis: 0;
+  }
+}
+
+.name,
+.price,
+.warning,
+.sum {
+  margin: 0;
+}
+
+.name {
+  font-size: 1rem;
+}
+
+.price {
+  color: $muted;
+}
+
+.warning {
+  color: $warning;
+}
+
+.sum {
+  min-width: 112px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.remove {
+  margin-left: auto;
+  padding: $space-sm;
+  border: 0;
+  background: transparent;
+  color: $muted;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+
+  @include tablet {
+    margin-left: 0;
+  }
+}

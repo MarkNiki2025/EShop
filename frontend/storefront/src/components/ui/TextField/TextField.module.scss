@@ -1,0 +1,27 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+}
+
+.input {
+  padding: $space-sm;
+  border: 1px solid $border;
+  border-radius: 8px;
+  background: $background;
+  color: $text;
+  font: inherit;
+
+  &[aria-invalid="true"] {
+    border-color: $danger;
+  }
+}
+
+.error {
+  margin: 0;
+  color: $danger;
+  font-size: 0.875rem;
+}

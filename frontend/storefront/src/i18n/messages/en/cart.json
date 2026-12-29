@@ -1,0 +1,15 @@
+{
+  "title": "Cart",
+  "add": "Add to cart",
+  "inCart": "In cart: {count}",
+  "empty": "Your cart is empty.",
+  "toCatalog": "Go to the catalog",
+  "increase": "Increase quantity",
+  "decrease": "Decrease quantity",
+  "remove": "Remove",
+  "notEnough": "Only {count} left",
+  "productGone": "This product is no longer in the catalog",
+  "total": "Total: {total}",
+  "checkout": "Checkout",
+  "fixFirst": "First remove the items that are out of stock from your cart."
+}

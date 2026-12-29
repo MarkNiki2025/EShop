@@ -1,0 +1,11 @@
+{
+  "language": "Language",
+  "toggleTheme": "Change theme",
+  "retry": "Try again",
+  "loading": "Loading...",
+  "nav": {
+    "catalog": "Catalog",
+    "orders": "My orders"
+  },
+  "connectionLost": "Connection lost, the data may be out of date. Reconnecting..."
+}

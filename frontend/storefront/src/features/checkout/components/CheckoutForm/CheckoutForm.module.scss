@@ -1,0 +1,13 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+}
+
+.error {
+  margin: 0;
+  color: $danger;
+}

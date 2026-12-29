@@ -1,0 +1,9 @@
+{
+  "title": "Catalog",
+  "empty": "No products yet",
+  "stock": {
+    "inStock": "In stock: {count}",
+    "fewLeft": "Only {count} left",
+    "soldOut": "Sold out"
+  }
+}
