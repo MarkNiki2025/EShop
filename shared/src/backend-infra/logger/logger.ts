@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { DynamicModule } from "@nestjs/common";
 import { LoggerModule } from "nestjs-pino";
-
+import z from "zod";
 const CORRELATION_HEADER = "x-correlation-id";
-const SAFE_CORRELATION_ID = /^[\w.-]{1,128}$/;
+const correlationIdSchema = z.string().regex(/^[\w.-]{1,128}$/).catch(() => randomUUID())
 const SILENT_PATHS = ["/health", "/metrics"];
 
 function resolveCorrelationId(
@@ -12,10 +12,7 @@ function resolveCorrelationId(
   res: ServerResponse,
 ): string {
   const received = req.headers[CORRELATION_HEADER];
-  const id =
-    typeof received === "string" && SAFE_CORRELATION_ID.test(received)
-      ? received
-      : randomUUID();
+  const id = correlationIdSchema.parse(received);
   res.setHeader(CORRELATION_HEADER, id);
   return id;
 }
