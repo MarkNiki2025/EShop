@@ -1,5 +1,5 @@
-import { HomeScreen } from "@/screens/home/HomeScreen";
+import { CatalogScreen } from "@/screens/catalog/CatalogScreen";
 
 export default function Page() {
-  return <HomeScreen />;
+  return <CatalogScreen />;
 }

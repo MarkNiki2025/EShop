@@ -1,0 +1,48 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+  padding: $space-md;
+  border: 1px solid $border;
+  border-radius: 12px;
+}
+
+.name,
+.price,
+.stock {
+  margin: 0;
+}
+
+.name {
+  font-size: 1rem;
+}
+
+.price {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.stock {
+  font-size: 0.875rem;
+}
+
+.card {
+  &[data-stock="inStock"] .stock {
+    color: $success;
+  }
+
+  &[data-stock="fewLeft"] .stock {
+    color: $warning;
+  }
+
+  &[data-stock="soldOut"] {
+    .name,
+    .price,
+    .stock {
+      color: $muted;
+    }
+  }
+}

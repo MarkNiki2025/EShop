@@ -1,0 +1,24 @@
+@use "@eshop/shared/styles" as *;
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: $space-md;
+
+  @include tablet {
+    padding: $space-lg;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: $space-md;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.error {
+  margin-bottom: $space-md;
+}
