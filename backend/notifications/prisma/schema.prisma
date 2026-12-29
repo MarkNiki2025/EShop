@@ -1,0 +1,15 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ProcessedEvent {
+  eventId     String   @id @db.Uuid
+  processedAt DateTime @default(now())
+
+  @@map("processed_events")
+}

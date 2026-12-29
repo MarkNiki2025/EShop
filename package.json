@@ -15,7 +15,8 @@
     "test": "turbo run test",
     "env:init": "pnpm --filter './backend/*' exec sh -c 'test -f .env || cp .env.example .env' && (test -f docker/.env || cp docker/.env.example docker/.env)",
     "infra:up": "docker compose -f docker/compose.yml up -d --wait postgres kafka && docker compose -f docker/compose.yml run --rm kafka-topics",
-    "infra:down": "docker compose -f docker/compose.yml down"
+    "infra:down": "docker compose -f docker/compose.yml down",
+    "db:migrate": "pnpm --filter './backend/*' --if-present run migrate:deploy"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",

@@ -33,7 +33,7 @@ One step = one review. Mark picks the open choice and explains new concepts befo
 - Done when: the migration applies to an empty database, and running it again changes nothing.
 
 ### 4. Prisma in the other services
-- Repeat the approved setup for inventory, payments and notifications.
+- Repeat the approved setup for inventory, payments and notifications. notifications has only `processed_events`: it sends no events.
 - gateway and monitoring get an empty database now and Prisma when their tables are decided.
 - **Choice C:** when migrations run.
 
@@ -56,4 +56,4 @@ One step = one review. Mark picks the open choice and explains new concepts befo
 |---|---|---|---|
 | A | One PostgreSQL with six databases, or six containers | step 1 | chosen: one PostgreSQL with six databases |
 | B | Topics created by a one-time Compose container, or by the services at start | step 2 | chosen: one-time container |
-| C | Migrations as a separate step before start, or inside each service at start | step 4 | separate step: safe with several copies of a service |
+| C | Migrations as a separate step before start, or inside each service at start | step 4 | chosen: separate step, `pnpm db:migrate` |

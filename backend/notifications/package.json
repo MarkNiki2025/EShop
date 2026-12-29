@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "generate": "prisma generate",
+    "migrate:dev": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "dev": "pnpm build && concurrently -k -n tsc,alias,node \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"tsc-alias -p tsconfig.build.json --watch\" \"node --env-file-if-exists=.env --watch dist/main.js\"",
     "start": "node --env-file-if-exists=.env dist/main.js",
@@ -14,6 +17,8 @@
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
     "@nestjs/platform-express": "catalog:",
+    "@prisma/adapter-pg": "catalog:",
+    "@prisma/client": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
     "zod": "catalog:"
@@ -21,6 +26,7 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "concurrently": "catalog:",
+    "prisma": "catalog:",
     "tsc-alias": "catalog:"
   }
 }

@@ -1,7 +1,17 @@
 import { BackendInfraModule } from "@eshop/shared/backend-infra";
-import { Module } from "@nestjs/common";
+import { type DynamicModule, Module } from "@nestjs/common";
+import type { Env } from "@/infra/config/env.js";
+import { PrismaModule } from "@/infra/prisma/prisma.module.js";
 
-@Module({
-  imports: [BackendInfraModule.forRoot("inventory")],
-})
-export class AppModule {}
+@Module({})
+export class AppModule {
+  static forRoot(env: Env): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        BackendInfraModule.forRoot("inventory"),
+        PrismaModule.forRoot(env.DATABASE_URL),
+      ],
+    };
+  }
+}

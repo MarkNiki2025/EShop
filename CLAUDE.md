@@ -100,13 +100,14 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 
 ## Commands
 
-First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm dev`.
+First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`, `pnpm dev`.
 
 - `pnpm env:init`: creates every missing `.env` in `backend/<service>` and `docker` from its `.env.example`, never overwrites one
 - `pnpm infra:up`: starts PostgreSQL and Kafka in Docker and creates the topics; `pnpm infra:down` stops them and keeps the data
 - `pnpm dev`: starts all services and both frontend apps. One service only: `pnpm exec turbo run dev --filter=@eshop/orders`
 - `pnpm build`, `pnpm typecheck`, `pnpm test`: run in every package through Turborepo
-- `pnpm --filter @eshop/orders migrate:dev --name <name>`: creates and applies a migration after a change in `prisma/schema.prisma`; `migrate:deploy` only applies existing ones
+- `pnpm db:migrate`: applies the existing migrations of every service; run it before the services start
+- `pnpm --filter @eshop/orders migrate:dev --name <name>`: creates and applies a migration after a change in `prisma/schema.prisma`
 - `pnpm lint`: Biome check (lint and formatting); `pnpm format` applies the fixes
 
 ## Ports and environment variables
@@ -122,4 +123,4 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm dev`.
 | storefront | 4000 (fixed in its `package.json`) |
 | console | 4001 (fixed in its `package.json`) |
 
-`PORT` is the only variable so far. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.
+`DATABASE_URL`: orders, inventory, payments and notifications. Every service has `PORT`. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.

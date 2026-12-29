@@ -3,5 +3,5 @@ import { envSchema } from "@/infra/config/env.js";
 import { AppModule } from "./app.module.js";
 
 const env = parseEnv(envSchema, process.env);
-const app = await createApp(AppModule);
+const app = await createApp(AppModule.forRoot(env));
 await app.listen(env.PORT);
