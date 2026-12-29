@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { Providers } from "@/app/Providers";
 import { Header } from "@/components/Header/Header";
+import { LiveUpdates } from "@/features/live-updates/components/LiveUpdates/LiveUpdates";
 import { routing } from "@/i18n/routing";
 import "@/styles/globals.scss";
 
@@ -29,6 +30,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <Providers>
             <Header />
+            <LiveUpdates />
             {children}
           </Providers>
         </NextIntlClientProvider>

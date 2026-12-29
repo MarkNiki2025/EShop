@@ -69,3 +69,16 @@ export function createMockOrder({ items }: CreateOrderRequest) {
   );
   return order.id;
 }
+
+export function getMockProducts() {
+  const activeItems = getMockOrders()
+    .filter(({ status }) => status !== "cancelled")
+    .flatMap(({ items }) => items);
+
+  return mockProducts.map((product) => {
+    const ordered = activeItems
+      .filter(({ productId }) => productId === product.id)
+      .reduce((sum, { quantity }) => sum + quantity, 0);
+    return { ...product, available: Math.max(product.available - ordered, 0) };
+  });
+}
