@@ -1,0 +1,23 @@
+@use "@eshop/shared/styles" as *;
+
+.page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: $space-md;
+
+  @include tablet {
+    padding: $space-lg;
+  }
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.total {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: right;
+}

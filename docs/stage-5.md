@@ -13,11 +13,12 @@ Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanSta
 ### 1. HTTP contract
 - Agree with Mark on requests, responses, error shape and SSE messages. The backend builds `gateway` to the same contract.
 - Agreed with Mark, schemas in `shared/src/contracts`:
-  - `GET /products`: list of `{ id, name, price, available }`
+  - `GET /products`: list of `{ id, name, imageUrl, price, available }`
   - `POST /orders`: `{ items: [{ productId, quantity }] }` with an `Idempotency-Key` header, answers `{ orderId }`
   - `GET /orders`: my orders
   - `GET /orders/:id`: items, total, status, cancel reason
   - Prices are integers in kopiykas.
+  - `imageUrl` may be null. The database stores the link; the files will live in a Docker volume (who serves them is open). Mock photos are in `frontend/storefront/public/mocks/products`.
   - Error: `{ code, message, correlationId }`. The frontend translates `code`, never shows `message`.
   - Status: `created`, `reserved`, `payment`, `confirmed`, `cancelled`. Cancel reason only for `cancelled`: `OUT_OF_STOCK`, `PAYMENT_FAILED`, `PAYMENT_TIMEOUT`.
   - SSE: `product.stock` `{ productId, available }`, `order.status` `{ orderId, status, cancelReason }`
@@ -37,7 +38,7 @@ Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanSta
 - `entities/product`, `screens/catalog`. Loading, error and empty states. Labels: in stock, few left, sold out. Responsive.
 
 ### 4. Cart
-- `features/cart`: add, change quantity, remove, total. Survives a page reload.
+- `features/cart`: add, change quantity, remove, total. Survives a page reload and syncs between tabs. Stores only `productId` and `quantity`; name, price and stock always come from `GET /products`. Saved data is validated with Zod, broken data gives an empty cart.
 - Stock in the catalog is only a hint: the server decides at checkout.
 - Zustand with `persist` to localStorage (Mark's choice). Store only `productId` and `quantity`; take name and price from the products query.
 

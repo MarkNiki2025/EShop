@@ -10,9 +10,10 @@ export default getRequestConfig(async () => {
     notFound();
   }
 
-  const [common, catalog, errors] = await Promise.all([
+  const [common, catalog, cart, errors] = await Promise.all([
     import(`@/i18n/messages/${locale}/common.json`),
     import(`@/i18n/messages/${locale}/catalog.json`),
+    import(`@/i18n/messages/${locale}/cart.json`),
     import(`@/i18n/messages/${locale}/errors.json`),
   ]);
 
@@ -21,6 +22,7 @@ export default getRequestConfig(async () => {
     messages: {
       common: common.default,
       catalog: catalog.default,
+      cart: cart.default,
       errors: errors.default,
     },
   };

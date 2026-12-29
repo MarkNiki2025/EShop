@@ -1,0 +1,20 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  color: $text;
+  text-decoration: none;
+}
+
+.count {
+  min-width: 24px;
+  padding: 2px 6px;
+  border-radius: 12px;
+  background: $primary;
+  color: $on-primary;
+  font-size: 0.875rem;
+  text-align: center;
+}

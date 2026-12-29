@@ -1,5 +1,6 @@
 import { LocaleSwitcher } from "@/components/LocaleSwitcher/LocaleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle";
+import { CartLink } from "@/features/cart/components/CartLink/CartLink";
 import { Link } from "@/i18n/navigation";
 import styles from "./Header.module.scss";
 
@@ -10,6 +11,7 @@ export function Header() {
         EShop
       </Link>
       <div className={styles.actions}>
+        <CartLink />
         <LocaleSwitcher />
         <ThemeToggle />
       </div>
