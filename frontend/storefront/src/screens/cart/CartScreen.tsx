@@ -28,23 +28,26 @@ export function CartScreen() {
       {!isEmpty && !error && !lines && <p>{t("common.loading")}</p>}
 
       {!isEmpty && lines && (
-        <>
+        <div className={styles.content}>
           <ul className={styles.lines}>
             {lines.map((line) => (
               <CartLine key={line.productId} line={line} />
             ))}
           </ul>
-          <p className={styles.total}>
-            {t("cart.total", { total: formatPrice(getCartTotal(lines)) })}
-          </p>
-          {canOrder(lines) ? (
-            <Link href="/checkout" className={styles.checkout}>
-              {t("cart.checkout")}
-            </Link>
-          ) : (
-            <p className={styles.problem}>{t("cart.fixFirst")}</p>
-          )}
-        </>
+          <aside className={styles.summary}>
+            <p className={styles.total}>
+              {t("cart.total")}
+              <strong>{formatPrice(getCartTotal(lines))}</strong>
+            </p>
+            {canOrder(lines) ? (
+              <Link href="/checkout" className={styles.checkout}>
+                {t("cart.checkout")}
+              </Link>
+            ) : (
+              <p className={styles.problem}>{t("cart.fixFirst")}</p>
+            )}
+          </aside>
+        </div>
       )}
     </main>
   );

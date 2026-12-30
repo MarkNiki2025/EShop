@@ -30,33 +30,38 @@ export function OrderScreen({ orderId }: { orderId: string }) {
       {!order && !error && <p>{t("common.loading")}</p>}
 
       {order && (
-        <>
-          {order.status === "cancelled" ? (
-            <div className={styles.cancelled}>
-              <p>
-                <strong>{t("order.status.cancelled")}.</strong>{" "}
-                {order.cancelReason && t(`order.reason.${order.cancelReason}`)}
-              </p>
-              <OrderAgainButton items={order.items} />
-            </div>
-          ) : (
-            <OrderStages status={order.status} />
-          )}
-
-          <ul className={styles.items}>
-            {order.items.map(({ productId, name, price, quantity }) => (
-              <li key={productId} className={styles.item}>
-                <span>
-                  {name} × {quantity}
-                </span>
-                <span>{formatPrice(price * quantity)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className={styles.total}>
-            {t("cart.total", { total: formatPrice(order.total) })}
-          </p>
-        </>
+        <div className={styles.content}>
+          <div className={styles.status}>
+            {order.status === "cancelled" ? (
+              <div className={styles.cancelled}>
+                <p>
+                  <strong>{t("order.status.cancelled")}.</strong>{" "}
+                  {order.cancelReason &&
+                    t(`order.reason.${order.cancelReason}`)}
+                </p>
+                <OrderAgainButton items={order.items} />
+              </div>
+            ) : (
+              <OrderStages status={order.status} />
+            )}
+          </div>
+          <div className={styles.summary}>
+            <ul className={styles.items}>
+              {order.items.map(({ productId, name, price, quantity }) => (
+                <li key={productId} className={styles.item}>
+                  <span>
+                    {name} × {quantity}
+                  </span>
+                  <span>{formatPrice(price * quantity)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className={styles.total}>
+              {t("cart.total")}
+              <strong>{formatPrice(order.total)}</strong>
+            </p>
+          </div>
+        </div>
       )}
     </main>
   );

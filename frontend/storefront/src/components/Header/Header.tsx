@@ -9,16 +9,16 @@ import styles from "./Header.module.scss";
 export function Header() {
   return (
     <header className={styles.header}>
-      <div className={styles.group}>
+      <div className={styles.content}>
         <Link href="/" className={styles.logo}>
           EShop
         </Link>
         <NavLinks />
-      </div>
-      <div className={styles.group}>
-        <CartLink />
-        <LocaleSwitcher />
-        <ThemeToggle />
+        <div className={styles.controls}>
+          <CartLink />
+          <LocaleSwitcher />
+          <ThemeToggle />
+        </div>
         <AccountName />
       </div>
     </header>

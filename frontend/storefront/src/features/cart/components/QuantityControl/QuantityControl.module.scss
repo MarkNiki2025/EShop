@@ -1,11 +1,12 @@
 @use "@/styles/colors" as *;
+@use "@/styles/sizes" as *;
 
 .control {
   display: flex;
   align-items: center;
   width: fit-content;
   border: 1px solid $border;
-  border-radius: 8px;
+  border-radius: $control-radius;
 }
 
 .button {

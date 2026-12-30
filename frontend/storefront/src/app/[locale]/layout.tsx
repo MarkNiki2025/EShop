@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Onest } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { Providers } from "@/app/Providers";
@@ -6,6 +7,11 @@ import { Header } from "@/components/Header/Header";
 import { LiveUpdates } from "@/features/live-updates/components/LiveUpdates/LiveUpdates";
 import { routing } from "@/i18n/routing";
 import "@/styles/globals.scss";
+
+const mainFont = Onest({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-main",
+});
 
 export const metadata: Metadata = {
   title: "EShop",
@@ -25,7 +31,7 @@ export default async function LocaleLayout({
   }
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className={mainFont.variable} suppressHydrationWarning>
       <body>
         <NextIntlClientProvider>
           <Providers>

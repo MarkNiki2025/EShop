@@ -2,15 +2,20 @@
 @use "@/styles/sizes" as *;
 
 .toggle {
-  box-sizing: border-box;
+  display: grid;
+  place-items: center;
   width: $control-height;
   height: $control-height;
-  border: 1px solid $border;
-  border-radius: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: $control-radius;
   background: transparent;
   color: $text;
-  font-size: 1.125rem;
   cursor: pointer;
+
+  &:hover {
+    background: $primary-soft;
+  }
 }
 
 .moon {
@@ -23,6 +28,6 @@
   }
 
   .moon {
-    display: inline;
+    display: block;
   }
 }

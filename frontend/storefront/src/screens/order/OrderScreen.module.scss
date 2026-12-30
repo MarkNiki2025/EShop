@@ -1,34 +1,45 @@
 @use "@eshop/shared/styles" as *;
 @use "@/styles/colors" as *;
+@use "@/styles/mixins" as *;
 
 .page {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: $space-md;
-
-  @include tablet {
-    padding: $space-lg;
-  }
+  @include page;
 }
 
 .number {
+  margin: calc(-1 * #{$space-md}) 0 $space-lg;
   color: $muted;
   overflow-wrap: anywhere;
 }
 
+.content {
+  @include with-aside;
+}
+
+.status,
+.summary {
+  @include card;
+
+  padding: $space-lg;
+}
+
 .cancelled {
-  margin-bottom: $space-lg;
-  padding: $space-md;
-  border: 1px solid $danger;
-  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-md;
 
   p {
-    margin-top: 0;
+    margin: 0;
+  }
+
+  strong {
+    color: $danger;
   }
 }
 
 .items {
-  margin: 0;
+  margin: 0 0 $space-lg;
   padding: 0;
   list-style: none;
 }
@@ -37,12 +48,9 @@
   display: flex;
   justify-content: space-between;
   gap: $space-md;
-  padding: $space-sm 0;
-  border-bottom: 1px solid $border;
+  padding-bottom: $space-sm;
 }
 
 .total {
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-align: right;
+  @include total;
 }

@@ -9,14 +9,14 @@
   box-sizing: border-box;
   height: $control-height;
   padding: 0 $space-md;
-  border: 1px solid $border;
-  border-radius: 8px;
-  background: $surface;
+  border-radius: $control-radius;
+  background: $primary-soft;
   color: $text;
+  font-weight: 550;
   text-decoration: none;
 
   &:hover {
-    border-color: $primary;
+    color: $primary;
   }
 }
 

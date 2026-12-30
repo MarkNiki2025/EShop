@@ -1,17 +1,31 @@
 @use "@eshop/shared/styles" as *;
 @use "@/styles/colors" as *;
+@use "@/styles/sizes" as *;
+
+$photo-size: 92px;
 
 .line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: $space-md;
-  padding: $space-md 0;
-  border-bottom: 1px solid $border;
+  padding: $space-md;
+
+  & + & {
+    border-top: 1px solid $border;
+  }
+}
+
+.photo {
+  flex: none;
+  width: $photo-size;
+  overflow: hidden;
+  border-radius: $control-radius;
 }
 
 .info {
-  flex: 1 1 100%;
+  flex: 1 1 calc(100% - #{$photo-size} - #{$space-md});
+  box-sizing: border-box;
 
   @include tablet {
     flex-basis: 0;
@@ -27,6 +41,7 @@
 
 .name {
   font-size: 1rem;
+  font-weight: 550;
 }
 
 .price {
@@ -39,21 +54,22 @@
 
 .sum {
   min-width: 112px;
-  font-weight: 700;
+  margin-left: auto;
+  font-weight: 650;
   text-align: right;
 }
 
 .remove {
-  margin-left: auto;
-  padding: $space-sm;
+  padding: 4px 0;
   border: 0;
   background: transparent;
   color: $muted;
   font: inherit;
+  font-size: 0.875rem;
   text-decoration: underline;
   cursor: pointer;
 
-  @include tablet {
-    margin-left: 0;
+  &:hover {
+    color: $danger;
   }
 }

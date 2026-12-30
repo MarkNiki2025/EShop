@@ -3,7 +3,12 @@
 
 .nav {
   display: flex;
-  gap: $space-md;
+  order: 1;
+  gap: $space-lg;
+
+  @include tablet {
+    order: 0;
+  }
 }
 
 .link {
@@ -13,5 +18,9 @@
   &:hover,
   &[aria-current="page"] {
     color: $text;
+  }
+
+  &[aria-current="page"] {
+    font-weight: 550;
   }
 }

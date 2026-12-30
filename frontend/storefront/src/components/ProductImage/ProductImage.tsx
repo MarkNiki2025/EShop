@@ -8,9 +8,10 @@ import styles from "./ProductImage.module.scss";
 type ProductImageProps = {
   src: Product["imageUrl"];
   alt: string;
+  sizes: string;
 };
 
-export function ProductImage({ src, alt }: ProductImageProps) {
+export function ProductImage({ src, alt, sizes }: ProductImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
   return (
@@ -20,7 +21,7 @@ export function ProductImage({ src, alt }: ProductImageProps) {
           src={src}
           alt={alt}
           fill
-          sizes="(min-width: 768px) 280px, 100vw"
+          sizes={sizes}
           className={styles.image}
           onError={() => setFailedSrc(src)}
         />

@@ -1,5 +1,6 @@
 "use client";
 
+import { ShoppingCart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCartStore } from "@/features/cart/model/cart.store";
 import { Link } from "@/i18n/navigation";
@@ -13,7 +14,7 @@ export function CartLink() {
 
   return (
     <Link href="/cart" className={styles.link}>
-      <span aria-hidden>🛒</span>
+      <ShoppingCart size={20} />
       <span className={styles.title}>{t("title")}</span>
       {count > 0 && <span className={styles.count}>{count}</span>}
     </Link>

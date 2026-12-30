@@ -2,9 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { QueryError } from "@/components/QueryError/QueryError";
 import { ordersQueryOptions } from "@/entities/order/order.queries";
-import { Link } from "@/i18n/navigation";
 import { OrderCard } from "@/screens/orders/components/OrderCard/OrderCard";
 import styles from "./OrdersScreen.module.scss";
 
@@ -25,11 +25,7 @@ export function OrdersScreen() {
         <QueryError error={error} isRetrying={isFetching} onRetry={refetch} />
       )}
       {!orders && !error && <p>{t("common.loading")}</p>}
-      {orders?.length === 0 && (
-        <p>
-          {t("order.listEmpty")} <Link href="/">{t("cart.toCatalog")}</Link>
-        </p>
-      )}
+      {orders?.length === 0 && <EmptyState text={t("order.listEmpty")} />}
 
       <ul className={styles.list}>
         {orders?.map((order) => (

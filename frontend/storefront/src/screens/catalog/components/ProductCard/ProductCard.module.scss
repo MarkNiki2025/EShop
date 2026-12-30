@@ -1,31 +1,45 @@
 @use "@eshop/shared/styles" as *;
 @use "@/styles/colors" as *;
+@use "@/styles/mixins" as *;
 
 .card {
+  @include card;
+
   display: flex;
   flex-direction: column;
-  gap: $space-sm;
+  overflow: hidden;
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: $space-md;
-  border: 1px solid $border;
-  border-radius: 12px;
+
+  button {
+    margin-top: auto;
+    padding-inline: $space-sm;
+  }
 }
 
 .name,
-.price,
-.stock {
+.price {
   margin: 0;
 }
 
 .name {
   font-size: 1rem;
+  font-weight: 550;
 }
 
 .price {
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .stock {
+  margin: 0 0 $space-md;
   font-size: 0.875rem;
 }
 
@@ -39,6 +53,11 @@
   }
 
   &[data-stock="soldOut"] {
+    .photo {
+      filter: grayscale(1);
+      opacity: 0.45;
+    }
+
     .name,
     .price,
     .stock {
