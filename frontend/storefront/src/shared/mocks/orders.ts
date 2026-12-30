@@ -2,13 +2,19 @@ import {
   type CreateOrderRequest,
   type Order,
   type OrderStatus,
-  ordersSchema,
+  orderSchema,
+  type Product,
 } from "@eshop/shared/contracts";
+import { z } from "zod";
 import { mockProducts } from "@/shared/mocks/products";
 
-const STORAGE_KEY = "mock-orders";
+const STORAGE_KEY = "mock-customer-orders";
 const STAGE_MS = 5_000;
 const STAGES: OrderStatus[] = ["created", "reserved", "payment", "confirmed"];
+
+const savedOrderSchema = z.object({ email: z.string(), order: orderSchema });
+
+type SavedOrder = z.infer<typeof savedOrderSchema>;
 
 const cancelledOrder: Order = {
   id: "5c2f7d8e-1b3a-4c6d-8e9f-0a1b2c3d4e5f",
@@ -26,9 +32,11 @@ const cancelledOrder: Order = {
   cancelReason: "PAYMENT_TIMEOUT",
 };
 
-function readSavedOrders(): Order[] {
+function readSavedOrders(): SavedOrder[] {
   const saved = localStorage.getItem(STORAGE_KEY);
-  return saved ? ordersSchema.parse(JSON.parse(saved)) : [cancelledOrder];
+  return saved
+    ? z.array(savedOrderSchema).parse(JSON.parse(saved))
+    : [{ email: "olena@example.com", order: cancelledOrder }];
 }
 
 function withCurrentStatus(order: Order): Order {
@@ -41,11 +49,16 @@ function withCurrentStatus(order: Order): Order {
   return { ...order, status: STAGES[stage] ?? order.status };
 }
 
-export function getMockOrders() {
-  return readSavedOrders().map(withCurrentStatus);
+export function getMockOrders(customerEmail: string): Order[] {
+  return readSavedOrders()
+    .filter(({ email }) => email === customerEmail)
+    .map(({ order }) => withCurrentStatus(order));
 }
 
-export function createMockOrder({ items }: CreateOrderRequest) {
+export function createMockOrder(
+  email: string,
+  { items }: CreateOrderRequest,
+): string {
   const orderItems = items.flatMap(({ productId, quantity }) =>
     mockProducts
       .filter(({ id }) => id === productId)
@@ -65,15 +78,15 @@ export function createMockOrder({ items }: CreateOrderRequest) {
 
   localStorage.setItem(
     STORAGE_KEY,
-    JSON.stringify([order, ...readSavedOrders()]),
+    JSON.stringify([{ email, order }, ...readSavedOrders()]),
   );
   return order.id;
 }
 
-export function getMockProducts() {
-  const activeItems = getMockOrders()
-    .filter(({ status }) => status !== "cancelled")
-    .flatMap(({ items }) => items);
+export function getMockProducts(): Product[] {
+  const activeItems = readSavedOrders()
+    .filter(({ order }) => order.status !== "cancelled")
+    .flatMap(({ order }) => order.items);
 
   return mockProducts.map((product) => {
     const ordered = activeItems

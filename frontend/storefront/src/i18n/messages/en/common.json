@@ -8,5 +8,7 @@
     "orders": "My orders"
   },
   "connectionLost": "Connection lost, the data may be out of date. Reconnecting...",
-  "toCatalog": "Go to the catalog"
+  "toCatalog": "Go to the catalog",
+  "showPassword": "Show",
+  "hidePassword": "Hide"
 }

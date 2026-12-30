@@ -9,9 +9,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/Button/Button";
+import { Form } from "@/components/ui/Form/Form";
 import { TextField } from "@/components/ui/TextField/TextField";
-import { getErrorCode } from "@/shared/api/error-code";
-import styles from "./CheckoutForm.module.scss";
+import { CUSTOMER_FIELDS } from "@/entities/customer/customer.fields";
 
 const EMPTY_CUSTOMER: CustomerInput = {
   name: "",
@@ -19,13 +19,6 @@ const EMPTY_CUSTOMER: CustomerInput = {
   phone: "",
   address: "",
 };
-
-const FIELDS = [
-  { name: "name", type: "text", autoComplete: "name" },
-  { name: "email", type: "email", autoComplete: "email" },
-  { name: "phone", type: "tel", autoComplete: "tel" },
-  { name: "address", type: "text", autoComplete: "street-address" },
-] as const;
 
 type CheckoutFormProps = {
   profile: Customer | undefined;
@@ -43,35 +36,27 @@ export function CheckoutForm({ profile, error, onSubmit }: CheckoutFormProps) {
     resolver: zodResolver(customerSchema),
     defaultValues: profile ?? EMPTY_CUSTOMER,
   });
-  const errorCode = error && getErrorCode(error);
 
   return (
-    <form
-      noValidate
-      className={styles.form}
+    <Form
+      error={error}
+      networkErrorHint={t("checkout.safeRetry")}
       onSubmit={handleSubmit((customer) => onSubmit(customer))}
     >
-      {FIELDS.map(({ name, type, autoComplete }) => (
+      {CUSTOMER_FIELDS.map(({ name, type, autoComplete }) => (
         <TextField
           key={name}
           type={type}
           autoComplete={autoComplete}
-          label={t(`checkout.fields.${name}`)}
-          error={errors[name] && t(`checkout.invalid.${name}`)}
+          label={t(`customer.fields.${name}`)}
+          error={errors[name] && t(`customer.invalid.${name}`)}
           {...register(name)}
         />
       ))}
 
-      {errorCode && (
-        <p role="alert" className={styles.error}>
-          {t(`errors.${errorCode}`)}
-          {errorCode === "NETWORK_ERROR" && ` ${t("checkout.safeRetry")}`}
-        </p>
-      )}
-
       <Button type="submit" disabled={isSubmitting}>
         {isSubmitting ? t("checkout.sending") : t("checkout.submit")}
       </Button>
-    </form>
+    </Form>
   );
 }

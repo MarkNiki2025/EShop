@@ -4,5 +4,8 @@
   "RATE_LIMITED": "Too many requests. Please try again later",
   "INTERNAL_ERROR": "Server error. Please try again later",
   "NETWORK_ERROR": "Cannot reach the server",
-  "UNKNOWN_ERROR": "Something went wrong"
+  "UNKNOWN_ERROR": "Something went wrong",
+  "UNAUTHORIZED": "Your session has ended. Please log in again",
+  "INVALID_CREDENTIALS": "Wrong email or password",
+  "EMAIL_TAKEN": "This email is already registered. Log in or use another one"
 }

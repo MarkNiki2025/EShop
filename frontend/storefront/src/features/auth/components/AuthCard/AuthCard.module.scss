@@ -1,0 +1,20 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/mixins" as *;
+
+.page {
+  @include page;
+}
+
+.card {
+  @include card;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: $space-lg;
+}
+
+.question {
+  margin: $space-lg 0 0;
+}

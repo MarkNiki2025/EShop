@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Delivery address"
+  },
+  "invalid": {
+    "name": "Enter your name",
+    "email": "Check the email, for example olena@example.com",
+    "phone": "Use the format +380501234567",
+    "address": "Enter the delivery address"
+  }
+}

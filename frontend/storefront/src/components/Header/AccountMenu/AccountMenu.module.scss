@@ -1,0 +1,51 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/colors" as *;
+
+.menu {
+  display: flex;
+  order: 2;
+  align-items: center;
+  gap: $space-sm;
+  margin-left: auto;
+
+  @include tablet {
+    order: 0;
+    margin-left: 0;
+  }
+}
+
+.name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login {
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.logout {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $muted;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    color: $danger;
+  }
+}
+
+.error {
+  order: 3;
+  width: 100%;
+  margin: 0;
+  color: $danger;
+  text-align: right;
+}

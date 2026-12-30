@@ -12,6 +12,12 @@
   }
 }
 
+.heading {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-md;
+}
+
 .input {
   box-sizing: border-box;
   width: 100%;

@@ -10,20 +10,25 @@ export default getRequestConfig(async () => {
     notFound();
   }
 
-  const [common, catalog, cart, checkout, order, errors] = await Promise.all([
-    import(`@/i18n/messages/${locale}/common.json`),
-    import(`@/i18n/messages/${locale}/catalog.json`),
-    import(`@/i18n/messages/${locale}/cart.json`),
-    import(`@/i18n/messages/${locale}/checkout.json`),
-    import(`@/i18n/messages/${locale}/order.json`),
-    import(`@/i18n/messages/${locale}/errors.json`),
-  ]);
+  const [common, auth, customer, catalog, cart, checkout, order, errors] =
+    await Promise.all([
+      import(`@/i18n/messages/${locale}/common.json`),
+      import(`@/i18n/messages/${locale}/auth.json`),
+      import(`@/i18n/messages/${locale}/customer.json`),
+      import(`@/i18n/messages/${locale}/catalog.json`),
+      import(`@/i18n/messages/${locale}/cart.json`),
+      import(`@/i18n/messages/${locale}/checkout.json`),
+      import(`@/i18n/messages/${locale}/order.json`),
+      import(`@/i18n/messages/${locale}/errors.json`),
+    ]);
 
   return {
     locale,
     timeZone: "Europe/Kyiv",
     messages: {
       common: common.default,
+      auth: auth.default,
+      customer: customer.default,
       catalog: catalog.default,
       cart: cart.default,
       checkout: checkout.default,
