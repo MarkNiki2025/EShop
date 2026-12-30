@@ -1,4 +1,4 @@
-import { AccountName } from "@/components/Header/AccountName/AccountName";
+import { AccountMenu } from "@/components/Header/AccountMenu/AccountMenu";
 import { NavLinks } from "@/components/Header/NavLinks/NavLinks";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher/LocaleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle";
@@ -19,7 +19,7 @@ export function Header() {
           <LocaleSwitcher />
           <ThemeToggle />
         </div>
-        <AccountName />
+        <AccountMenu />
       </div>
     </header>
   );

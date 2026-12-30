@@ -59,7 +59,7 @@ export function CheckoutScreen() {
       <div className={styles.content}>
         <div className={styles.form}>
           <CheckoutForm
-            profile={profile.data}
+            profile={profile.data ?? undefined}
             error={order.error}
             onSubmit={(customer) => submit(lines, customer)}
           />

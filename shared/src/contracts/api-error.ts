@@ -2,6 +2,9 @@ import { z } from "zod";
 
 export const apiErrorCodeSchema = z.enum([
   "VALIDATION_ERROR",
+  "UNAUTHORIZED",
+  "INVALID_CREDENTIALS",
+  "EMAIL_TAKEN",
   "NOT_FOUND",
   "RATE_LIMITED",
   "INTERNAL_ERROR",

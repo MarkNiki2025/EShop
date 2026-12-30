@@ -23,7 +23,11 @@ export function LocaleSwitcher() {
           aria-pressed={locale === currentLocale}
           disabled={isPending}
           onClick={() =>
-            startTransition(() => router.replace(pathname, { locale }))
+            startTransition(() =>
+              router.replace(`${pathname}${window.location.search}`, {
+                locale,
+              }),
+            )
           }
         >
           {locale.toUpperCase()}

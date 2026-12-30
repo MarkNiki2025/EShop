@@ -5,6 +5,14 @@ export {
   apiErrorSchema,
 } from "./api-error.js";
 export {
+  type LoginRequest,
+  loginRequestSchema,
+  PASSWORD_MIN_LENGTH,
+  type RegisterRequest,
+  type RegisterRequestInput,
+  registerRequestSchema,
+} from "./auth.js";
+export {
   type Customer,
   type CustomerInput,
   customerSchema,

@@ -46,7 +46,7 @@ Versions checked on npm 2026-12-28: MSW 3.0 (can mock both HTTP and SSE), TanSta
 ### 5. Checkout
 - React Hook Form + Zod, `POST /orders`, then go to the order page.
 - Double-submit protection (Mark's choice, mandatory): the button is disabled while pending, and an `Idempotency-Key` header is created once per checkout. A repeated key returns the same `orderId`. After a lost response the retry reuses the same key. The key is saved in `localStorage` with a hash of the request: the same request keeps the key even after a reload, a changed one gets a new key.
-- Customer data (Mark's choice): name, email, phone and delivery address are entered at registration. Checkout is prefilled from `GET /profile` and sends `customer` with the order; edits there apply to this order only (default, not confirmed). Registration and login pages wait for the gateway auth design.
+- Customer data (Mark's choice): name, email, phone and delivery address are entered at registration. Checkout is prefilled from `GET /profile` and sends `customer` with the order; edits there apply to this order only (default, not confirmed).
 
 ### 6. Order page
 - Stages: created, reserved, payment, confirmed, or cancelled with a clear reason and "order again". Plus a "my orders" list.
@@ -80,7 +80,7 @@ Needs `gateway` endpoints. The happy path comes in stage 3, cancellations and ti
 
 ## Open
 
-- Login and "my orders" depend on gateway auth, which is not decided. Part 1 uses one mocked customer.
+- Login works against mocks until the gateway has auth, see "Login and registration".
 - How `gateway` gets catalog and order data (see `plan.md`).
 
 ## Redesign (2026-12-30, variant A chosen by Mark)
@@ -88,3 +88,18 @@ Needs `gateway` endpoints. The happy path comes in stage 3, cancellations and ti
 - Blue accent kept, grey page, white cards. Font: Onest through `next/font/google` (downloaded at build time, served by the app). Icons: `lucide-react`.
 - `src/styles/_mixins.scss` holds the shared page width, card, button, total row and the two-column layout with a summary on the right. New pages use these instead of their own values.
 - `Button` has `variant="soft"` for products already in the cart. `ProductImage` and `EmptyState` live in `src/components`.
+
+## Login and registration (2026-12-30)
+
+- Pages `/login` and `/register`. Catalog and cart are open to guests. `app/[locale]/(account)` holds checkout and orders; its layout uses `RequireAuth`, which sends a guest to `/login?next=<path>`. `GuestOnly` sends a signed-in customer to `next`, and `getReturnPath` accepts only paths of this site.
+- The profile query is the session: a customer when signed in, `null` for a guest. The frontend never sees or stores a token. The cart stays after login and logout.
+- `http-client.ts` uses `axios-auth-refresh`: a 401 `UNAUTHORIZED` calls `POST /auth/refresh` once for all waiting requests and repeats them. If it still fails, the session ends and orders leave the cache.
+- Live updates reconnect after login and logout, and check the profile before every reconnect, which also refreshes the token.
+
+For the gateway (schemas in `shared/src/contracts/auth.ts`):
+
+- `POST /auth/register` 201 and `POST /auth/login` 200 return the `Customer` and set both cookies. `POST /auth/refresh` and `POST /auth/logout` return 204.
+- Error codes: `UNAUTHORIZED` 401 (no, expired or invalid access token; failed refresh), `INVALID_CREDENTIALS` 401, `EMAIL_TAKEN` 409. A wrong password must not use `UNAUTHORIZED`, or the storefront tries to refresh.
+- Emails are stored and compared in lower case.
+- `/live-updates` is open to guests and then sends only `product.stock`. An expired access token must get 401, not a guest stream. So the access cookie has to live as long as the refresh cookie; only the JWT inside expires early.
+- Rotating refresh tokens: two tabs can refresh at the same moment, so the previous token needs a short grace period.

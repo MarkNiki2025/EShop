@@ -1,8 +1,9 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { profileQueryOptions } from "@/entities/profile/profile.queries";
 import {
   createCacheHandlers,
   refetchLiveData,
@@ -15,19 +16,25 @@ export function LiveUpdates() {
   const queryClient = useQueryClient();
   const [isLost, setIsLost] = useState(false);
 
-  useEffect(
-    () =>
-      connectLiveUpdates({
-        url: `${process.env.NEXT_PUBLIC_API_URL}/live-updates`,
-        handlers: createCacheHandlers(queryClient),
-        onOpen: () => {
-          setIsLost(false);
-          void refetchLiveData(queryClient);
-        },
-        onLost: () => setIsLost(true),
-      }),
-    [queryClient],
-  );
+  const { data: profile, isPending } = useQuery(profileQueryOptions);
+  const customerEmail = profile?.email;
+
+  useEffect(() => {
+    if (isPending) {
+      return;
+    }
+    return connectLiveUpdates({
+      url: `${process.env.NEXT_PUBLIC_API_URL}/live-updates`,
+      handlers: createCacheHandlers(queryClient),
+      onOpen: () => {
+        setIsLost(false);
+        void refetchLiveData(queryClient);
+      },
+      onLost: () => setIsLost(true),
+      beforeReconnect: () =>
+        queryClient.prefetchQuery({ ...profileQueryOptions, staleTime: 0 }),
+    });
+  }, [queryClient, isPending, customerEmail]);
 
   return (
     <div role="status">

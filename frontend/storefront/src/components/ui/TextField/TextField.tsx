@@ -1,18 +1,22 @@
-import { type ComponentProps, useId } from "react";
+import { type ComponentProps, type ReactNode, useId } from "react";
 import styles from "./TextField.module.scss";
 
 type TextFieldProps = Omit<ComponentProps<"input">, "className" | "id"> & {
   label: string;
   error?: string;
+  action?: ReactNode;
 };
 
-export function TextField({ label, error, ...props }: TextFieldProps) {
+export function TextField({ label, error, action, ...props }: TextFieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
 
   return (
     <div className={styles.field}>
-      <label htmlFor={id}>{label}</label>
+      <div className={styles.heading}>
+        <label htmlFor={id}>{label}</label>
+        {action}
+      </div>
       <input
         id={id}
         className={styles.input}

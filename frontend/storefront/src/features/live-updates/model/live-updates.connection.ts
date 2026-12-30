@@ -18,6 +18,7 @@ type ConnectionOptions = {
   handlers: LiveUpdateHandlers;
   onOpen: () => void;
   onLost: () => void;
+  beforeReconnect: () => Promise<void>;
 };
 
 function parseJson(text: string): unknown {
@@ -33,10 +34,12 @@ export function connectLiveUpdates({
   handlers,
   onOpen,
   onLost,
+  beforeReconnect,
 }: ConnectionOptions) {
   let source: EventSource;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let retryDelay = FIRST_RETRY_MS;
+  let isStopped = false;
 
   const listen = <Name extends LiveUpdateName>(name: Name) => {
     source.addEventListener(name, ({ data }: MessageEvent<string>) => {
@@ -47,6 +50,13 @@ export function connectLiveUpdates({
         );
       }
     });
+  };
+
+  const reconnect = async (): Promise<void> => {
+    await beforeReconnect();
+    if (!isStopped) {
+      connect();
+    }
   };
 
   const connect = () => {
@@ -61,7 +71,7 @@ export function connectLiveUpdates({
     source.onerror = () => {
       onLost();
       if (source.readyState === EventSource.CLOSED) {
-        retryTimer = setTimeout(connect, retryDelay);
+        retryTimer = setTimeout(reconnect, retryDelay);
         retryDelay = Math.min(retryDelay * 2, MAX_RETRY_MS);
       }
     };
@@ -70,6 +80,7 @@ export function connectLiveUpdates({
   connect();
 
   return () => {
+    isStopped = true;
     clearTimeout(retryTimer);
     source.close();
   };

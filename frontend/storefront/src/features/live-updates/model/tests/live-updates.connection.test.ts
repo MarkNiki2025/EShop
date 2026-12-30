@@ -37,6 +37,7 @@ function start() {
     onStatus: vi.fn(),
     onOpen: vi.fn(),
     onLost: vi.fn(),
+    beforeReconnect: vi.fn(async () => {}),
   };
   const disconnect = connectLiveUpdates({
     url: "http://localhost/live-updates",
@@ -46,6 +47,7 @@ function start() {
     },
     onOpen: callbacks.onOpen,
     onLost: callbacks.onLost,
+    beforeReconnect: callbacks.beforeReconnect,
   });
   return { ...callbacks, disconnect };
 }
@@ -70,53 +72,64 @@ describe("connectLiveUpdates", () => {
     vi.unstubAllGlobals();
   });
 
-  it("opens a new connection after the server closes it and reports it", () => {
+  it("opens a new connection after the server closes it and reports it", async () => {
     const { onOpen, onLost } = start();
     latestSource().open();
 
     latestSource().fail(FakeEventSource.CLOSED);
     expect(onLost).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(1_000);
+    await vi.advanceTimersByTimeAsync(1_000);
     latestSource().open();
 
     expect(FakeEventSource.instances).toHaveLength(2);
     expect(onOpen).toHaveBeenCalledTimes(2);
   });
 
-  it("does not open a second connection while the browser reconnects itself", () => {
+  it("does not open a second connection while the browser reconnects itself", async () => {
     const { onLost } = start();
 
     latestSource().fail(0);
-    vi.advanceTimersByTime(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
     expect(onLost).toHaveBeenCalledTimes(1);
     expect(FakeEventSource.instances).toHaveLength(1);
   });
 
-  it("waits longer after every failure and starts over after success", () => {
+  it("waits longer after every failure and starts over after success", async () => {
     start();
 
     latestSource().fail(FakeEventSource.CLOSED);
-    vi.advanceTimersByTime(1_000);
+    await vi.advanceTimersByTimeAsync(1_000);
     latestSource().fail(FakeEventSource.CLOSED);
-    vi.advanceTimersByTime(1_999);
+    await vi.advanceTimersByTimeAsync(1_999);
     expect(FakeEventSource.instances).toHaveLength(2);
-    vi.advanceTimersByTime(1);
+    await vi.advanceTimersByTimeAsync(1);
     expect(FakeEventSource.instances).toHaveLength(3);
 
     latestSource().open();
     latestSource().fail(FakeEventSource.CLOSED);
-    vi.advanceTimersByTime(1_000);
+    await vi.advanceTimersByTimeAsync(1_000);
     expect(FakeEventSource.instances).toHaveLength(4);
   });
 
-  it("does not reconnect after disconnect", () => {
+  it("does not reconnect after disconnect", async () => {
     const { disconnect } = start();
 
     latestSource().fail(FakeEventSource.CLOSED);
     disconnect();
-    vi.advanceTimersByTime(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
+    expect(FakeEventSource.instances).toHaveLength(1);
+  });
+
+  it("does not reconnect when disconnected during the session check", async () => {
+    const { disconnect, beforeReconnect } = start();
+    beforeReconnect.mockImplementation(async () => disconnect());
+
+    latestSource().fail(FakeEventSource.CLOSED);
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(beforeReconnect).toHaveBeenCalledTimes(1);
     expect(FakeEventSource.instances).toHaveLength(1);
   });
 
