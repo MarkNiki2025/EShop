@@ -6,6 +6,7 @@ import { QueryError } from "@/components/QueryError/QueryError";
 import { orderQueryOptions } from "@/entities/order/order.queries";
 import { OrderAgainButton } from "@/features/order-again/OrderAgainButton";
 import { OrderStages } from "@/screens/order/components/OrderStages/OrderStages";
+import { PayLink } from "@/screens/order/components/PayLink/PayLink";
 import { usePriceFormat } from "@/shared/lib/usePriceFormat";
 import styles from "./OrderScreen.module.scss";
 
@@ -42,7 +43,12 @@ export function OrderScreen({ orderId }: { orderId: string }) {
                 <OrderAgainButton items={order.items} />
               </div>
             ) : (
-              <OrderStages status={order.status} />
+              <>
+                <OrderStages status={order.status} />
+                {order.status === "payment" && order.paymentUrl && (
+                  <PayLink url={order.paymentUrl} />
+                )}
+              </>
             )}
           </div>
           <div className={styles.summary}>

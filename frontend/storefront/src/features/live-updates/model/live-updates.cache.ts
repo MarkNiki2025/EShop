@@ -24,6 +24,9 @@ export function createCacheHandlers(
           order.id === orderId ? { ...order, status, cancelReason } : order,
         ),
       );
+      if (status === "payment") {
+        queryClient.invalidateQueries({ queryKey: orderKeys.one(orderId) });
+      }
     },
   };
 }

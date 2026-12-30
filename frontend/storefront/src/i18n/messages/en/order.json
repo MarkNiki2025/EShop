@@ -4,6 +4,7 @@
   "listTitle": "My orders",
   "listEmpty": "No orders yet.",
   "again": "Order again",
+  "pay": "Pay",
   "status": {
     "created": "Created",
     "reserved": "Items reserved",
