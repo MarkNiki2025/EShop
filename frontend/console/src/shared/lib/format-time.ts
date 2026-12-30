@@ -10,3 +10,13 @@ const timeFormat = new Intl.DateTimeFormat("uk", {
 export function formatTime(isoDate: string): string {
   return timeFormat.format(new Date(isoDate));
 }
+
+const clockFormat = new Intl.DateTimeFormat("uk", {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+});
+
+export function formatClock(timestamp: number): string {
+  return clockFormat.format(timestamp);
+}
