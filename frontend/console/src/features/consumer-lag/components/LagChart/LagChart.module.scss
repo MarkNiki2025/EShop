@@ -1,0 +1,40 @@
+@use "@eshop/shared/styles" as *;
+
+.chart {
+  @include card;
+
+  margin: 0 0 $space-lg;
+  padding: $space-md;
+
+  figcaption {
+    margin-bottom: $space-md;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm $space-lg;
+  margin: 0 0 $space-md;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+}
+
+.swatch {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.plot {
+  width: 100%;
+  height: 280px;
+}

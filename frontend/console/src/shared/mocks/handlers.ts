@@ -18,6 +18,7 @@ import {
 import { getMockOrders, getMockOrderTrace } from "@/shared/mocks/orders";
 import { getMockServices, streamMockServices } from "@/shared/mocks/services";
 import { streamEvents } from "@/shared/mocks/stream-events";
+import { getMockTopics } from "@/shared/mocks/topics";
 
 const REQUEST_DELAY_MS = 500;
 const ERROR_STATUSES = {
@@ -136,9 +137,19 @@ const orderHandlers = [
   }),
 ];
 
+const topicHandlers = [
+  http.get(apiUrl("/ops/topics"), async () => {
+    await delay(REQUEST_DELAY_MS);
+    return getSignedInOperator()
+      ? HttpResponse.json(getMockTopics())
+      : respondWithError("UNAUTHORIZED");
+  }),
+];
+
 export const handlers = [
   ...authHandlers,
   ...serviceHandlers,
   ...messageHandlers,
   ...orderHandlers,
+  ...topicHandlers,
 ];
