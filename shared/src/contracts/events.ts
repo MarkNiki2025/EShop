@@ -51,11 +51,33 @@ export const eventSchemas = {
   },
   OrderCancelled: {
     1: z.object({ orderId, reason: cancelReasonSchema }),
+    2: z.object({
+      orderId,
+      reason: cancelReasonSchema,
+      customer: customerSchema.pick({ name: true, email: true }).nullable(),
+    }),
   },
   ProductChanged: { 1: productSchema },
 } satisfies EventSchemas;
 
 export type EventType = keyof typeof eventSchemas;
+
+export const currentVersions = {
+  CreateOrder: 1,
+  OrderCreated: 1,
+  OrderConfirmed: 1,
+  OrderCancelled: 2,
+  StockReserved: 1,
+  StockReservationFailed: 1,
+  StockReleased: 1,
+  PaymentRequested: 1,
+  PaymentLinkCreated: 1,
+  PaymentSucceeded: 1,
+  PaymentFailed: 1,
+  PaymentRefunded: 1,
+  CancelPayment: 1,
+  ProductChanged: 1,
+} as const satisfies Record<EventType, number>;
 
 export const eventTopics = {
   CreateOrder: "orders.commands",
@@ -74,8 +96,13 @@ export const eventTopics = {
   ProductChanged: "products.events",
 } as const satisfies Record<EventType, string>;
 
+type CurrentSchemas = {
+  [Type in EventType]: (typeof eventSchemas)[Type][(typeof currentVersions)[Type] &
+    keyof (typeof eventSchemas)[Type]];
+};
+
 export type EventPayload<Type extends EventType> = z.infer<
-  (typeof eventSchemas)[Type][1]
+  CurrentSchemas[Type]
 >;
 
 export type AppEvent<Type extends EventType = EventType> = Omit<

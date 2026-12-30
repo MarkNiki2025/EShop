@@ -1,13 +1,19 @@
 import type { AppEvent } from "@eshop/shared/contracts";
 import { OnEvent } from "@eshop/shared/kafka";
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import type { Prisma } from "@/generated/prisma/client.js";
-import { createCustomerEmail, createShopEmail } from "./email.templates.js";
+import {
+  createCancellationEmail,
+  createCustomerEmail,
+  createShopEmail,
+} from "./email.templates.js";
 
 export const SHOP_EMAIL = Symbol("SHOP_EMAIL");
 
 @Injectable()
 export class EmailsService {
+  private readonly logger = new Logger(EmailsService.name);
+
   constructor(@Inject(SHOP_EMAIL) private readonly shopEmail: string) {}
 
   @OnEvent("OrderConfirmed")
@@ -33,6 +39,31 @@ export class EmailsService {
           ...createShopEmail(order),
         },
       ],
+    });
+  }
+
+  @OnEvent("OrderCancelled")
+  async saveCancellationEmail(
+    event: AppEvent<"OrderCancelled">,
+    transaction: Prisma.TransactionClient,
+  ): Promise<void> {
+    const { orderId, reason, customer } = event.payload;
+    if (!customer) {
+      this.logger.warn({ orderId }, "Cancelled order has no customer to email");
+      return;
+    }
+
+    await transaction.email.create({
+      data: {
+        orderId,
+        kind: "cancellation",
+        to: customer.email,
+        ...createCancellationEmail({
+          orderId,
+          reason,
+          customerName: customer.name,
+        }),
+      },
     });
   }
 }

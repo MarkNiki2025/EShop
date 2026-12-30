@@ -20,6 +20,7 @@ export {
 export { type EventEnvelope, eventEnvelopeSchema } from "./envelope.js";
 export {
   type AppEvent,
+  currentVersions,
   type EventPayload,
   type EventType,
   eventSchemas,

@@ -129,7 +129,12 @@ export class OrdersService {
     );
     if (!order) return;
 
-    const orderCancelled = createEvent("OrderCancelled", { orderId, reason });
+    const { customerName: name, email } = order;
+    const orderCancelled = createEvent("OrderCancelled", {
+      orderId,
+      reason,
+      customer: { name, email },
+    });
     await this.outbox.add(transaction, orderId, orderCancelled);
   }
 
@@ -159,11 +164,13 @@ export class OrdersService {
     );
     if (!order) return;
 
+    const { customerName: name, email } = order;
+    const cancelled = { orderId, reason, customer: { name, email } };
     const options = { correlationId: order.correlationId ?? randomUUID() };
     await this.outbox.add(
       transaction,
       orderId,
-      createEvent("OrderCancelled", { orderId, reason }, options),
+      createEvent("OrderCancelled", cancelled, options),
     );
     await this.outbox.add(
       transaction,

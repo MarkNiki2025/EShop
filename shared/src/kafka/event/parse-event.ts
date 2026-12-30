@@ -2,10 +2,12 @@ import { eventEnvelopeSchema } from "@/contracts/envelope.js";
 import { type AppEvent, eventSchemas } from "@/contracts/events.js";
 import { findPayloadSchema } from "@/contracts/registry.js";
 import { BrokenMessageError } from "@/kafka/event/broken-message.error.js";
+import { upgradeToCurrentVersion } from "@/kafka/event/upgrade-event.js";
 
 export function parseMessage(value: Buffer | null): AppEvent {
   try {
-    return parseEvent(JSON.parse(value?.toString() ?? ""));
+    const event = parseEvent(JSON.parse(value?.toString() ?? ""));
+    return upgradeToCurrentVersion(event);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new BrokenMessageError(message, { cause: error });
