@@ -58,6 +58,7 @@ Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator onl
 As in stage 5: contract first, then MSW, then the pages. The structure, axios, TanStack Query and SCSS rules are the same as in the storefront.
 
 1. **Contract** in `shared/src/contracts/monitoring.ts`: HTTP responses and SSE messages for all pages, the operator login and profile, and the producer service of each event type (the envelope does not have it).
+   Before step 2 (`refactor/shared-frontend`): code needed by both apps moved from the storefront to `@eshop/shared/frontend` and `shared/src/styles`. Texts and color values stay in each app.
 2. **Shell**: `/login` (React Hook Form + Zod) and logout, page protection, navigation, dark colors, ready services, mocks, loading, error and lost-connection states.
 3. **Events**: TanStack Table, `@tanstack/react-virtual` for long lists, filters kept in the URL (`nuqs`), so a filtered view can be reopened from a link.
 4. **Order trace**: timeline, cause tree by `causationId`, anomalies, logs.

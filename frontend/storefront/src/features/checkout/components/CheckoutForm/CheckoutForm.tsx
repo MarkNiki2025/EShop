@@ -5,12 +5,11 @@ import {
   type CustomerInput,
   customerSchema,
 } from "@eshop/shared/contracts";
+import { Button, TextField } from "@eshop/shared/frontend";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/Button/Button";
 import { Form } from "@/components/ui/Form/Form";
-import { TextField } from "@/components/ui/TextField/TextField";
 import { CUSTOMER_FIELDS } from "@/entities/customer/customer.fields";
 
 const EMPTY_CUSTOMER: CustomerInput = {

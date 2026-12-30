@@ -8,7 +8,7 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 
 - `backend/<service>`: gateway, orders, inventory, payments, notifications, monitoring
 - `frontend/storefront` (port 4000), `frontend/console` (port 4001)
-- `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), `@eshop/shared/backend-infra` (logs, `/health`, `/metrics`, env parsing, app start for every backend service), `@eshop/shared/kafka` (`KafkaModule`, `@OnEvent`, `createEvent`, `EventPublisher`). The frontend never imports `backend-infra` or `kafka`. SCSS spacing, breakpoints and mixins: `shared/src/styles`
+- `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), `@eshop/shared/backend-infra` (logs, `/health`, `/metrics`, env parsing, app start for every backend service), `@eshop/shared/kafka` (`KafkaModule`, `@OnEvent`, `createEvent`, `EventPublisher`). `@eshop/shared/frontend` (HTTP client with token refresh, query client, SSE connection, form controls) is only for the two Next.js apps. The frontend never imports `backend-infra` or `kafka`. SCSS sizes, breakpoints, color names and mixins: `shared/src/styles`
 - `docker/`: Compose and infrastructure configs
 - `docs/`: short plans in English
 
@@ -23,7 +23,7 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 - `src/screens/<name>/<Name>Screen.tsx`
 - `src/features`
 - `src/entities/<entity>/<entity>.{api,queries,types}.ts`
-- `src/components/ui`, `src/shared`, `src/styles` (each app keeps its own colors)
+- `src/components/ui`, `src/shared`, `src/styles` (each app sets its own color values in `_themes.scss`)
 - Imports go downward only. Alias: `@/`
 
 ## Working with Mark
@@ -90,7 +90,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 ### Engineering conventions
 
 - **No comments in code**, ever: TypeScript, SCSS, tests, YAML, ignore files. Names must explain themselves. Explain in chat; record decisions in `docs/`.
-- **Imports:** `@/` points to `src` in every package. Use `@/...` across folders and `./` only inside the same folder. In `backend/**` and `shared/**` keep the `.js` ending; `tsc-alias` turns the alias into a real path after `tsc`.
+- **Imports:** `@/` points to `src` in every package. Use `@/...` across folders and `./` only inside the same folder. In `backend/**` and `shared/**` keep the `.js` ending; `tsc-alias` turns the alias into a real path after `tsc`. Exception: `shared/src/frontend` is compiled by Next.js, where `@/` means the app, so it uses relative imports without `.js`.
 - **TypeScript:** `strict` everywhere. No `any`; treat external data as `unknown` until validated.
 - **Logs:** structured JSON through nestjs-pino, no `console.log`. Every request or event log line has `service` and `correlationId`.
 - **correlationId:** taken from the HTTP request or generated at the entry point, then copied into every event and restored by the consumer. `causationId` is the `id` of the event that caused this one.

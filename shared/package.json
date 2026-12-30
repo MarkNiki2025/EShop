@@ -5,13 +5,15 @@
   "type": "module",
   "files": [
     "dist",
-    "src/styles"
+    "src/styles",
+    "src/frontend"
   ],
   "exports": {
     "./contracts": {
       "types": "./dist/contracts/index.d.ts",
       "default": "./dist/contracts/index.js"
     },
+    "./frontend": "./src/frontend/index.ts",
     "./styles": "./src/styles/_index.scss",
     "./backend-infra": {
       "types": "./dist/backend-infra/index.d.ts",
@@ -25,7 +27,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "dev": "pnpm build && concurrently -k -n tsc,alias \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"tsc-alias -p tsconfig.build.json --watch\"",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p src/frontend",
     "test": "vitest run"
   },
   "dependencies": {
@@ -42,9 +44,35 @@
     "rxjs": "catalog:",
     "zod": "catalog:"
   },
+  "peerDependencies": {
+    "@tanstack/react-query": "catalog:",
+    "axios": "catalog:",
+    "axios-auth-refresh": "catalog:",
+    "react": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/react-query": {
+      "optional": true
+    },
+    "axios": {
+      "optional": true
+    },
+    "axios-auth-refresh": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@tanstack/react-query": "catalog:",
     "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "axios": "catalog:",
+    "axios-auth-refresh": "catalog:",
     "concurrently": "catalog:",
+    "msw": "catalog:",
+    "react": "catalog:",
     "tsc-alias": "catalog:",
     "vitest": "catalog:"
   }

@@ -1,12 +1,16 @@
-import type { Order, Product } from "@eshop/shared/contracts";
+import type {
+  liveUpdateSchemas,
+  Order,
+  Product,
+} from "@eshop/shared/contracts";
+import type { EventStreamHandlers } from "@eshop/shared/frontend";
 import type { QueryClient } from "@tanstack/react-query";
 import { orderKeys } from "@/entities/order/order.queries";
 import { productKeys } from "@/entities/product/product.queries";
-import type { LiveUpdateHandlers } from "@/features/live-updates/model/live-updates.connection";
 
 export function createCacheHandlers(
   queryClient: QueryClient,
-): LiveUpdateHandlers {
+): EventStreamHandlers<typeof liveUpdateSchemas> {
   return {
     "product.stock": ({ productId, available }) =>
       queryClient.setQueryData<Product[]>(productKeys.all, (products) =>
