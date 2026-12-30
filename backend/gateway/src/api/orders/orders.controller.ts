@@ -10,6 +10,7 @@ import {
   Post,
   UseGuards,
 } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import { CurrentUserId } from "@/common/decorators/current-user.decorator.js";
 import { IdempotencyKey } from "@/common/decorators/idempotency-key.decorator.js";
 import {
@@ -17,6 +18,7 @@ import {
   type RequestSource,
 } from "@/common/decorators/request-context.decorator.js";
 import { AccessTokenGuard } from "@/common/guards/access-token.guard.js";
+import { CREATE_ORDER_LIMIT } from "@/common/rate-limits.js";
 import { CreateOrderDto } from "./dto/create-order.dto.js";
 import { OrdersService } from "./orders.service.js";
 
@@ -26,6 +28,7 @@ export class OrdersController {
   constructor(private readonly orders: OrdersService) {}
 
   @Post()
+  @Throttle(CREATE_ORDER_LIMIT)
   @HttpCode(HttpStatus.ACCEPTED)
   async createOrder(
     @RequestContext() source: RequestSource,

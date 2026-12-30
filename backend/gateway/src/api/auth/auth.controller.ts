@@ -7,12 +7,12 @@ import {
   Post,
   Req,
   Res,
-  UseGuards,
 } from "@nestjs/common";
-import { ThrottlerGuard } from "@nestjs/throttler";
+import { Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import { AuthCookies, REFRESH_COOKIE } from "@/common/auth-cookies.js";
 import { ApiException } from "@/common/filters/api.exception.js";
+import { SIGN_IN_LIMIT } from "@/common/rate-limits.js";
 import { AuthService, type SignIn } from "./auth.service.js";
 import { LoginDto } from "./dto/login.dto.js";
 import { RegisterDto } from "./dto/register.dto.js";
@@ -25,7 +25,7 @@ export class AuthController {
   ) {}
 
   @Post("register")
-  @UseGuards(ThrottlerGuard)
+  @Throttle(SIGN_IN_LIMIT)
   async register(
     @Body() body: RegisterDto,
     @Res({ passthrough: true }) response: Response,
@@ -35,7 +35,7 @@ export class AuthController {
 
   @Post("login")
   @HttpCode(HttpStatus.OK)
-  @UseGuards(ThrottlerGuard)
+  @Throttle(SIGN_IN_LIMIT)
   async login(
     @Body() body: LoginDto,
     @Res({ passthrough: true }) response: Response,
