@@ -1,0 +1,15 @@
+@use "@eshop/shared/styles" as *;
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-sm $space-md;
+  margin-bottom: $space-md;
+
+  p {
+    flex: 1 1 160px;
+    margin: 0;
+    color: $muted;
+  }
+}

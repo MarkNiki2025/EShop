@@ -1,0 +1,30 @@
+@use "@eshop/shared/styles" as *;
+
+.details {
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-sm $space-lg;
+    margin: 0 0 $space-md;
+  }
+
+  dt {
+    color: $muted;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  pre {
+    max-height: 320px;
+    margin: 0;
+    padding: $space-md;
+    overflow: auto;
+    border-radius: $control-radius;
+    background: $surface;
+    font-size: 0.875rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

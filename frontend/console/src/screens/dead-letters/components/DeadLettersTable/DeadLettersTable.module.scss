@@ -1,0 +1,63 @@
+@use "@eshop/shared/styles" as *;
+
+.viewport {
+  margin-bottom: $space-md;
+  overflow-x: auto;
+  border: 1px solid $border;
+  border-radius: $card-radius;
+}
+
+.table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: $surface;
+    color: $muted;
+    font-weight: 550;
+  }
+
+  td {
+    border-top: 1px solid $border;
+  }
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: $primary;
+  }
+}
+
+.time {
+  white-space: nowrap;
+}
+
+.toggle {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $primary;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.status {
+  color: $muted;
+
+  &[data-status="pending"] {
+    color: $warning;
+  }
+
+  &[data-status="replayed"] {
+    color: $success;
+  }
+}

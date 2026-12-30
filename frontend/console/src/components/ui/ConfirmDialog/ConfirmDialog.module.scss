@@ -1,0 +1,38 @@
+@use "@eshop/shared/styles" as *;
+
+.dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100vw - 2 * #{$space-md}));
+  padding: $space-lg;
+  border: 1px solid $border;
+  border-radius: $card-radius;
+  background: $surface;
+  color: $text;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 60%);
+  }
+
+  h2 {
+    margin: 0 0 $space-sm;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.error {
+  margin-top: $space-md;
+  color: $danger;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: $space-md;
+  margin-top: $space-lg;
+}

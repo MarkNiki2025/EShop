@@ -1,5 +1,6 @@
 import {
   type ApiErrorCode,
+  deadLetterSelectionSchema,
   type KafkaMessageFilters,
   kafkaMessageFiltersSchema,
   loginRequestSchema,
@@ -11,6 +12,11 @@ import {
   loginMockOperator,
   refreshMockSession,
 } from "@/shared/mocks/auth";
+import {
+  discardMockDeadLetters,
+  getMockDeadLetters,
+  replayMockDeadLetters,
+} from "@/shared/mocks/dead-letters";
 import {
   getMockMessages,
   streamMockMessages,
@@ -146,10 +152,45 @@ const topicHandlers = [
   }),
 ];
 
+const respondToSelection = async (
+  request: Request,
+  changeSelected: (positions: number[]) => void,
+) => {
+  const selection = deadLetterSelectionSchema.safeParse(await request.json());
+  await delay(REQUEST_DELAY_MS);
+  if (!getSignedInOperator()) {
+    return respondWithError("UNAUTHORIZED");
+  }
+  if (!selection.success) {
+    return respondWithError("VALIDATION_ERROR");
+  }
+
+  changeSelected(selection.data.positions);
+  return respondWithNothing();
+};
+
+const deadLetterHandlers = [
+  http.get(apiUrl("/ops/dead-letters"), async ({ request }) => {
+    await delay(REQUEST_DELAY_MS);
+    return getSignedInOperator()
+      ? HttpResponse.json(
+          getMockDeadLetters(readPosition(new URL(request.url), "before")),
+        )
+      : respondWithError("UNAUTHORIZED");
+  }),
+  http.post(apiUrl("/ops/dead-letters/replay"), ({ request }) =>
+    respondToSelection(request, replayMockDeadLetters),
+  ),
+  http.post(apiUrl("/ops/dead-letters/discard"), ({ request }) =>
+    respondToSelection(request, discardMockDeadLetters),
+  ),
+];
+
 export const handlers = [
   ...authHandlers,
   ...serviceHandlers,
   ...messageHandlers,
   ...orderHandlers,
   ...topicHandlers,
+  ...deadLetterHandlers,
 ];
