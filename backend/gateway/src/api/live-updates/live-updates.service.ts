@@ -17,8 +17,6 @@ import {
   takeUntil,
 } from "rxjs";
 
-const HEARTBEAT_INTERVAL_MS = 25_000;
-
 interface LiveUpdate {
   message: MessageEvent;
   ownerId?: string;
@@ -28,9 +26,10 @@ interface LiveUpdate {
 export class LiveUpdatesService implements OnModuleDestroy {
   private readonly updates = new Subject<LiveUpdate>();
   private readonly stopped = new Subject<void>();
-
   sendStock(update: ProductStockUpdate): void {
-    this.updates.next({ message: { type: "product.stock", data: update } });
+    this.updates.next({
+      message: { type: "product.stock", data: update },
+    });
   }
 
   sendOrderStatus(ownerId: string, update: OrderStatusUpdate): void {
@@ -43,10 +42,10 @@ export class LiveUpdatesService implements OnModuleDestroy {
   watch(userId: string | undefined): Observable<MessageEvent> {
     const messages = this.updates.pipe(
       filter(({ ownerId }) => !ownerId || ownerId === userId),
-      map(({ message }) => message),
+      map((update) => update.message),
     );
-    const heartbeat = interval(HEARTBEAT_INTERVAL_MS).pipe(
-      map((): MessageEvent => ({ comment: "heartbeat" })),
+    const heartbeat = interval(25_000).pipe(
+      map(() => ({ comment: "heartbeat" })),
     );
     return merge(messages, heartbeat).pipe(takeUntil(this.stopped));
   }
