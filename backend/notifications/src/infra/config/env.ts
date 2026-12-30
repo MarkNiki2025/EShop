@@ -5,10 +5,18 @@ import {
 } from "@eshop/shared/backend-infra";
 import { z } from "zod";
 
+const optionalSetting = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined);
+
 export const envSchema = z.object({
   PORT: portSchema,
   DATABASE_URL: databaseUrlSchema,
   KAFKA_BROKERS: kafkaBrokersSchema,
+  SHOP_EMAIL: z.email(),
+  SMTP_USER: optionalSetting,
+  SMTP_PASS: optionalSetting,
 });
 
 export type Env = z.infer<typeof envSchema>;
