@@ -2,7 +2,7 @@
 
 Event-driven shop on Kafka: 6 NestJS services, 2 Next.js apps, pnpm monorepo. Mark's trainee test task.
 
-Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md` before working. Current stage: 3, plan approved by Mark on 2026-12-29.
+Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md` before working. Stage 3 is done. In progress: stage 4 (backend) and stage 6 (console), both plans approved by Mark.
 
 ## Layout
 
