@@ -69,6 +69,7 @@ Needs `gateway` endpoints. The happy path comes in stage 3, cancellations and ti
 
 ### 8. Connect `gateway`
 - Turn mocks off, fix contract mismatches, check the flow end to end, including a cancelled order and a lost connection.
+- Done on 2026-12-30 (`feat/storefront-api`): mocks are off by default (`NEXT_PUBLIC_API_MOCKS=false`), photos load straight from `gateway`. `order.status` has no payment link, so on `payment` the storefront refetches the order and shows a link to the Stripe page. Not checked yet with real data: a cancelled order and a lost connection.
 
 ## Choices for Mark
 

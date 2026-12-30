@@ -11,6 +11,9 @@ type ProductImageProps = {
   sizes: string;
 };
 
+const getPhotoUrl = (path: string): string =>
+  new URL(path, process.env.NEXT_PUBLIC_API_URL).href;
+
 export function ProductImage({ src, alt, sizes }: ProductImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
@@ -18,9 +21,10 @@ export function ProductImage({ src, alt, sizes }: ProductImageProps) {
     <div className={styles.frame}>
       {src && src !== failedSrc && (
         <Image
-          src={src}
+          src={getPhotoUrl(src)}
           alt={alt}
           fill
+          unoptimized
           sizes={sizes}
           className={styles.image}
           onError={() => setFailedSrc(src)}

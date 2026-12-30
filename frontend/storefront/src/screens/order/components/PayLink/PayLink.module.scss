@@ -1,0 +1,13 @@
+@use "@eshop/shared/styles" as *;
+@use "@/styles/mixins" as *;
+
+.link {
+  @include button;
+
+  width: fit-content;
+  margin-top: $space-lg;
+
+  &:hover {
+    filter: brightness(0.94);
+  }
+}
