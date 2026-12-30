@@ -1,0 +1,33 @@
+@use "@eshop/shared/styles" as *;
+
+.list {
+  margin: 0;
+  padding: 0 0 0 $space-md;
+  list-style: none;
+
+  .list {
+    margin-left: $space-sm;
+    border-left: 1px solid $border;
+  }
+
+  p {
+    margin: 0;
+    padding-block: $space-sm;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  span {
+    color: $muted;
+  }
+
+  .warning {
+    color: $warning;
+  }
+}
+
+.tree > .list {
+  padding: 0;
+}

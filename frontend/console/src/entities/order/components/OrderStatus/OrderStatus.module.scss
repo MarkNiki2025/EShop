@@ -1,0 +1,13 @@
+@use "@eshop/shared/styles" as *;
+
+.status {
+  color: $warning;
+
+  &[data-status="confirmed"] {
+    color: $success;
+  }
+
+  &[data-status="cancelled"] {
+    color: $danger;
+  }
+}

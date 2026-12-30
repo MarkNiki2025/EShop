@@ -1,0 +1,61 @@
+@use "@eshop/shared/styles" as *;
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  ul {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li[data-outcome="retry"],
+  li[data-outcome="duplicate"] {
+    color: $warning;
+  }
+
+  li[data-outcome="dead-letter"] {
+    color: $danger;
+  }
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: $space-md;
+  padding-block: 12px;
+  overflow-wrap: anywhere;
+
+  & + & {
+    border-top: 1px solid $border;
+  }
+}
+
+.time {
+  color: $muted;
+  font-variant-numeric: tabular-nums;
+}
+
+.source {
+  color: $muted;
+}
+
+.duplicate {
+  color: $warning;
+}
+
+.error {
+  color: $danger;
+}
