@@ -1,0 +1,65 @@
+"use client";
+
+import type { ServiceName } from "@eshop/shared/contracts";
+import { Button } from "@eshop/shared/frontend";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { startService, stopService } from "@/entities/chaos/chaos.api";
+import { servicesQueryOptions } from "@/entities/service/service.queries";
+import { getErrorMessage } from "@/shared/api/error-message";
+import styles from "./ServiceSwitches.module.scss";
+
+const STOPPABLE_SERVICES: ServiceName[] = [
+  "orders",
+  "inventory",
+  "payments",
+  "notifications",
+];
+
+type ServiceSwitch = { name: ServiceName; isReady: boolean };
+
+export function ServiceSwitches() {
+  const queryClient = useQueryClient();
+  const { data: services = [] } = useQuery(servicesQueryOptions);
+  const {
+    mutate: switchService,
+    error,
+    isPending,
+    variables,
+  } = useMutation({
+    mutationFn: ({ name, isReady }: ServiceSwitch) =>
+      isReady ? stopService(name) : startService(name),
+    onSuccess: () => queryClient.invalidateQueries(servicesQueryOptions),
+  });
+
+  return (
+    <>
+      <ul className={styles.services}>
+        {services
+          .filter(({ name }) => STOPPABLE_SERVICES.includes(name))
+          .map(({ name, isReady }) => (
+            <li key={name}>
+              <div>
+                {name}
+                <span data-ready={isReady}>
+                  {isReady ? "працює" : "зупинено"}
+                </span>
+              </div>
+              <Button
+                variant="soft"
+                aria-label={`${isReady ? "Зупинити" : "Запустити"} ${name}`}
+                disabled={isPending && variables.name === name}
+                onClick={() => switchService({ name, isReady })}
+              >
+                {isReady ? "Зупинити" : "Запустити"}
+              </Button>
+            </li>
+          ))}
+      </ul>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {getErrorMessage(error)}
+        </p>
+      )}
+    </>
+  );
+}

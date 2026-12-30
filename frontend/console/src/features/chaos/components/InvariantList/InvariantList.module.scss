@@ -1,0 +1,28 @@
+@use "@eshop/shared/styles" as *;
+
+.invariants {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px $space-md;
+    padding-block: $space-sm;
+
+    & + li {
+      border-top: 1px solid $border;
+    }
+  }
+
+  strong {
+    color: $success;
+    font-weight: 550;
+
+    &[data-violated="true"] {
+      color: $danger;
+    }
+  }
+}

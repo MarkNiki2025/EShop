@@ -1,0 +1,32 @@
+@use "@eshop/shared/styles" as *;
+
+.services {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+    padding-block: $space-sm;
+
+    & + li {
+      border-top: 1px solid $border;
+    }
+  }
+
+  span {
+    margin-left: $space-sm;
+    color: $success;
+
+    &[data-ready="false"] {
+      color: $danger;
+    }
+  }
+}
+
+.error {
+  color: $danger;
+}

@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/PagePlaceholder/PagePlaceholder";
+import { ChaosScreen } from "@/screens/chaos/ChaosScreen";
 
 export const metadata: Metadata = { title: "Хаос" };
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Хаос"
-      description="Тут будуть навмисні поломки й запуск сценарію."
-    />
-  );
+  return <ChaosScreen />;
 }
