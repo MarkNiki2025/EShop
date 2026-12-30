@@ -1,18 +1,18 @@
 import "reflect-metadata";
 import type {
   DynamicModule,
-  INestApplication,
   NestApplicationOptions,
   Type,
 } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Logger } from "nestjs-pino";
 
 export async function createApp(
   module: Type | DynamicModule,
   options: NestApplicationOptions = {},
-): Promise<INestApplication> {
-  const app = await NestFactory.create(module, {
+): Promise<NestExpressApplication> {
+  const app = await NestFactory.create<NestExpressApplication>(module, {
     ...options,
     bufferLogs: true,
   });

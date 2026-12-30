@@ -1,7 +1,10 @@
 import { BackendInfraModule } from "@eshop/shared/backend-infra";
 import { KafkaHealth, KafkaModule } from "@eshop/shared/kafka";
 import { type DynamicModule, Module } from "@nestjs/common";
+import { AuthModule } from "@/api/auth/auth.module.js";
 import { ProductsModule } from "@/api/products/products.module.js";
+import { ProfileModule } from "@/api/profile/profile.module.js";
+import { CommonModule } from "@/common/common.module.js";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
@@ -22,7 +25,13 @@ export class AppModule {
           brokers: env.KAFKA_BROKERS,
           database: PrismaService,
         }),
+        CommonModule.forRoot({
+          jwtSecret: env.JWT_ACCESS_SECRET,
+          storefrontUrl: env.STOREFRONT_URL,
+        }),
         ProductsModule,
+        AuthModule,
+        ProfileModule,
       ],
     };
   }

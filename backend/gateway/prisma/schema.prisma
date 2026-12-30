@@ -17,6 +17,41 @@ model Product {
   @@map("products")
 }
 
+enum UserRole {
+  customer
+  operator
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  email         String         @unique
+  passwordHash  String
+  name          String
+  phone         String
+  address       String
+  role          UserRole       @default(customer)
+  createdAt     DateTime       @default(now())
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  sessionId  String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  replacedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionId])
+  @@map("refresh_tokens")
+}
+
 model ProcessedEvent {
   eventId     String   @id @db.Uuid
   processedAt DateTime @default(now())
