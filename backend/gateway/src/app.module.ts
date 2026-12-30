@@ -1,7 +1,45 @@
 import { BackendInfraModule } from "@eshop/shared/backend-infra";
-import { Module } from "@nestjs/common";
+import { KafkaHealth, KafkaModule, OutboxModule } from "@eshop/shared/kafka";
+import { type DynamicModule, Module } from "@nestjs/common";
+import { AuthModule } from "@/api/auth/auth.module.js";
+import { LiveUpdatesModule } from "@/api/live-updates/live-updates.module.js";
+import { OrdersModule } from "@/api/orders/orders.module.js";
+import { ProductsModule } from "@/api/products/products.module.js";
+import { ProfileModule } from "@/api/profile/profile.module.js";
+import { CommonModule } from "@/common/common.module.js";
+import type { Env } from "@/infra/config/env.js";
+import { PrismaModule } from "@/infra/prisma/prisma.module.js";
+import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { OrderStatusModule } from "@/internal/order-status/order-status.module.js";
 
-@Module({
-  imports: [BackendInfraModule.forRoot("gateway")],
-})
-export class AppModule {}
+@Module({})
+export class AppModule {
+  static forRoot(env: Env): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        BackendInfraModule.forRoot("gateway", {
+          database: PrismaService,
+          kafka: KafkaHealth,
+        }),
+        PrismaModule.forRoot(env.DATABASE_URL),
+        KafkaModule.forRoot({
+          service: "gateway",
+          brokers: env.KAFKA_BROKERS,
+          database: PrismaService,
+        }),
+        CommonModule.forRoot({
+          jwtSecret: env.JWT_ACCESS_SECRET,
+          storefrontUrl: env.STOREFRONT_URL,
+        }),
+        OutboxModule.forRoot(PrismaService),
+        ProductsModule,
+        AuthModule,
+        ProfileModule,
+        OrdersModule,
+        OrderStatusModule,
+        LiveUpdatesModule,
+      ],
+    };
+  }
+}

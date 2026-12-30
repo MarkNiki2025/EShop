@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canChangeStatus } from "@/api/orders/order.domain.js";
+import { canChangeStatus } from "@/internal/orders/order.domain.js";
 
 describe("canChangeStatus", () => {
   it.each([

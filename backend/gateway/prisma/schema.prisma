@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Product {
+  id        String  @id @db.Uuid
+  name      String
+  imageUrl  String?
+  price     Int
+  available Int
+
+  @@map("products")
+}
+
+enum UserRole {
+  customer
+  operator
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  email         String         @unique
+  passwordHash  String
+  name          String
+  phone         String
+  address       String
+  role          UserRole       @default(customer)
+  createdAt     DateTime       @default(now())
+  refreshTokens RefreshToken[]
+  orders        Order[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  sessionId  String    @db.Uuid
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  replacedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionId])
+  @@map("refresh_tokens")
+}
+
+enum OrderStatus {
+  created
+  reserved
+  payment
+  confirmed
+  cancelled
+}
+
+enum CancelReason {
+  OUT_OF_STOCK
+  PAYMENT_FAILED
+  PAYMENT_TIMEOUT
+}
+
+model Order {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @db.Uuid
+  idempotencyKey String
+  total          Int
+  status         OrderStatus   @default(created)
+  cancelReason   CancelReason?
+  paymentUrl     String?
+  createdAt      DateTime      @default(now())
+  items          OrderItem[]
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int    @id @default(autoincrement())
+  orderId   String @db.Uuid
+  productId String @db.Uuid
+  name      String
+  price     Int
+  quantity  Int
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OutboxEvent {
+  position  BigInt    @id @default(autoincrement())
+  eventId   String    @unique @db.Uuid
+  topic     String
+  key       String
+  event     Json
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@index([sentAt, position])
+  @@map("outbox")
+}
+
+model ProcessedEvent {
+  eventId     String   @id @db.Uuid
+  processedAt DateTime @default(now())
+
+  @@map("processed_events")
+}

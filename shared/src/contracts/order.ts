@@ -62,6 +62,7 @@ export const orderSchema = z
       }),
     ),
     total: priceSchema,
+    paymentUrl: z.url().optional(),
     ...orderStateShape,
   })
   .refine(hasReasonOnlyWhenCancelled, cancelReasonMismatch);

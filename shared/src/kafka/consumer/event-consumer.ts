@@ -15,6 +15,7 @@ import {
 import { KAFKA_CLIENT, type KafkaClient } from "@/kafka/client/kafka-client.js";
 import { runWithEvent } from "@/kafka/event/event-context.js";
 import { parseEvent } from "@/kafka/event/parse-event.js";
+import { commitThenRunActions } from "./after-commit.js";
 import { EventHandlerMetadata } from "./on-event.decorator.js";
 import {
   type EventDatabase,
@@ -103,11 +104,13 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
 
     await runWithEvent(event, async () => {
       try {
-        const isNew = await this.database.$transaction(async (transaction) => {
-          if (!(await markAsProcessed(transaction, event.id))) return false;
-          await handler(event, transaction);
-          return true;
-        });
+        const isNew = await commitThenRunActions(() =>
+          this.database.$transaction(async (transaction) => {
+            if (!(await markAsProcessed(transaction, event.id))) return false;
+            await handler(event, transaction);
+            return true;
+          }),
+        );
         this.logger.log(isNew ? "Event processed" : "Duplicate event skipped");
       } catch (error) {
         this.logger.error({ err: error }, "Event handler failed");

@@ -15,6 +15,7 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 ### Inside a backend service (same as Mark's Table project)
 
 - `src/api/<feature>`, `src/common`, `src/infra` (env, DB, Kafka), `src/internal`
+- Each folder in `src/api` has one module, one controller and one service (Mark's rule). Never add a second service: logic that needs its own service goes to `src/internal/<name>` with its own module and no controller. A feature without HTTP requests (Kafka handlers only) also lives in `src/internal`.
 
 ### Inside a frontend app (same as Mark's delivery_food project)
 
@@ -135,4 +136,4 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 | storefront | 4000 (fixed in its `package.json`) |
 | console | 4001 (fixed in its `package.json`) |
 
-`DATABASE_URL` and `KAFKA_BROKERS`: orders, inventory, payments and notifications. Every service has `PORT`. payments also has `STRIPE_SECRET_KEY` (test keys only), `STRIPE_WEBHOOK_SECRET` and `STOREFRONT_URL`. notifications also has `SHOP_EMAIL`, and optional `SMTP_USER` and `SMTP_PASS` (Gmail app password); without them emails are only logged. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.
+`DATABASE_URL` and `KAFKA_BROKERS`: gateway, orders, inventory, payments and notifications. gateway also has `STOREFRONT_URL` (the only origin CORS allows) and `JWT_ACCESS_SECRET` (at least 32 characters). Every service has `PORT`. payments also has `STRIPE_SECRET_KEY` (test keys only), `STRIPE_WEBHOOK_SECRET` and `STOREFRONT_URL`. notifications also has `SHOP_EMAIL`, and optional `SMTP_USER` and `SMTP_PASS` (Gmail app password); without them emails are only logged. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.
