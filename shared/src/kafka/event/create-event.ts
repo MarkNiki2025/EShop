@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import {
   type AppEvent,
+  currentVersions,
   type EventPayload,
   type EventType,
   eventSchemas,
 } from "@/contracts/events.js";
+import { findPayloadSchema } from "@/contracts/registry.js";
 import { getCurrentEvent } from "./event-context.js";
-
-const FIRST_VERSION = 1;
 
 interface CreateEventOptions {
   correlationId?: string;
@@ -24,15 +24,17 @@ export function createEvent<Type extends EventType>(
     throw new Error(`Event "${type}" needs a correlationId`);
   }
 
+  const version = currentVersions[type];
+  const lookup = findPayloadSchema(eventSchemas, type, version);
+  if (!lookup.ok) throw new Error(lookup.message);
+
   return {
     id: randomUUID(),
     type,
-    version: FIRST_VERSION,
+    version,
     occurredAt: new Date().toISOString(),
     correlationId,
     causationId: cause?.id ?? null,
-    payload: eventSchemas[type][FIRST_VERSION].parse(
-      payload,
-    ) as EventPayload<Type>,
+    payload: lookup.schema.parse(payload) as EventPayload<Type>,
   };
 }

@@ -1,13 +1,26 @@
-import type { AppEvent } from "@eshop/shared/contracts";
+import type { AppEvent, CancelReason } from "@eshop/shared/contracts";
 import type { MailMessage } from "@/internal/mail/mail.service.js";
 
 type ConfirmedOrder = AppEvent<"OrderConfirmed">["payload"];
+type CancelledOrder = {
+  orderId: string;
+  customerName: string;
+  reason: CancelReason;
+};
 type EmailContent = Pick<MailMessage, "subject" | "text">;
 
 const priceFormat = new Intl.NumberFormat("uk-UA", {
   style: "currency",
   currency: "UAH",
 });
+
+const cancelReasonTexts: Record<CancelReason, string> = {
+  OUT_OF_STOCK: "На складі не вистачило товару.",
+  PAYMENT_FAILED:
+    "Банк відхилив оплату карткою. Спробуйте оформити нове замовлення й оплатити іншою карткою.",
+  PAYMENT_TIMEOUT:
+    "Ми не отримали оплату за 2 хвилини. Якщо гроші все ж списалися, ми автоматично повернемо їх на картку.",
+};
 
 export function createCustomerEmail(order: ConfirmedOrder): EmailContent {
   return {
@@ -33,6 +46,21 @@ export function createShopEmail(order: ConfirmedOrder): EmailContent {
   };
 }
 
+export function createCancellationEmail({
+  orderId,
+  customerName,
+  reason,
+}: CancelledOrder): EmailContent {
+  return {
+    subject: `Замовлення ${getOrderNumber({ orderId })} скасовано`,
+    text: [
+      `Вітаємо, ${customerName}!`,
+      "На жаль, ваше замовлення скасовано.",
+      `Причина: ${cancelReasonTexts[reason]}`,
+    ].join("\n\n"),
+  };
+}
+
 function formatItems({ items, total }: ConfirmedOrder): string {
   const lines = items.map(
     ({ name, quantity, price }) =>
@@ -45,6 +73,6 @@ function formatPrice(kopiykas: number): string {
   return priceFormat.format(kopiykas / 100);
 }
 
-function getOrderNumber({ orderId }: ConfirmedOrder): string {
+function getOrderNumber({ orderId }: Pick<ConfirmedOrder, "orderId">): string {
   return orderId.slice(0, 8);
 }

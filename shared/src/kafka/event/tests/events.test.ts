@@ -42,6 +42,46 @@ describe("parseMessage", () => {
   });
 });
 
+describe("OrderCancelled versions", () => {
+  const orderId = randomUUID();
+  const reason = "PAYMENT_TIMEOUT";
+  const customer = { name: "Олена", email: "olena@example.test" };
+  const createCancelled = () =>
+    createEvent(
+      "OrderCancelled",
+      { orderId, reason, customer },
+      { correlationId: "request-1" },
+    );
+  const createOldCancelled = () => ({
+    ...createCancelled(),
+    version: 1,
+    payload: { orderId, reason },
+  });
+
+  it("creates the current version", () => {
+    expect(createCancelled().version).toBe(2);
+  });
+
+  it("reads version 2 with the customer", () => {
+    const event = createCancelled();
+    expect(parseMessage(Buffer.from(JSON.stringify(event)))).toEqual(event);
+  });
+
+  it("reads version 1 as version 2 without a customer", () => {
+    const old = createOldCancelled();
+    expect(parseMessage(Buffer.from(JSON.stringify(old)))).toEqual({
+      ...old,
+      version: 2,
+      payload: { orderId, reason, customer: null },
+    });
+  });
+
+  it("does not change version 1 that still waits in the outbox", () => {
+    const old = createOldCancelled();
+    expect(parseEvent(old)).toEqual(old);
+  });
+});
+
 describe("createEvent", () => {
   it("links the new event to the one being processed", async () => {
     const cause = createReserved();
