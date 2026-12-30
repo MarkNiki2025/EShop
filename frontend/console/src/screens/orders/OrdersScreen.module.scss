@@ -1,0 +1,53 @@
+@use "@eshop/shared/styles" as *;
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  margin-bottom: $space-lg;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.viewport {
+  margin-bottom: $space-md;
+  overflow-x: auto;
+  border: 1px solid $border;
+  border-radius: $card-radius;
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 12px $space-md;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  th {
+    background: $surface;
+    color: $muted;
+    font-weight: 550;
+  }
+
+  td {
+    border-top: 1px solid $border;
+  }
+
+  .number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .problem {
+    color: $danger;
+  }
+}

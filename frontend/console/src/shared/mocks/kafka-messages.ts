@@ -7,6 +7,7 @@ import {
   type KafkaMessageFilters,
   type KafkaMessagesPage,
 } from "@eshop/shared/contracts";
+import { createMockId } from "@/shared/mocks/mock-id";
 
 const PAGE_LENGTH = 50;
 const PARTITION_COUNT = 6;
@@ -31,6 +32,17 @@ const SOLD_OUT_ORDER: EventType[] = [
   "StockReservationFailed",
   "OrderCancelled",
 ];
+
+const CAUSES: Partial<Record<EventType, EventType>> = {
+  OrderCreated: "CreateOrder",
+  StockReserved: "OrderCreated",
+  StockReservationFailed: "OrderCreated",
+  PaymentRequested: "StockReserved",
+  PaymentLinkCreated: "PaymentRequested",
+  PaymentSucceeded: "PaymentRequested",
+  OrderConfirmed: "PaymentSucceeded",
+  OrderCancelled: "StockReservationFailed",
+};
 
 type MessageListener = (message: KafkaMessage) => void;
 type MessageDraft = Pick<
@@ -68,6 +80,14 @@ export function getMockMessages(
     messages: older.slice(-PAGE_LENGTH).reverse(),
     hasMore: older.length > PAGE_LENGTH,
   };
+}
+
+export function groupMockMessagesByOrder(): Map<string, KafkaMessage[]> {
+  startMockMessages();
+  return Map.groupBy(
+    messages.filter(({ key }) => key !== null),
+    ({ key }) => String(key),
+  );
 }
 
 export function streamMockMessages(
@@ -141,24 +161,25 @@ function choosePartition(key: string | null): number {
 
 function planOrder(): MessageDraft[] {
   orderCount += 1;
-  const orderId = crypto.randomUUID();
-  const correlationId = crypto.randomUUID();
+  const orderId = createMockId();
+  const correlationId = createMockId();
   const types = orderCount % 5 === 0 ? SOLD_OUT_ORDER : PAID_ORDER;
 
   const drafts: MessageDraft[] = [];
-  let causationId: string | null = null;
+  const eventIds = new Map<EventType, string>();
   for (const type of types) {
+    const cause = CAUSES[type];
     const event: EventEnvelope = {
-      id: crypto.randomUUID(),
+      id: createMockId(),
       type,
       version: 1,
       occurredAt: new Date().toISOString(),
       correlationId,
-      causationId,
+      causationId: (cause && eventIds.get(cause)) ?? null,
       payload: { orderId },
     };
     drafts.push(toDraft(event, type));
-    causationId = event.id;
+    eventIds.set(type, event.id);
   }
 
   const [firstDraft, secondDraft, ...laterDrafts] = drafts;

@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { PagePlaceholder } from "@/components/PagePlaceholder/PagePlaceholder";
+import { OrdersScreen } from "@/screens/orders/OrdersScreen";
 
 export const metadata: Metadata = { title: "Замовлення" };
 
 export default function Page() {
-  return (
-    <PagePlaceholder
-      title="Замовлення"
-      description="Тут буде список замовлень і шлях кожного через сервіси."
-    />
-  );
+  return <OrdersScreen />;
 }

@@ -1,0 +1,80 @@
+@use "@eshop/shared/styles" as *;
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  margin-block: $space-sm $space-lg;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-md calc(2 * #{$space-lg});
+  margin: 0 0 $space-lg;
+
+  dt {
+    color: $muted;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 550;
+  }
+}
+
+.views {
+  display: flex;
+  gap: $space-sm;
+  margin: 0 0 $space-md;
+  padding: 0;
+  border: 0;
+
+  legend {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  button {
+    min-height: $control-height;
+    padding-inline: $space-md;
+    border: 0;
+    border-radius: $control-radius;
+    background: transparent;
+    color: $muted;
+    font: inherit;
+    font-weight: 550;
+    cursor: pointer;
+
+    &:hover {
+      color: $text;
+    }
+
+    &[aria-pressed="true"] {
+      background: $primary-soft;
+      color: $text;
+    }
+  }
+}
+
+.panel {
+  @include card;
+
+  margin-bottom: $space-lg;
+  padding: $space-md;
+
+  h2 {
+    margin: 0 0 $space-sm;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+}

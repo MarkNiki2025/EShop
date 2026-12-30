@@ -15,6 +15,7 @@ import {
   getMockMessages,
   streamMockMessages,
 } from "@/shared/mocks/kafka-messages";
+import { getMockOrders, getMockOrderTrace } from "@/shared/mocks/orders";
 import { getMockServices, streamMockServices } from "@/shared/mocks/services";
 import { streamEvents } from "@/shared/mocks/stream-events";
 
@@ -23,6 +24,7 @@ const ERROR_STATUSES = {
   VALIDATION_ERROR: 400,
   UNAUTHORIZED: 401,
   INVALID_CREDENTIALS: 401,
+  NOT_FOUND: 404,
 } as const satisfies Partial<Record<ApiErrorCode, number>>;
 
 const apiUrl = (path: string): string =>
@@ -114,8 +116,29 @@ const messageHandlers = [
   }),
 ];
 
+const orderHandlers = [
+  http.get(apiUrl("/ops/orders"), async ({ request }) => {
+    await delay(REQUEST_DELAY_MS);
+    return getSignedInOperator()
+      ? HttpResponse.json(
+          getMockOrders(readPosition(new URL(request.url), "before")),
+        )
+      : respondWithError("UNAUTHORIZED");
+  }),
+  http.get(apiUrl("/ops/orders/:orderId"), async ({ params }) => {
+    await delay(REQUEST_DELAY_MS);
+    if (!getSignedInOperator()) {
+      return respondWithError("UNAUTHORIZED");
+    }
+
+    const trace = getMockOrderTrace(String(params.orderId));
+    return trace ? HttpResponse.json(trace) : respondWithError("NOT_FOUND");
+  }),
+];
+
 export const handlers = [
   ...authHandlers,
   ...serviceHandlers,
   ...messageHandlers,
+  ...orderHandlers,
 ];

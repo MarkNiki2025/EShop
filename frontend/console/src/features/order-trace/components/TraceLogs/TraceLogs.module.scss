@@ -1,0 +1,41 @@
+@use "@eshop/shared/styles" as *;
+
+.logs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 $space-md;
+    padding-block: $space-sm;
+
+    & + li {
+      border-top: 1px solid $border;
+    }
+
+    &[data-level="warn"] {
+      color: $warning;
+    }
+
+    &[data-level="error"],
+    &[data-level="fatal"] {
+      color: $danger;
+    }
+  }
+
+  time {
+    color: $muted;
+    font-variant-numeric: tabular-nums;
+  }
+
+  span:nth-of-type(1) {
+    min-width: 40px;
+  }
+
+  span:nth-of-type(2) {
+    min-width: 88px;
+  }
+}
