@@ -112,6 +112,7 @@ export class OrdersService {
 
 function toOrder(order: OrderWithItems): Order {
   const { id, createdAt, total, status, cancelReason, paymentUrl } = order;
+  const { isStockReturned, isRefunded } = order;
   return {
     id,
     createdAt: createdAt.toISOString(),
@@ -124,6 +125,8 @@ function toOrder(order: OrderWithItems): Order {
     total,
     status,
     cancelReason,
+    isStockReturned,
+    isRefunded,
     ...(status === "payment" && paymentUrl ? { paymentUrl } : {}),
   };
 }

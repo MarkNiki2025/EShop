@@ -10,6 +10,17 @@ type StatusChange = Pick<OrderStatusUpdate, "orderId" | "status"> & {
   paymentUrl?: string;
 };
 
+const orderState = {
+  id: true,
+  userId: true,
+  status: true,
+  cancelReason: true,
+  isStockReturned: true,
+  isRefunded: true,
+} as const;
+
+type OrderState = Prisma.OrderGetPayload<{ select: typeof orderState }>;
+
 @Injectable()
 export class OrderStatusService {
   constructor(private readonly liveUpdates: LiveUpdatesService) {}
@@ -74,23 +85,49 @@ export class OrderStatusService {
     );
   }
 
+  @OnEvent("StockReleased")
+  async markStockReturned(
+    event: AppEvent<"StockReleased">,
+    transaction: Prisma.TransactionClient,
+  ): Promise<void> {
+    const orders = await transaction.order.updateManyAndReturn({
+      where: { id: event.payload.orderId },
+      data: { isStockReturned: true },
+      select: orderState,
+    });
+    this.announceAfterCommit(orders);
+  }
+
+  @OnEvent("PaymentRefunded")
+  async markRefunded(
+    event: AppEvent<"PaymentRefunded">,
+    transaction: Prisma.TransactionClient,
+  ): Promise<void> {
+    const orders = await transaction.order.updateManyAndReturn({
+      where: { id: event.payload.orderId },
+      data: { isRefunded: true },
+      select: orderState,
+    });
+    this.announceAfterCommit(orders);
+  }
+
   private async changeStatus(
     { orderId, status, cancelReason = null, paymentUrl }: StatusChange,
     transaction: Prisma.TransactionClient,
   ): Promise<void> {
-    const [order] = await transaction.order.updateManyAndReturn({
+    const orders = await transaction.order.updateManyAndReturn({
       where: { id: orderId, status: { in: getStatusesBefore(status) } },
       data: { status, cancelReason, paymentUrl },
-      select: { userId: true },
+      select: orderState,
     });
-    if (!order) return;
+    this.announceAfterCommit(orders);
+  }
 
-    runAfterCommit(() =>
-      this.liveUpdates.sendOrderStatus(order.userId, {
-        orderId,
-        status,
-        cancelReason,
-      }),
-    );
+  private announceAfterCommit(orders: OrderState[]): void {
+    for (const { id: orderId, userId, ...state } of orders) {
+      runAfterCommit(() =>
+        this.liveUpdates.sendOrderStatus(userId, { orderId, ...state }),
+      );
+    }
   }
 }
