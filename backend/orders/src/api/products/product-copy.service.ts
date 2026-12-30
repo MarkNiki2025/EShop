@@ -6,7 +6,7 @@ import type { Prisma } from "@/generated/prisma/client.js";
 @Injectable()
 export class ProductCopyService {
   @OnEvent("ProductChanged")
-  async save(
+  async saveProductCopy(
     event: AppEvent<"ProductChanged">,
     transaction: Prisma.TransactionClient,
   ): Promise<void> {

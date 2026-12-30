@@ -32,7 +32,7 @@ export class StockService {
     }
 
     if (missing.length > 0) {
-      await this.release(reserved, transaction);
+      await this.releaseReservedStock(reserved, transaction);
       const failed = createEvent("StockReservationFailed", {
         orderId,
         productIds: missing,
@@ -49,7 +49,7 @@ export class StockService {
     await this.announceStock(reserved, transaction);
   }
 
-  private async release(
+  private async releaseReservedStock(
     reserved: Item[],
     transaction: Prisma.TransactionClient,
   ): Promise<void> {

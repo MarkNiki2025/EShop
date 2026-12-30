@@ -5,6 +5,7 @@ import type { Prisma } from "@/generated/prisma/client.js";
 import { OutboxService } from "@/outbox/outbox.service.js";
 
 type RequestedItems = AppEvent<"CreateOrder">["payload"]["items"];
+type PricedItems = AppEvent<"OrderCreated">["payload"]["items"];
 
 @Injectable()
 export class OrdersService {
@@ -44,8 +45,8 @@ export class OrdersService {
   private async priceItems(
     requested: RequestedItems,
     transaction: Prisma.TransactionClient,
-  ) {
-    const items = [];
+  ): Promise<PricedItems> {
+    const items: PricedItems = [];
     for (const { productId, quantity } of requested) {
       const { name, price } = await transaction.productCopy.findUniqueOrThrow({
         where: { id: productId },

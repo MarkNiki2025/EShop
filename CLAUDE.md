@@ -57,7 +57,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 
 - Start names with a verb and be specific (`calculateTotal`, `filterActiveUsers`), never `process`, `handle` or `manage`. Booleans start with `is`, `has`, `can` or `should`.
 - One method, one task. Split validating, saving and sending into separate methods.
-- 0 to 2 parameters; with 3 or more pass one object. No boolean flag parameters: write two methods.
+- At most 3 parameters, ideally 0 to 2; with more pass one object. No boolean flag parameters: write two methods.
 - Public methods first, then the private ones they call, ordered from general to detail.
 - Type every argument and return value explicitly.
 
