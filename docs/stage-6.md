@@ -33,6 +33,26 @@ The header of every page except `/login` shows how many services are ready. Dark
 - Lag comes from the Kafka admin API and is exported as a metric. Charts come from Prometheus, logs from Loki. The browser never calls either of them, only our API.
 - A million unread events: `monitoring` saves in batches, the browser gets only the newest page and asks for older ones by position. Pause remembers the last position and continues from it.
 
+## Contract (step 1, approved)
+
+Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator only except login and refresh.
+
+| Request | Answer |
+|---|---|
+| `POST /ops/auth/login` (`loginRequestSchema`), `/refresh`, `/logout`, `GET /ops/profile` | cookies; `operatorSchema` |
+| `GET /ops/services` | `serviceStatesSchema` |
+| `GET /ops/events` with `kafkaMessageFiltersSchema` and `pageCursorSchema` | `kafkaMessagesPageSchema`, 50 per page |
+| `GET /ops/stream` with the same filters (SSE) | `monitoringStreamSchemas` |
+| `GET /ops/orders` with `before`, `GET /ops/orders/:id` | `orderSummariesPageSchema`; `orderTraceSchema` |
+| `GET /ops/topics` | `topicsSchema`, lag history for 15 minutes |
+| `GET /ops/dead-letters` with `before`, `POST .../replay`, `POST .../discard` with `deadLetterSelectionSchema` | `deadLettersPageSchema`; 204 |
+| `GET /ops/chaos`, `PUT /ops/chaos/settings`, `POST /ops/chaos/runs`, `POST /ops/chaos/services/:name/stop` and `/start` | `chaosStateSchema`; 204 |
+
+- `position` is the row number in the `monitoring` database. Pages are always newest first. `before` returns the 50 closest older messages, `after` the 50 closest newer ones; `hasMore` is about the same direction. Page numbers would repeat rows, because new events shift the list.
+- Filters run on the server (choice H).
+- A message that cannot be read has `event: null`, `rawValue` and `error`.
+- After a rebuild from Kafka positions change, so operator decisions are stored by topic, partition and offset.
+
 ## Part 1: pages on mocks (`feat/console`)
 
 As in stage 5: contract first, then MSW, then the pages. The structure, axios, TanStack Query and SCSS rules are the same as in the storefront.
@@ -68,6 +88,7 @@ As in stage 5: contract first, then MSW, then the pages. The structure, axios, T
 | B | Console language: Ukrainian only, or uk and en as in the storefront | step 2 | chosen: Ukrainian only |
 | C | Who may open it: `operator` role in the `gateway` users table, or no login | step 9 | chosen: `operator` role |
 | G | Operator session: own cookies and `/ops/auth`, or shared with the storefront | step 1 | chosen: own cookies |
+| H | Event filters on the server or in the browser | step 1 | chosen: server |
 | D | Email in the trace: new event `EmailSent` in `notifications.events`, or only from logs | step 12 | chosen: new event `EmailSent` |
 | E | 500 orders cannot be paid by hand on Stripe pages: add simulated payments next to Stripe, or run the scenario without payment | step 15 | chosen: simulated payments, switched on for the scenario; Stripe stays for normal orders |
 | F | Stop a service: through the Docker API behind a limited proxy, or the service kills its own process | step 15 | chosen: Docker API, only start and stop of our own services; works with `pnpm stack:up` |
