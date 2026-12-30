@@ -12,6 +12,8 @@ enum PaymentStatus {
   pending
   succeeded
   failed
+  cancelled
+  refunded
 }
 
 model Payment {
@@ -23,6 +25,7 @@ model Payment {
   createdAt DateTime      @default(now())
 
   @@unique([orderId], where: raw("status = 'succeeded'"), map: "payments_one_success_per_order")
+  @@index([orderId])
   @@map("payments")
 }
 

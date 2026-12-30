@@ -7,7 +7,8 @@ import type {
 import { createEvent, OnEvent, OutboxService } from "@eshop/shared/kafka";
 import { Injectable, Logger } from "@nestjs/common";
 import type { Order, Prisma } from "@/generated/prisma/client.js";
-import { canChangeStatus } from "./order.domain.js";
+import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { calculateExpiry, canChangeStatus } from "./order.domain.js";
 
 type RequestedItems = AppEvent<"CreateOrder">["payload"]["items"];
 type PricedItems = AppEvent<"OrderCreated">["payload"]["items"];
@@ -15,13 +16,18 @@ type StatusChange = {
   orderId: string;
   status: OrderStatus;
   cancelReason?: CancelReason;
+  expiresAt?: Date;
 };
+type UnpaidReason = Exclude<CancelReason, "OUT_OF_STOCK">;
 
 @Injectable()
 export class OrdersService {
   private readonly logger = new Logger(OrdersService.name);
 
-  constructor(private readonly outbox: OutboxService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly outbox: OutboxService,
+  ) {}
 
   @OnEvent("CreateOrder")
   async createOrder(
@@ -41,6 +47,7 @@ export class OrdersService {
         phone,
         address,
         total,
+        correlationId: event.correlationId,
         items: { create: items },
       },
     });
@@ -61,7 +68,7 @@ export class OrdersService {
   ): Promise<void> {
     const { orderId } = event.payload;
     const order = await this.changeStatus(
-      { orderId, status: "reserved" },
+      { orderId, status: "reserved", expiresAt: calculateExpiry(new Date()) },
       transaction,
     );
     if (!order) return;
@@ -126,8 +133,47 @@ export class OrdersService {
     await this.outbox.add(transaction, orderId, orderCancelled);
   }
 
+  @OnEvent("PaymentFailed")
+  async cancelDeclinedOrder(
+    event: AppEvent<"PaymentFailed">,
+    transaction: Prisma.TransactionClient,
+  ): Promise<void> {
+    const { orderId } = event.payload;
+    await this.cancelUnpaidOrder(orderId, "PAYMENT_FAILED", transaction);
+  }
+
+  async cancelExpiredOrder(orderId: string): Promise<void> {
+    await this.prisma.$transaction((transaction) =>
+      this.cancelUnpaidOrder(orderId, "PAYMENT_TIMEOUT", transaction),
+    );
+  }
+
+  private async cancelUnpaidOrder(
+    orderId: string,
+    reason: UnpaidReason,
+    transaction: Prisma.TransactionClient,
+  ): Promise<void> {
+    const order = await this.changeStatus(
+      { orderId, status: "cancelled", cancelReason: reason },
+      transaction,
+    );
+    if (!order) return;
+
+    const options = { correlationId: order.correlationId ?? randomUUID() };
+    await this.outbox.add(
+      transaction,
+      orderId,
+      createEvent("OrderCancelled", { orderId, reason }, options),
+    );
+    await this.outbox.add(
+      transaction,
+      orderId,
+      createEvent("CancelPayment", { orderId }, options),
+    );
+  }
+
   private async changeStatus(
-    { orderId, status, cancelReason }: StatusChange,
+    { orderId, status, cancelReason, expiresAt }: StatusChange,
     transaction: Prisma.TransactionClient,
   ): Promise<Order | null> {
     const order = await transaction.order.findUniqueOrThrow({
@@ -143,7 +189,7 @@ export class OrdersService {
 
     await transaction.order.update({
       where: { id: orderId, status: order.status },
-      data: { status, cancelReason },
+      data: { status, cancelReason, expiresAt },
     });
     return order;
   }

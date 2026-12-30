@@ -4,6 +4,7 @@ import { type DynamicModule, Module } from "@nestjs/common";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { OrderExpiryModule } from "@/internal/order-expiry/order-expiry.module.js";
 import { OrdersModule } from "@/internal/orders/orders.module.js";
 import { ProductCopyModule } from "@/internal/product-copy/product-copy.module.js";
 
@@ -15,6 +16,7 @@ export class AppModule {
       imports: [
         ProductCopyModule,
         OrdersModule,
+        OrderExpiryModule,
         BackendInfraModule.forRoot("orders", {
           database: PrismaService,
           kafka: KafkaHealth,

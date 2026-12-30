@@ -17,6 +17,16 @@ model Product {
   @@map("products")
 }
 
+model Reservation {
+  orderId    String    @db.Uuid
+  productId  String    @db.Uuid
+  quantity   Int
+  releasedAt DateTime?
+
+  @@id([orderId, productId])
+  @@map("reservations")
+}
+
 model OutboxEvent {
   position  BigInt    @id @default(autoincrement())
   eventId   String    @unique @db.Uuid

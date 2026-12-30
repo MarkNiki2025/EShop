@@ -23,8 +23,22 @@ export interface PaymentPage {
 }
 
 export interface PaidSession {
+  kind: "paid";
   sessionId: string;
   correlationId: string | undefined;
+}
+
+export interface DeclinedPayment {
+  kind: "declined";
+  paymentId: string;
+  correlationId: string | undefined;
+}
+
+export type PaymentNotice = PaidSession | DeclinedPayment;
+
+export interface RefundRequest {
+  paymentId: string;
+  sessionId: string;
 }
 
 @Injectable()
@@ -45,6 +59,7 @@ export class StripeService {
     correlationId,
   }: PaymentPageRequest): Promise<PaymentPage> {
     const orderUrl = `${this.options.storefrontUrl}/orders/${orderId}`;
+    const metadata = { paymentId, orderId, correlationId };
     const session = await this.stripe.checkout.sessions.create(
       {
         mode: "payment",
@@ -58,7 +73,8 @@ export class StripeService {
             },
           },
         ],
-        metadata: { paymentId, orderId, correlationId },
+        metadata,
+        payment_intent_data: { metadata },
         success_url: orderUrl,
         cancel_url: orderUrl,
       },
@@ -70,23 +86,57 @@ export class StripeService {
     return { sessionId: session.id, url: session.url };
   }
 
-  readPaidSession(body: Buffer, signature: string): PaidSession | null {
+  async closePaymentPage(sessionId: string): Promise<void> {
+    const session = await this.stripe.checkout.sessions.retrieve(sessionId);
+    if (session.status !== "open") return;
+    await this.stripe.checkout.sessions.expire(sessionId);
+  }
+
+  async refundPayment({ paymentId, sessionId }: RefundRequest): Promise<void> {
+    const session = await this.stripe.checkout.sessions.retrieve(sessionId);
+    if (typeof session.payment_intent !== "string") {
+      throw new Error(`Payment ${paymentId} has nothing to refund`);
+    }
+    await this.stripe.refunds.create(
+      { payment_intent: session.payment_intent },
+      { idempotencyKey: `refund-${paymentId}` },
+    );
+  }
+
+  readPaymentNotice(body: Buffer, signature: string): PaymentNotice | null {
     const event = this.stripe.webhooks.constructEvent(
       body,
       signature,
       this.options.webhookSecret,
     );
-    if (
-      event.type !== "checkout.session.completed" &&
-      event.type !== "checkout.session.async_payment_succeeded"
-    ) {
-      return null;
+    switch (event.type) {
+      case "checkout.session.completed":
+      case "checkout.session.async_payment_succeeded":
+        return this.toPaidSession(event.data.object);
+      case "payment_intent.payment_failed":
+        return this.toDeclinedPayment(event.data.object);
+      default:
+        return null;
     }
-    const session = event.data.object;
+  }
+
+  private toPaidSession(session: Stripe.Checkout.Session): PaidSession | null {
     if (session.payment_status !== "paid") return null;
     return {
+      kind: "paid",
       sessionId: session.id,
       correlationId: session.metadata?.correlationId,
+    };
+  }
+
+  private toDeclinedPayment({
+    metadata,
+  }: Stripe.PaymentIntent): DeclinedPayment | null {
+    if (!metadata.paymentId) return null;
+    return {
+      kind: "declined",
+      paymentId: metadata.paymentId,
+      correlationId: metadata.correlationId,
     };
   }
 }

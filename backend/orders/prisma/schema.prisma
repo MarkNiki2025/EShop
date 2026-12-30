@@ -30,9 +30,12 @@ model Order {
   total        Int
   status       OrderStatus   @default(created)
   cancelReason CancelReason?
+  correlationId String?
+  expiresAt DateTime?
   createdAt    DateTime      @default(now())
   items        OrderItem[]
 
+  @@index([expiresAt])
   @@map("orders")
 }
 

@@ -9,7 +9,7 @@ import {
   Req,
 } from "@nestjs/common";
 import {
-  type PaidSession,
+  type PaymentNotice,
   StripeService,
 } from "@/infra/stripe/stripe.service.js";
 import { PaymentsService } from "./payments.service.js";
@@ -29,17 +29,18 @@ export class StripeWebhookController {
     @Req() request: RawBodyRequest<object>,
     @Headers("stripe-signature") signature?: string,
   ): Promise<void> {
-    const paidSession = this.readPaidSession(request.rawBody, signature);
-    if (paidSession) await this.payments.confirmPayment(paidSession);
+    const notice = this.readPaymentNotice(request.rawBody, signature);
+    if (notice?.kind === "paid") await this.payments.acceptMoney(notice);
+    if (notice?.kind === "declined") await this.payments.failPayment(notice);
   }
 
-  private readPaidSession(
+  private readPaymentNotice(
     body?: Buffer,
     signature?: string,
-  ): PaidSession | null {
+  ): PaymentNotice | null {
     if (!body || !signature) throw new BadRequestException();
     try {
-      return this.stripe.readPaidSession(body, signature);
+      return this.stripe.readPaymentNotice(body, signature);
     } catch (error) {
       this.logger.warn({ err: error }, "Webhook rejected");
       throw new BadRequestException();
