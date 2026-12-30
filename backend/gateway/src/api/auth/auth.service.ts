@@ -9,11 +9,10 @@ import { JwtService } from "@nestjs/jwt";
 import { hash, verify } from "argon2";
 import type { AuthTokens } from "@/common/auth-cookies.js";
 import { ApiException } from "@/common/filters/api.exception.js";
-import { Prisma, type User } from "@/generated/prisma/client.js";
+import type { Prisma, User } from "@/generated/prisma/client.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { isUniqueViolation } from "@/infra/prisma/unique-violation.js";
 import { RefreshTokensService } from "./refresh-tokens.service.js";
-
-const UNIQUE_VIOLATION = "P2002";
 
 export interface SignIn {
   customer: Customer;
@@ -63,10 +62,7 @@ export class AuthService {
     try {
       return await this.prisma.user.create({ data });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === UNIQUE_VIOLATION
-      ) {
+      if (isUniqueViolation(error)) {
         throw new ApiException("EMAIL_TAKEN", "This email is already used");
       }
       throw error;

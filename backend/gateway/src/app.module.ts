@@ -1,7 +1,8 @@
 import { BackendInfraModule } from "@eshop/shared/backend-infra";
-import { KafkaHealth, KafkaModule } from "@eshop/shared/kafka";
+import { KafkaHealth, KafkaModule, OutboxModule } from "@eshop/shared/kafka";
 import { type DynamicModule, Module } from "@nestjs/common";
 import { AuthModule } from "@/api/auth/auth.module.js";
+import { OrdersModule } from "@/api/orders/orders.module.js";
 import { ProductsModule } from "@/api/products/products.module.js";
 import { ProfileModule } from "@/api/profile/profile.module.js";
 import { CommonModule } from "@/common/common.module.js";
@@ -29,9 +30,11 @@ export class AppModule {
           jwtSecret: env.JWT_ACCESS_SECRET,
           storefrontUrl: env.STOREFRONT_URL,
         }),
+        OutboxModule.forRoot(PrismaService),
         ProductsModule,
         AuthModule,
         ProfileModule,
+        OrdersModule,
       ],
     };
   }

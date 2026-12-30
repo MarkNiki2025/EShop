@@ -1,6 +1,6 @@
 import type { LoginRequest } from "@eshop/shared/contracts";
 import { IsEmail, Length, MaxLength } from "class-validator";
-import { NormalizeEmail } from "@/api/auth/utils/transforms.js";
+import { NormalizeEmail } from "@/common/dto/transforms.js";
 
 export class LoginDto implements LoginRequest {
   @NormalizeEmail()
