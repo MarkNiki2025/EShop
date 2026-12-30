@@ -35,7 +35,14 @@ export const eventSchemas = {
     1: z.object({ orderId, paymentId, url: z.url() }),
   },
   PaymentSucceeded: { 1: z.object({ orderId, paymentId }) },
-  OrderConfirmed: { 1: z.object({ orderId }) },
+  OrderConfirmed: {
+    1: z.object({
+      orderId,
+      customer: customerSchema,
+      items: orderSchema.shape.items.min(1),
+      total: priceSchema,
+    }),
+  },
   OrderCancelled: {
     1: z.object({ orderId, reason: cancelReasonSchema }),
   },

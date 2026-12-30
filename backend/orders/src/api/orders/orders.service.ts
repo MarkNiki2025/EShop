@@ -95,7 +95,17 @@ export class OrdersService {
     );
     if (!order) return;
 
-    const orderConfirmed = createEvent("OrderConfirmed", { orderId });
+    const { customerName: name, email, phone, address, total } = order;
+    const items = await transaction.orderItem.findMany({
+      where: { orderId },
+      select: { productId: true, name: true, price: true, quantity: true },
+    });
+    const orderConfirmed = createEvent("OrderConfirmed", {
+      orderId,
+      customer: { name, email, phone, address },
+      items,
+      total,
+    });
     await this.outbox.add(transaction, orderId, orderConfirmed);
   }
 

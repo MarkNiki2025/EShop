@@ -198,6 +198,9 @@ services:
       PORT: 3004
       DATABASE_URL: postgresql://notifications:${SERVICES_DB_PASSWORD}@postgres:5432/notifications
       KAFKA_BROKERS: kafka:9093
+      SHOP_EMAIL: ${SHOP_EMAIL:-shop@example.com}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
     depends_on:
       notifications-migrate:
         condition: service_completed_successfully
