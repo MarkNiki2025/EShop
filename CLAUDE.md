@@ -135,4 +135,4 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 | storefront | 4000 (fixed in its `package.json`) |
 | console | 4001 (fixed in its `package.json`) |
 
-`DATABASE_URL` and `KAFKA_BROKERS`: orders, inventory, payments and notifications. Every service has `PORT`. payments also has `STRIPE_SECRET_KEY` (test keys only), `STRIPE_WEBHOOK_SECRET` and `STOREFRONT_URL`. notifications also has `SHOP_EMAIL`, and optional `SMTP_USER` and `SMTP_PASS` (Gmail app password); without them emails are only logged. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.
+`DATABASE_URL` and `KAFKA_BROKERS`: gateway, orders, inventory, payments and notifications. gateway also has `STOREFRONT_URL` (the only origin CORS allows). Every service has `PORT`. payments also has `STRIPE_SECRET_KEY` (test keys only), `STRIPE_WEBHOOK_SECRET` and `STOREFRONT_URL`. notifications also has `SHOP_EMAIL`, and optional `SMTP_USER` and `SMTP_PASS` (Gmail app password); without them emails are only logged. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.

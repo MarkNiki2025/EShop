@@ -113,6 +113,16 @@ services:
       postgres:
         condition: service_healthy
 
+  gateway-migrate:
+    profiles: [full]
+    image: eshop-gateway
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://gateway:${SERVICES_DB_PASSWORD}@postgres:5432/gateway
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   gateway:
     <<: *service
     image: eshop-gateway
@@ -123,9 +133,14 @@ services:
         SERVICE: gateway
     environment:
       PORT: 3000
+      DATABASE_URL: postgresql://gateway:${SERVICES_DB_PASSWORD}@postgres:5432/gateway
+      KAFKA_BROKERS: kafka:9093
+      STOREFRONT_URL: ${STOREFRONT_URL:-http://localhost:4000}
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:
+      gateway-migrate:
+        condition: service_completed_successfully
       kafka-topics:
         condition: service_completed_successfully
 
@@ -180,6 +195,8 @@ services:
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_replace_me}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_replace_me}
       STOREFRONT_URL: ${STOREFRONT_URL:-http://localhost:4000}
+    ports:
+      - "127.0.0.1:3003:3003"
     depends_on:
       payments-migrate:
         condition: service_completed_successfully
