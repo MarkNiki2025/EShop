@@ -83,7 +83,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 
 - In one DB transaction: save the processed `eventId` (unique), apply the business change, and write any outbox rows. If the `eventId` already exists, skip the event.
 - Commit the offset only after that transaction commits, or after the message is safely in the DLQ.
-- Temporary errors (DB down, timeout): retry with growing backoff and a limit, then DLQ.
+- Temporary errors (timeout, failing handler): retry with growing backoff and a limit, then DLQ. A database that does not answer is never a reason for the DLQ: keep waiting.
 - Poison messages (invalid JSON or schema, unknown type or version): straight to the DLQ, no retries. One bad message must not block the queue.
 - Keep the original message, error and attempt count in the DLQ, so it can be replayed safely with the same `eventId`.
 

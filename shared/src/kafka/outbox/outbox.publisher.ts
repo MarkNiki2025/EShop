@@ -43,6 +43,7 @@ export class OutboxPublisher
     });
 
     for (const row of rows) {
+      if (!this.isRunning) return;
       await this.publisher.publish(row.key, row.event as AppEvent);
       await this.database.outboxEvent.update({
         where: { position: row.position },

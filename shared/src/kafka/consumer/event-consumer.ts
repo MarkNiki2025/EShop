@@ -14,20 +14,28 @@ import {
 } from "@/contracts/events.js";
 import { KAFKA_CLIENT, type KafkaClient } from "@/kafka/client/kafka-client.js";
 import { runWithEvent } from "@/kafka/event/event-context.js";
-import { parseEvent } from "@/kafka/event/parse-event.js";
+import { parseMessage } from "@/kafka/event/parse-event.js";
 import { commitThenRunActions } from "./after-commit.js";
+import { shouldDeadLetter } from "./dead-letter.decision.js";
+import { DeadLetterPublisher } from "./dead-letter.publisher.js";
 import { EventHandlerMetadata } from "./on-event.decorator.js";
 import {
   type EventDatabase,
   markAsProcessed,
   type SqlTransaction,
 } from "./processed-events.js";
+import { findRetryDelay, LONGEST_RETRY_DELAY_MS } from "./retry-delay.js";
 
 export const CONSUMER_GROUP = Symbol("CONSUMER_GROUP");
 export const EVENT_DATABASE = Symbol("EVENT_DATABASE");
 
-const RETRY_DELAY_MS = 1000;
 const PARALLEL_PARTITIONS = 3;
+
+interface Delivery {
+  topic: string;
+  partition: number;
+  message: { offset: string; key?: Buffer | null; value: Buffer | null };
+}
 
 type EventHandler = (
   event: AppEvent,
@@ -38,12 +46,15 @@ type EventHandler = (
 export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(EventConsumer.name);
   private readonly handlers = new Map<EventType, EventHandler>();
+  private readonly failedAttempts = new Map<string, number>();
+  private readonly shutdown = new AbortController();
   private consumer: ReturnType<KafkaClient["consumer"]> | undefined;
 
   constructor(
     @Inject(KAFKA_CLIENT) private readonly kafka: KafkaClient,
     @Inject(CONSUMER_GROUP) private readonly groupId: string,
     @Inject(EVENT_DATABASE) private readonly database: EventDatabase,
+    private readonly deadLetters: DeadLetterPublisher,
     private readonly discovery: DiscoveryService,
     private readonly metadataScanner: MetadataScanner,
     private readonly reflector: Reflector,
@@ -67,16 +78,13 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
     await consumer.run({
       partitionsConsumedConcurrently: PARALLEL_PARTITIONS,
       eachMessage: async ({ topic, partition, message }) => {
+        const messageId = `${topic}:${partition}:${message.offset}`;
         try {
           await this.handleMessage(message.value);
         } catch (error) {
-          this.logger.error(
-            { err: error, topic, partition, offset: message.offset },
-            "Message will be tried again",
-          );
-          await setTimeout(RETRY_DELAY_MS);
-          throw error;
+          await this.retryOrDeadLetter({ topic, partition, message }, error);
         }
+        this.failedAttempts.delete(messageId);
         await consumer.commitOffsets([
           {
             topic,
@@ -89,7 +97,69 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   async onModuleDestroy(): Promise<void> {
+    this.shutdown.abort();
     await this.consumer?.disconnect();
+  }
+
+  private async retryOrDeadLetter(
+    delivery: Delivery,
+    error: unknown,
+  ): Promise<void> {
+    const { topic, partition, message } = delivery;
+    const messageId = `${topic}:${partition}:${message.offset}`;
+    const attempts = this.countFailedAttempt(messageId);
+    const failure = { error, attempts, database: this.database };
+
+    if (this.shutdown.signal.aborted || !(await shouldDeadLetter(failure))) {
+      await this.waitBeforeRetry(messageId, error);
+      throw error;
+    }
+
+    try {
+      await this.sendToDeadLetters(delivery, { error, attempts });
+    } catch (publishError) {
+      await this.waitBeforeRetry(messageId, publishError);
+      throw publishError;
+    }
+  }
+
+  private async sendToDeadLetters(
+    { topic, partition, message }: Delivery,
+    { error, attempts }: { error: unknown; attempts: number },
+  ): Promise<void> {
+    await this.deadLetters.publish({
+      topic,
+      partition,
+      offset: message.offset,
+      key: message.key ?? null,
+      value: message.value,
+      consumerGroup: this.groupId,
+      error: error instanceof Error ? error.message : String(error),
+      attempts,
+    });
+    this.logger.error(
+      { err: error, topic, partition, offset: message.offset, attempts },
+      "Message moved to the dead letter queue",
+    );
+  }
+
+  private async waitBeforeRetry(
+    messageId: string,
+    error: unknown,
+  ): Promise<void> {
+    const attempt = this.failedAttempts.get(messageId) ?? 1;
+    const delayMs = findRetryDelay(attempt) ?? LONGEST_RETRY_DELAY_MS;
+    this.logger.error(
+      { err: error, messageId, attempt, delayMs },
+      "Message will be tried again",
+    );
+    await setTimeout(delayMs, undefined, { signal: this.shutdown.signal });
+  }
+
+  private countFailedAttempt(messageId: string): number {
+    const attempt = (this.failedAttempts.get(messageId) ?? 0) + 1;
+    this.failedAttempts.set(messageId, attempt);
+    return attempt;
   }
 
   private getTopics(): string[] {
@@ -98,7 +168,7 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
   }
 
   private async handleMessage(value: Buffer | null): Promise<void> {
-    const event = parseEvent(JSON.parse(value?.toString() ?? ""));
+    const event = parseMessage(value);
     const handler = this.handlers.get(event.type);
     if (!handler) return;
 
