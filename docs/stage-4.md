@@ -50,7 +50,7 @@ Done when: a declined card, a timeout and a late payment each end in `cancelled`
 |---|---|---|---|
 | A | Retry in place (the partition waits up to 31 s), or in separate retry topics (nothing waits, but events of one order can swap) | step 2 | chosen: in place |
 | B | Database down after all retries: DLQ anyway, or keep waiting | step 2 | chosen: keep waiting |
-| C | Who ends an unpaid order: only `orders`, or `inventory` also has its own timer | step 6 | only `orders`: two timers can disagree and sell the same item twice |
+| C | Who ends an unpaid order: only `orders`, or `inventory` also has its own timer | step 6 | chosen: only `orders` |
 | D | Declined card: cancel the order at once, or let the customer try another card until the 2 minutes end | step 7 | cancel at once, as in the brief; "order again" already exists |
 | E | Money arrives after the cancellation: refund, or try to reserve again and confirm | step 8 | refund |
 | F | Which event gets version 2 | step 10 | `OrderCancelled`: it really needs a new field |
