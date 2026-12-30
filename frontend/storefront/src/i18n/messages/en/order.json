@@ -16,5 +16,7 @@
     "OUT_OF_STOCK": "The item sold out while you were placing the order.",
     "PAYMENT_FAILED": "The payment was declined.",
     "PAYMENT_TIMEOUT": "The payment did not arrive in time."
-  }
+  },
+  "stockReturned": "The items are back in stock.",
+  "refunded": "Your money has been refunded. It can take a few days to reach your card."
 }
