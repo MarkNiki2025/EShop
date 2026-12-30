@@ -1,0 +1,28 @@
+@use "@eshop/shared/styles" as *;
+
+.id {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.select,
+.copy {
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: $primary;
+  font: inherit;
+  cursor: pointer;
+}
+
+.copy {
+  display: grid;
+  color: $muted;
+
+  &:hover {
+    color: $text;
+  }
+}

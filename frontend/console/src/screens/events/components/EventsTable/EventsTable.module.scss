@@ -1,0 +1,73 @@
+@use "@eshop/shared/styles" as *;
+
+$row-height: 44px;
+$column-widths: (
+  "time": 144px,
+  "type": 176px,
+  "service": 96px,
+  "correlationId": 128px,
+  "topic": 160px,
+  "location": 136px,
+);
+
+.viewport {
+  height: max(320px, calc(100vh - 340px));
+  overflow: auto;
+  border: 1px solid $border;
+  border-radius: $card-radius;
+  overflow-anchor: none;
+}
+
+.table {
+  width: 100%;
+  min-width: 974px;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: $row-height;
+    padding: 0 $space-sm;
+    background: $surface;
+    color: $muted;
+    font-weight: 550;
+    text-align: left;
+    white-space: nowrap;
+
+    @each $column, $width in $column-widths {
+      &[data-column="#{$column}"] {
+        width: $width;
+        box-sizing: border-box;
+      }
+    }
+  }
+
+  td {
+    box-sizing: border-box;
+    height: $row-height;
+    padding: 0 $space-sm;
+    border-top: 1px solid $border;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.row[data-error="true"] {
+  color: $danger;
+}
+
+.spacer td {
+  height: auto;
+  padding: 0;
+  border: 0;
+}
+
+.note {
+  margin: 0;
+  padding: $space-md;
+  color: $muted;
+}
