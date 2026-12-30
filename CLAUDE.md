@@ -8,7 +8,7 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 
 - `backend/<service>`: gateway, orders, inventory, payments, notifications, monitoring
 - `frontend/storefront` (port 4000), `frontend/console` (port 4001)
-- `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), `@eshop/shared/backend-infra` (logs, `/health`, `/metrics`, env parsing, app start for every backend service), Kafka wrapper later. The frontend never imports `backend-infra`. SCSS spacing, breakpoints and mixins: `shared/src/styles`
+- `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), `@eshop/shared/backend-infra` (logs, `/health`, `/metrics`, env parsing, app start for every backend service), `@eshop/shared/kafka` (`KafkaModule`, `@OnEvent`, `createEvent`, `EventPublisher`). The frontend never imports `backend-infra` or `kafka`. SCSS spacing, breakpoints and mixins: `shared/src/styles`
 - `docker/`: Compose and infrastructure configs
 - `docs/`: short plans in English
 
@@ -53,6 +53,14 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 - SCSS only. Tailwind is forbidden.
 - `sass` stays on 1.x: Next.js 16 does not support sass 2 yet.
 
+### Methods
+
+- Start names with a verb and be specific (`calculateTotal`, `filterActiveUsers`), never `process`, `handle` or `manage`. Booleans start with `is`, `has`, `can` or `should`.
+- One method, one task. Split validating, saving and sending into separate methods.
+- At most 3 parameters, ideally 0 to 2; with more pass one object. No boolean flag parameters: write two methods.
+- Public methods first, then the private ones they call, ordered from general to detail.
+- Type every argument and return value explicitly.
+
 ### Kafka events
 
 - Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. Its schema lives in `shared/src/contracts`.
@@ -90,6 +98,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 - **Health:** `/health` says the process is alive and does not check dependencies. DB and Kafka readiness is a separate check, from stage 2.
 - **HTTP errors:** use NestJS exceptions with correct 4xx/5xx codes. Log the details with `correlationId`; never return stack traces or DB errors to the client.
 - **Git:** branches are `type/short-name` (`feat/...`, `fix/...`, `chore/...`), because git forbids `:` in branch names. Commit and PR titles are `type: description`.
+- **One branch, one topic** (Mark's strict rule): a branch contains only changes that match its name. A frontend branch has only frontend changes, a backend branch only backend changes, plus the shared code and docs that this topic itself needs. Anything else goes to its own branch from an updated `main`. Before writing code, check `git branch --show-current`; if the task does not fit the branch, stop and give Mark the command for a new one. Before a commit, check `git status` and list files by name; no `git add .`. Finish and commit one topic before switching to another.
 - **One folder:** no git worktrees, Mark finds them confusing. All threads work in this folder: one thread edits at a time, and nobody switches branches while another thread may be working.
 
 ## Tests
@@ -109,6 +118,8 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 - `pnpm build`, `pnpm typecheck`, `pnpm test`: run in every package through Turborepo
 - `pnpm db:migrate`: applies the existing migrations of every service; run it before the services start
 - `pnpm --filter @eshop/orders migrate:dev --name <name>`: creates and applies a migration after a change in `prisma/schema.prisma`
+- `pnpm --filter @eshop/inventory seed`: adds the starting products and their `ProductChanged` events; needs a build, safe to run twice
+- `stripe listen --all-snapshot --forward-to localhost:3003/webhooks/stripe`: sends Stripe test webhooks to local `payments`; its `whsec_` secret goes into `STRIPE_WEBHOOK_SECRET`
 - `pnpm lint`: Biome check (lint and formatting); `pnpm format` applies the fixes
 
 ## Ports and environment variables
@@ -124,4 +135,4 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 | storefront | 4000 (fixed in its `package.json`) |
 | console | 4001 (fixed in its `package.json`) |
 
-`DATABASE_URL`: orders, inventory, payments and notifications. Every service has `PORT`. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.
+`DATABASE_URL` and `KAFKA_BROKERS`: orders, inventory, payments and notifications. Every service has `PORT`. payments also has `STRIPE_SECRET_KEY` (test keys only), `STRIPE_WEBHOOK_SECRET` and `STOREFRONT_URL`. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.

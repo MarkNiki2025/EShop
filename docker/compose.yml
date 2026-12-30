@@ -140,6 +140,7 @@ services:
     environment:
       PORT: 3001
       DATABASE_URL: postgresql://orders:${SERVICES_DB_PASSWORD}@postgres:5432/orders
+      KAFKA_BROKERS: kafka:9093
     depends_on:
       orders-migrate:
         condition: service_completed_successfully
@@ -157,6 +158,7 @@ services:
     environment:
       PORT: 3002
       DATABASE_URL: postgresql://inventory:${SERVICES_DB_PASSWORD}@postgres:5432/inventory
+      KAFKA_BROKERS: kafka:9093
     depends_on:
       inventory-migrate:
         condition: service_completed_successfully
@@ -174,6 +176,10 @@ services:
     environment:
       PORT: 3003
       DATABASE_URL: postgresql://payments:${SERVICES_DB_PASSWORD}@postgres:5432/payments
+      KAFKA_BROKERS: kafka:9093
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_replace_me}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_replace_me}
+      STOREFRONT_URL: ${STOREFRONT_URL:-http://localhost:4000}
     depends_on:
       payments-migrate:
         condition: service_completed_successfully
@@ -191,6 +197,7 @@ services:
     environment:
       PORT: 3004
       DATABASE_URL: postgresql://notifications:${SERVICES_DB_PASSWORD}@postgres:5432/notifications
+      KAFKA_BROKERS: kafka:9093
     depends_on:
       notifications-migrate:
         condition: service_completed_successfully

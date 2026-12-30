@@ -13,7 +13,11 @@
   },
   "overrides": [
     {
-      "includes": ["backend/**", "shared/src/backend-infra/**"],
+      "includes": [
+        "backend/**",
+        "shared/src/backend-infra/**",
+        "shared/src/kafka/**"
+      ],
       "javascript": {
         "parser": {
           "unsafeParameterDecoratorsEnabled": true

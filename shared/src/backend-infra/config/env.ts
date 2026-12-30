@@ -20,6 +20,11 @@ export function parseEnv<Schema extends z.ZodType>(
   return result.data;
 }
 
+export const kafkaBrokersSchema = z
+  .string({ error: "is required" })
+  .regex(/^[^\s,]+:\d+(,[^\s,]+:\d+)*$/, "must be host:port, comma separated")
+  .transform((brokers) => brokers.split(","));
+
 export const databaseUrlSchema = z.url({
   protocol: /^postgresql$/,
   error: "must be a postgresql:// address",

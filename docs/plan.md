@@ -51,7 +51,7 @@ Happy path: OrderCreated, StockReserved, PaymentRequested, PaymentSucceeded, Ord
 
 ## Outbox
 
-`src/outbox`: `outbox.service.ts` writes, `outbox.publisher.ts` sends. One DB transaction writes the order and the outbox row (`sentAt` empty). The publisher polls in row order, publishes to Kafka, THEN sets `sentAt`. A crash in between causes a duplicate, which idempotent consumers drop by unique `eventId`.
+`shared/src/kafka/outbox` (Mark moved it from the services on 2026-12-30; the table stays in each service): `outbox.service.ts` writes, `outbox.publisher.ts` sends. One DB transaction writes the order and the outbox row (`sentAt` empty). The publisher polls in row order, publishes to Kafka, THEN sets `sentAt`. A crash in between causes a duplicate, which idempotent consumers drop by unique `eventId`.
 
 ## Parallel Claude threads
 

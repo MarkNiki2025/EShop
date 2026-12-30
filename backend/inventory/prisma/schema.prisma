@@ -7,6 +7,16 @@ datasource db {
   provider = "postgresql"
 }
 
+model Product {
+  id       String  @id @default(uuid()) @db.Uuid
+  name     String
+  price    Int
+  stock    Int
+  imageUrl String?
+
+  @@map("products")
+}
+
 model OutboxEvent {
   position  BigInt    @id @default(autoincrement())
   eventId   String    @unique @db.Uuid

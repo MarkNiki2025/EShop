@@ -15,7 +15,8 @@
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "dev": "pnpm build && concurrently -k -n tsc,alias,node \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"tsc-alias -p tsconfig.build.json --watch\" \"node --env-file-if-exists=.env --watch dist/main.js\"",
     "start": "node --env-file-if-exists=.env dist/main.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@eshop/shared": "workspace:*",
@@ -27,11 +28,13 @@
     "prisma": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
+    "stripe": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
     "concurrently": "catalog:",
-    "tsc-alias": "catalog:"
+    "tsc-alias": "catalog:",
+    "vitest": "catalog:"
   }
 }
