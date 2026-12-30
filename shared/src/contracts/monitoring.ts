@@ -103,8 +103,11 @@ export const pageCursorSchema = z
     message: "Use either before or after, not both",
   });
 
-export const monitoringStreamSchemas = {
+export const kafkaMessageStreamSchemas = {
   "kafka.message": kafkaMessageSchema,
+};
+
+export const serviceStateStreamSchemas = {
   "services.state": serviceStatesSchema,
 };
 
@@ -236,7 +239,6 @@ export type KafkaMessage = z.infer<typeof kafkaMessageSchema>;
 export type KafkaMessagesPage = z.infer<typeof kafkaMessagesPageSchema>;
 export type KafkaMessageFilters = z.infer<typeof kafkaMessageFiltersSchema>;
 export type PageCursor = z.infer<typeof pageCursorSchema>;
-export type MonitoringStreamName = keyof typeof monitoringStreamSchemas;
 export type OrderSummary = z.infer<typeof orderSummarySchema>;
 export type OrderSummariesPage = z.infer<typeof orderSummariesPageSchema>;
 export type EventHandling = z.infer<typeof eventHandlingSchema>;

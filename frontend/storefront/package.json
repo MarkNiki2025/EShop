@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start --port 4000",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@eshop/shared": "workspace:*",

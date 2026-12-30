@@ -1,5 +1,5 @@
 const DEFAULT_PATH = "/";
-const LOCAL_ORIGIN = "http://storefront.local";
+const LOCAL_ORIGIN = "http://app.local";
 
 export function getReturnPath(next: string | string[] | undefined): string {
   if (typeof next !== "string" || !URL.canParse(next, LOCAL_ORIGIN)) {

@@ -1,5 +1,15 @@
 :root {
-  --color-primary: #7c3aed;
-  --color-text: #1f2937;
-  --color-background: #ffffff;
+  color-scheme: dark;
+
+  --color-primary: #9aa7ff;
+  --color-on-primary: #12152e;
+  --color-primary-soft: #262c4d;
+  --color-text: #e9ecf2;
+  --color-background: #12151b;
+  --color-surface: #1b2028;
+  --color-border: #2f3743;
+  --color-muted: #98a3b3;
+  --color-success: #5bd18b;
+  --color-warning: #f2b84b;
+  --color-danger: #ff8078;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getReturnPath } from "@/features/auth/model/return-path";
+import { getReturnPath } from "../return-path";
 
 describe("getReturnPath", () => {
   it.each([

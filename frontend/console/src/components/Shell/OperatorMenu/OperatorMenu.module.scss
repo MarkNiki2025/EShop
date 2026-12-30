@@ -1,0 +1,29 @@
+@use "@eshop/shared/styles" as *;
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-sm $space-md;
+}
+
+.error {
+  color: $danger;
+}
+
+.logout {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  min-height: $control-height;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $muted;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    color: $text;
+  }
+}

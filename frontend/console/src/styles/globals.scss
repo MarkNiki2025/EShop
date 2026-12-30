@@ -1,9 +1,27 @@
 @use "@eshop/shared/styles" as *;
+
 @use "themes";
 
 body {
   margin: 0;
   color: $text;
   background: $background;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-main), system-ui, sans-serif;
+  line-height: 1.45;
+}
+
+h1 {
+  margin: 0 0 $space-lg;
+  font-size: 1.625rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+a {
+  color: $primary;
+}
+
+:focus-visible {
+  outline: 2px solid $primary;
+  outline-offset: 2px;
 }

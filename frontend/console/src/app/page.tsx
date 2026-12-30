@@ -1,5 +1,5 @@
-import { HomeScreen } from "@/screens/home/HomeScreen";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <HomeScreen />;
+  redirect("/events");
 }
