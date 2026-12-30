@@ -7,6 +7,26 @@ datasource db {
   provider = "postgresql"
 }
 
+enum EmailKind {
+  customer
+  shop
+}
+
+model Email {
+  id        Int       @id @default(autoincrement())
+  orderId   String    @db.Uuid
+  kind      EmailKind
+  to        String
+  subject   String
+  text      String
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@unique([orderId, kind])
+  @@index([sentAt, id])
+  @@map("emails")
+}
+
 model ProcessedEvent {
   eventId     String   @id @db.Uuid
   processedAt DateTime @default(now())

@@ -33,7 +33,7 @@ describe("createEvent", () => {
     const cause = createReserved();
     const orderId = cause.payload.orderId;
     const next = await runWithEvent(cause, async () =>
-      createEvent("OrderConfirmed", { orderId }),
+      createEvent("StockReserved", { orderId }),
     );
     expect(next.correlationId).toBe("request-1");
     expect(next.causationId).toBe(cause.id);
@@ -41,7 +41,7 @@ describe("createEvent", () => {
 
   it("refuses to lose the correlationId", () => {
     expect(() =>
-      createEvent("OrderConfirmed", { orderId: randomUUID() }),
+      createEvent("StockReserved", { orderId: randomUUID() }),
     ).toThrow("needs a correlationId");
   });
 });
