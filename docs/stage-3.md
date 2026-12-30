@@ -39,7 +39,7 @@ Done when: a command put into `orders.commands` gives a confirmed order, all log
 
 9. **Reading**: `gateway` gets Prisma and its own tables, filled from events. `GET /products`, product photos.
 10. **Login**: registration (email, name, phone, address), login, logout, `GET /profile`. JWT as in Mark's Table project (`Table/backend/src/api/auth`): a short access token and a long refresh token. Both live in `HttpOnly` cookies, because `EventSource` cannot send an `Authorization` header; never in `localStorage`. The refresh token can be revoked in the database. When the access token expires, the storefront refreshes it and reconnects live updates. CORS for the exact storefront origin with credentials. Passwords stored only as a hash.
-11. **Orders**: `POST /orders` with `Idempotency-Key`, `GET /orders`, `GET /orders/:id`, only the customer's own orders. A new order must be readable right after the `POST`, before `orders` has processed it.
+11. **Orders**: `POST /orders` with `Idempotency-Key`, `GET /orders`, `GET /orders/:id`, only the customer's own orders. A new order must be readable right after the `POST`, before `orders` has processed it. `gateway` rejects unknown products before sending `CreateOrder`: `orders` keeps retrying such a command, which blocks its partition.
 12. **Live updates**: `GET /live-updates` by `live-updates.ts`, with a heartbeat. Order updates go only to their owner.
 13. **Connect the storefront**: mocks off, registration and login pages (frontend thread, stage 5 step 8).
 

@@ -1,29 +1,28 @@
-import { randomUUID } from "node:crypto";
 import type { AppEvent } from "@eshop/shared/contracts";
-import { OnEvent } from "@eshop/shared/kafka";
+import { createEvent, OnEvent } from "@eshop/shared/kafka";
 import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@/generated/prisma/client.js";
+import { OutboxService } from "@/outbox/outbox.service.js";
+
+type RequestedItems = AppEvent<"CreateOrder">["payload"]["items"];
 
 @Injectable()
 export class OrdersService {
+  constructor(private readonly outbox: OutboxService) {}
+
   @OnEvent("CreateOrder")
   async createOrder(
     event: AppEvent<"CreateOrder">,
     transaction: Prisma.TransactionClient,
-  ) {
-    const items = [];
-    for (const { productId, quantity } of event.payload.items) {
-      const item = await transaction.productCopy.findUniqueOrThrow({
-        where: { id: productId },
-      });
-      const { name, price } = item;
-      items.push({ price, name, quantity, productId });
-    }
+  ): Promise<void> {
+    const { orderId, customer } = event.payload;
+    const items = await this.priceItems(event.payload.items, transaction);
     const total = this.calculateTotal(items);
-    const { name, email, phone, address } = event.payload.customer;
+    const { name, email, phone, address } = customer;
+
     await transaction.order.create({
       data: {
-        id: randomUUID(),
+        id: orderId,
         customerName: name,
         email,
         phone,
@@ -32,6 +31,28 @@ export class OrdersService {
         items: { create: items },
       },
     });
+
+    const orderCreated = createEvent("OrderCreated", {
+      orderId,
+      customer: { name, email },
+      items,
+      total,
+    });
+    await this.outbox.add(transaction, orderId, orderCreated);
+  }
+
+  private async priceItems(
+    requested: RequestedItems,
+    transaction: Prisma.TransactionClient,
+  ) {
+    const items = [];
+    for (const { productId, quantity } of requested) {
+      const { name, price } = await transaction.productCopy.findUniqueOrThrow({
+        where: { id: productId },
+      });
+      items.push({ productId, name, price, quantity });
+    }
+    return items;
   }
 
   private calculateTotal(items: { price: number; quantity: number }[]): number {
