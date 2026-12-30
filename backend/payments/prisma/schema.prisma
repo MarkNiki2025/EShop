@@ -1,10 +1,29 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum PaymentStatus {
+  pending
+  succeeded
+  failed
+}
+
+model Payment {
+  id        String        @id @db.Uuid
+  orderId   String        @db.Uuid
+  amount    Int
+  status    PaymentStatus @default(pending)
+  sessionId String?       @unique
+  createdAt DateTime      @default(now())
+
+  @@unique([orderId], where: raw("status = 'succeeded'"), map: "payments_one_success_per_order")
+  @@map("payments")
 }
 
 model OutboxEvent {

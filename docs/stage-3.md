@@ -29,7 +29,7 @@ One topic each: `feat/order-flow` (steps 1 to 8), `feat/gateway` (steps 9 to 12)
 3. **inventory: products.** Tables, seed data, photos, `ProductChanged` through the outbox.
 4. **orders: create.** Tables, own copy of product names and prices, `CreateOrder` handler, `OrderCreated` with items, prices and total. The order stores the name and price of each item at the moment of purchase and never recalculates them. `outbox.service.ts` and `outbox.publisher.ts`.
 5. **inventory: reserve.** All items or none, in one transaction: `UPDATE ... WHERE stock >= quantity`. Success: `StockReserved`. Not enough: `StockReservationFailed`, and `orders` cancels with `OUT_OF_STOCK`. Nothing was reserved, so there is nothing to return.
-6. **payments: charge.** `orders` creates a `paymentId` and sends it in `PaymentRequested`; it is unique in `payments`, so a repeated event never charges twice. `orders` asks for a new attempt only after the previous one failed, and the database allows only one successful payment per `orderId`. In this stage there is one attempt and it always succeeds.
+6. **payments: charge.** `orders` creates a `paymentId` and sends it in `PaymentRequested`; it is unique in `payments`, so a repeated event never charges twice. `orders` asks for a new attempt only after the previous one failed, and the database allows only one successful payment per `orderId`. In this stage there is one attempt. Real Stripe in test mode (Mark, 2026-12-30): `payments` creates a hosted Checkout page, saves the payment and sends `PaymentLinkCreated` (`orderId`, `paymentId`, `url`). Stripe calls a webhook in `payments`; only a verified, paid webhook leads to `PaymentSucceeded`, never the return page. Only `payments` knows about Stripe. Keys live in `.env`.
 7. **orders: finish.** `StockReserved` leads to `PaymentRequested`, `PaymentSucceeded` leads to `OrderConfirmed`. Allowed transitions are pure functions in `order.domain.ts`, with tests.
 8. **notifications: real email** on `OrderConfirmed` (Mark's choice), as in his Table project (`Table/backend/src/internal/mail`): `nodemailer` through Gmail, credentials only in `.env`. Without credentials the email is only logged. Always off in tests and the chaos run. One email row per order in the database; a crash between sending and marking it sent can still repeat an email, because SMTP cannot be part of the transaction.
 
@@ -54,6 +54,7 @@ Done when: a command put into `orders.commands` gives a confirmed order, all log
 | E | Payment key: `orderId`, or a separate payment id | step 6 | chosen: a separate `paymentId` |
 | F | Users in `gateway`, or in a new `users` service | step 10 | chosen: `gateway` |
 | G | Session in the database, or JWT in the cookie | step 10 | chosen: JWT, as in Table |
+| H | Payment: simulated, or Stripe; card on the Stripe page or on our site; webhook to `payments` or `gateway` | step 6 | chosen: Stripe page, webhook to `payments` |
 
 ## Checked on 2026-12-29
 
