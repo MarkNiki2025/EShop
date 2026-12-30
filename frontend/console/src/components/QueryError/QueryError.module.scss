@@ -1,0 +1,12 @@
+@use "@eshop/shared/styles" as *;
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-md;
+
+  p {
+    margin: 0;
+  }
+}

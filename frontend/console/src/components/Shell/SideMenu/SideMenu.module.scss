@@ -1,0 +1,82 @@
+@use "@eshop/shared/styles" as *;
+
+.menu {
+  padding: $space-md;
+  background: $surface;
+
+  @media (min-width: $breakpoint-desktop) {
+    position: sticky;
+    top: 0;
+    box-sizing: border-box;
+    height: 100vh;
+    overflow-y: auto;
+  }
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: $control-height;
+}
+
+.brand {
+  padding-inline: $space-sm;
+  color: $text;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: $control-height;
+  height: $control-height;
+  padding: 0;
+  border: 0;
+  border-radius: $control-radius;
+  background: transparent;
+  color: $text;
+  cursor: pointer;
+
+  @media (min-width: $breakpoint-desktop) {
+    display: none;
+  }
+}
+
+.sections {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: $space-md;
+
+  &[data-open="true"] {
+    display: flex;
+  }
+
+  @media (min-width: $breakpoint-desktop) {
+    display: flex;
+  }
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: $control-height;
+  padding-inline: $space-sm;
+  border-radius: $control-radius;
+  color: $muted;
+  font-weight: 550;
+  text-decoration: none;
+
+  &:hover {
+    color: $text;
+  }
+
+  &[aria-current="page"] {
+    background: $primary-soft;
+    color: $text;
+  }
+}

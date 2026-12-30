@@ -1,0 +1,33 @@
+@use "@eshop/shared/styles" as *;
+
+$menu-width: 256px;
+
+.shell {
+  @media (min-width: $breakpoint-desktop) {
+    display: grid;
+    grid-template-columns: $menu-width minmax(0, 1fr);
+    min-height: 100vh;
+  }
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-sm $space-lg;
+  padding: $space-sm $space-md;
+  border-bottom: 1px solid $border;
+
+  @include tablet {
+    padding-inline: $space-lg;
+  }
+}
+
+.main {
+  padding: $space-lg $space-md;
+
+  @include tablet {
+    padding-inline: $space-lg;
+  }
+}

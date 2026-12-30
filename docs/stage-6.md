@@ -40,9 +40,9 @@ Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator onl
 | Request | Answer |
 |---|---|
 | `POST /ops/auth/login` (`loginRequestSchema`), `/refresh`, `/logout`, `GET /ops/profile` | cookies; `operatorSchema` |
-| `GET /ops/services` | `serviceStatesSchema` |
+| `GET /ops/services`; live changes in `GET /ops/services/stream` (SSE) | `serviceStatesSchema`; `serviceStateStreamSchemas` |
 | `GET /ops/events` with `kafkaMessageFiltersSchema` and `pageCursorSchema` | `kafkaMessagesPageSchema`, 50 per page |
-| `GET /ops/stream` with the same filters (SSE) | `monitoringStreamSchemas` |
+| `GET /ops/events/stream` with the same filters (SSE) | `kafkaMessageStreamSchemas` |
 | `GET /ops/orders` with `before`, `GET /ops/orders/:id` | `orderSummariesPageSchema`; `orderTraceSchema` |
 | `GET /ops/topics` | `topicsSchema`, lag history for 15 minutes |
 | `GET /ops/dead-letters` with `before`, `POST .../replay`, `POST .../discard` with `deadLetterSelectionSchema` | `deadLettersPageSchema`; 204 |
@@ -50,6 +50,7 @@ Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator onl
 
 - `position` is the row number in the `monitoring` database. Pages are always newest first. `before` returns the 50 closest older messages, `after` the 50 closest newer ones; `hasMore` is about the same direction. Page numbers would repeat rows, because new events shift the list.
 - Filters run on the server (choice H).
+- Two streams, because every page shows the ready services, but only `/events` needs all Kafka messages.
 - A message that cannot be read has `event: null`, `rawValue` and `error`.
 - After a rebuild from Kafka positions change, so operator decisions are stored by topic, partition and offset.
 

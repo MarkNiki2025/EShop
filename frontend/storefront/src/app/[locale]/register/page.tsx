@@ -1,4 +1,4 @@
-import { getReturnPath } from "@/features/auth/model/return-path";
+import { getReturnPath } from "@eshop/shared/frontend";
 import { RegisterScreen } from "@/screens/register/RegisterScreen";
 
 export default async function Page({

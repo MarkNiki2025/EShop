@@ -1,0 +1,30 @@
+@use "@eshop/shared/styles" as *;
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  margin: 0;
+  color: $muted;
+
+  &::before {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: currentcolor;
+    content: "";
+  }
+
+  &[data-state="ready"]::before {
+    background: $success;
+  }
+
+  &[data-state="partial"] {
+    color: $warning;
+  }
+
+  &[data-state="lost"] {
+    color: $danger;
+  }
+}
