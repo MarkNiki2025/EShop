@@ -36,14 +36,14 @@ No calls in stage 1; they start with the storefront (stage 5).
 
 ## Events
 
-Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. One Zod schema per type+version. All start at v1; one event later gets v2 to demo and test migration. Unknown version goes to DLQ. Message key: `orderId`, except `products.events` (`productId`). Event topics are kept without a time limit, so read copies can be rebuilt.
+Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. One Zod schema per type+version. All start at v1; `OrderCancelled` gets v2 in stage 4. Unknown version goes to DLQ. Message key: `orderId`, except `products.events` (`productId`). Event topics are kept without a time limit, so read copies can be rebuilt.
 
 | Topic | Events |
 |---|---|
 | orders.events | OrderCreated, OrderConfirmed, OrderCancelled |
 | inventory.events | StockReserved, StockReservationFailed, StockReleased |
-| payments.commands | PaymentRequested |
-| payments.events | PaymentSucceeded, PaymentFailed |
+| payments.commands | PaymentRequested, CancelPayment |
+| payments.events | PaymentLinkCreated, PaymentSucceeded, PaymentFailed, PaymentRefunded |
 | orders.commands | CreateOrder |
 | products.events | ProductChanged |
 | notifications.events | EmailSent (stage 6) |
@@ -73,7 +73,7 @@ Mark will run a frontend thread and a backend thread at the same time.
 1. Monorepo scaffold: see [stage-1.md](stage-1.md)
 2. Docker Compose, Kafka, PostgreSQL per service, migrations, one-command start: see [stage-2.md](stage-2.md)
 3. Happy path + outbox: see [stage-3.md](stage-3.md)
-4. Reliability: idempotency, retries, DLQ, 2 min payment timeout, compensations
+4. Reliability: retries, DLQ, 2 min payment timeout, returned stock and money: see [stage-4.md](stage-4.md)
 5. Storefront: see [stage-5.md](stage-5.md). Part 1 runs on mocks in parallel with stages 2 to 4
 6. Console + monitoring + Prometheus/Loki: see [stage-6.md](stage-6.md)
 7. Tests (real Kafka, 500-order chaos test) and README
@@ -83,8 +83,5 @@ Mark will run a frontend thread and a backend thread at the same time.
 
 - Exact stage order and boundaries; `monitoring` as its own stage or not
 - Table schemas
-- Can a customer pay for the same order again after a failed payment (stage 4)
-- Payment arriving after the reservation expired; reservation TTL
-- Graceful shutdown; projection rebuild; how the chaos panel stops a service
 
 At the end of planning, remind Mark to study Kafka, microservice architecture and Turborepo in depth.

@@ -1,6 +1,6 @@
 # Stage 4: reliability
 
-Draft, 2026-12-30. Mark goes through it part by part; nothing is implemented before he approves it.
+Approved by Mark on 2026-12-30. Part 1 is merged (PR 17). Before a step with a new concept Mark explains it in his own words.
 
 **Goal:** every order ends as `confirmed` or `cancelled`, whatever breaks. A cancelled order returns its stock and its money. One bad message never blocks the rest.
 
@@ -8,7 +8,7 @@ Draft, 2026-12-30. Mark goes through it part by part; nothing is implemented bef
 
 **Not in this stage:** showing and replaying the DLQ, chaos, simulated payments (stage 6); tests with real Kafka and 500 orders (stage 7).
 
-## What is missing today
+## What was missing before this stage
 
 - `event-consumer.ts` repeats a failed message every second forever. A broken message blocks its partition for good.
 - Nothing ends an unpaid order: it stays in `payment`, and its stock is gone.
@@ -51,11 +51,11 @@ Done when: a declined card, a timeout and a late payment each end in `cancelled`
 | A | Retry in place (the partition waits up to 31 s), or in separate retry topics (nothing waits, but events of one order can swap) | step 2 | chosen: in place |
 | B | Database down after all retries: DLQ anyway, or keep waiting | step 2 | chosen: keep waiting |
 | C | Who ends an unpaid order: only `orders`, or `inventory` also has its own timer | step 6 | chosen: only `orders` |
-| D | Declined card: cancel the order at once, or let the customer try another card until the 2 minutes end | step 7 | cancel at once, as in the brief; "order again" already exists |
-| E | Money arrives after the cancellation: refund, or try to reserve again and confirm | step 8 | refund |
-| F | Which event gets version 2 | step 10 | `OrderCancelled`: it really needs a new field |
+| D | Declined card: cancel the order at once, or let the customer try another card until the 2 minutes end | step 7 | chosen: cancel at once |
+| E | Money arrives after the cancellation: refund, or try to reserve again and confirm | step 8 | chosen: refund |
+| F | Which event gets version 2 | step 10 | chosen: `OrderCancelled` |
 
-## Changes to agreed rules (need Mark's OK)
+## Changes to agreed rules (approved)
 
 - New events: `StockReleased` (`inventory.events`), `PaymentFailed` and `PaymentRefunded` (`payments.events`), `CancelPayment` (`payments.commands`).
 - `CLAUDE.md` changes: a database that does not answer is never a reason for the DLQ.
