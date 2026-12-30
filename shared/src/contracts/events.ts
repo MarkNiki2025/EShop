@@ -28,6 +28,7 @@ export const eventSchemas = {
   StockReservationFailed: {
     1: z.object({ orderId, productIds: z.array(z.uuid()).min(1) }),
   },
+  StockReleased: { 1: z.object({ orderId }) },
   PaymentRequested: {
     1: z.object({ orderId, paymentId, amount: priceSchema }),
   },
@@ -35,6 +36,11 @@ export const eventSchemas = {
     1: z.object({ orderId, paymentId, url: z.url() }),
   },
   PaymentSucceeded: { 1: z.object({ orderId, paymentId }) },
+  PaymentFailed: { 1: z.object({ orderId, paymentId }) },
+  PaymentRefunded: {
+    1: z.object({ orderId, paymentId, amount: priceSchema }),
+  },
+  CancelPayment: { 1: z.object({ orderId }) },
   OrderConfirmed: {
     1: z.object({
       orderId,
@@ -58,9 +64,13 @@ export const eventTopics = {
   OrderCancelled: "orders.events",
   StockReserved: "inventory.events",
   StockReservationFailed: "inventory.events",
+  StockReleased: "inventory.events",
   PaymentRequested: "payments.commands",
   PaymentLinkCreated: "payments.events",
   PaymentSucceeded: "payments.events",
+  PaymentFailed: "payments.events",
+  PaymentRefunded: "payments.events",
+  CancelPayment: "payments.commands",
   ProductChanged: "products.events",
 } as const satisfies Record<EventType, string>;
 

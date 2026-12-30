@@ -22,9 +22,13 @@ export const eventProducers = {
   OrderCancelled: "orders",
   StockReserved: "inventory",
   StockReservationFailed: "inventory",
+  StockReleased: "inventory",
   PaymentRequested: "orders",
   PaymentLinkCreated: "payments",
   PaymentSucceeded: "payments",
+  PaymentFailed: "payments",
+  PaymentRefunded: "payments",
+  CancelPayment: "orders",
   ProductChanged: "inventory",
 } as const satisfies Record<EventType, ServiceName>;
 
