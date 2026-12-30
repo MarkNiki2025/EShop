@@ -1,13 +1,15 @@
 @use "@eshop/shared/styles" as *;
 @use "@/styles/colors" as *;
+@use "@/styles/mixins" as *;
 
 .card {
+  @include card;
+
   display: grid;
   grid-template-columns: 1fr auto;
   gap: $space-sm $space-md;
-  padding: $space-md;
-  border: 1px solid $border;
-  border-radius: 12px;
+  padding: $space-md $space-lg;
+  border: 1px solid transparent;
   color: $text;
   text-decoration: none;
 
@@ -21,6 +23,7 @@
 }
 
 .names {
+  font-weight: 550;
   grid-row: 2;
 }
 
@@ -38,6 +41,6 @@
 }
 
 .total {
-  font-weight: 700;
+  font-weight: 650;
   text-align: right;
 }

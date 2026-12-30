@@ -13,12 +13,20 @@ export function AddToCartButton({ product }: { product: Product }) {
       items.find(({ productId }) => productId === product.id)?.quantity ?? 0,
   );
 
+  const getLabel = () => {
+    if (product.available === 0) {
+      return t("soldOut");
+    }
+    return quantity > 0 ? t("inCart", { count: quantity }) : t("add");
+  };
+
   return (
     <Button
+      variant={quantity > 0 ? "soft" : "primary"}
       disabled={quantity >= product.available}
       onClick={() => add(product.id)}
     >
-      {quantity > 0 ? t("inCart", { count: quantity }) : t("add")}
+      {getLabel()}
     </Button>
   );
 }

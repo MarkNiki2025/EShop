@@ -1,13 +1,8 @@
 @use "@eshop/shared/styles" as *;
+@use "@/styles/mixins" as *;
 
 .page {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: $space-md;
-
-  @include tablet {
-    padding: $space-lg;
-  }
+  @include page;
 }
 
 .list {

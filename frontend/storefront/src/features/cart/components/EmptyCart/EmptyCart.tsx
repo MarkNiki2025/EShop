@@ -1,12 +1,8 @@
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
 
 export function EmptyCart() {
   const t = useTranslations("cart");
 
-  return (
-    <p>
-      {t("empty")} <Link href="/">{t("toCatalog")}</Link>
-    </p>
-  );
+  return <EmptyState text={t("empty")} />;
 }

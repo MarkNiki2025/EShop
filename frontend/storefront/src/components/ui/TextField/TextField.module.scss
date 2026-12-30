@@ -1,17 +1,25 @@
 @use "@eshop/shared/styles" as *;
 @use "@/styles/colors" as *;
+@use "@/styles/sizes" as *;
 
 .field {
   display: flex;
   flex-direction: column;
   gap: $space-sm;
+
+  label {
+    font-weight: 550;
+  }
 }
 
 .input {
-  padding: $space-sm;
+  box-sizing: border-box;
+  width: 100%;
+  height: $button-height;
+  padding: 0 $space-md;
   border: 1px solid $border;
-  border-radius: 8px;
-  background: $background;
+  border-radius: $control-radius;
+  background: $surface;
   color: $text;
   font: inherit;
 

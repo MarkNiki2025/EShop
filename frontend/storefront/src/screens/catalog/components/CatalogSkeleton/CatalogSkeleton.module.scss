@@ -1,8 +1,9 @@
 @use "@/styles/colors" as *;
+@use "@/styles/sizes" as *;
 
 .card {
-  height: 340px;
-  border-radius: 12px;
+  height: 420px;
+  border-radius: $card-radius;
   background: $border;
   animation: pulse 1.2s ease-in-out infinite alternate;
 

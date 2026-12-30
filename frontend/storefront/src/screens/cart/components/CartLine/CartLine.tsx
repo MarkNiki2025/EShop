@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { ProductImage } from "@/components/ProductImage/ProductImage";
 import { QuantityControl } from "@/features/cart/components/QuantityControl/QuantityControl";
 import type { CartLineData } from "@/features/cart/model/cart.lines";
 import { useCartStore } from "@/features/cart/model/cart.store";
@@ -13,6 +14,9 @@ export function CartLine({ line }: { line: CartLineData }) {
 
   return (
     <li className={styles.line}>
+      <div className={styles.photo}>
+        <ProductImage src={product?.imageUrl ?? null} alt="" sizes="92px" />
+      </div>
       <div className={styles.info}>
         <h2 className={styles.name}>{product?.name ?? t("productGone")}</h2>
         {product && (
@@ -23,6 +27,13 @@ export function CartLine({ line }: { line: CartLineData }) {
             {t("notEnough", { count: product.available })}
           </p>
         )}
+        <button
+          type="button"
+          className={styles.remove}
+          onClick={() => remove(productId)}
+        >
+          {t("remove")}
+        </button>
       </div>
       {product && (
         <>
@@ -34,13 +45,6 @@ export function CartLine({ line }: { line: CartLineData }) {
           <p className={styles.sum}>{formatPrice(product.price * quantity)}</p>
         </>
       )}
-      <button
-        type="button"
-        className={styles.remove}
-        onClick={() => remove(productId)}
-      >
-        {t("remove")}
-      </button>
     </li>
   );
 }

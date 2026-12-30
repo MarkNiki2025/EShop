@@ -56,16 +56,28 @@ export function CheckoutScreen() {
       );
     }
     return (
-      <>
-        <p className={styles.total}>
-          {t("cart.total", { total: formatPrice(getCartTotal(lines)) })}
-        </p>
-        <CheckoutForm
-          profile={profile.data}
-          error={order.error}
-          onSubmit={(customer) => submit(lines, customer)}
-        />
-      </>
+      <div className={styles.content}>
+        <div className={styles.form}>
+          <CheckoutForm
+            profile={profile.data}
+            error={order.error}
+            onSubmit={(customer) => submit(lines, customer)}
+          />
+        </div>
+        <aside className={styles.summary}>
+          <ul className={styles.items}>
+            {lines.map(({ productId, product, quantity }) => (
+              <li key={productId}>
+                {product?.name} × {quantity}
+              </li>
+            ))}
+          </ul>
+          <p className={styles.total}>
+            {t("cart.total")}
+            <strong>{formatPrice(getCartTotal(lines))}</strong>
+          </p>
+        </aside>
+      </div>
     );
   };
 

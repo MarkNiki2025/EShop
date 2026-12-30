@@ -5,5 +5,23 @@ body {
   margin: 0;
   color: $text;
   background: $background;
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-main), system-ui, sans-serif;
+  line-height: 1.45;
+}
+
+h1 {
+  margin: 0 0 24px;
+  font-size: clamp(1.75rem, 1.5rem + 1.5vw, 2.375rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+a {
+  color: $primary;
+}
+
+:focus-visible {
+  outline: 2px solid $primary;
+  outline-offset: 2px;
 }

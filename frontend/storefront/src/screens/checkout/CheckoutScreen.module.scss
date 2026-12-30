@@ -1,16 +1,30 @@
 @use "@eshop/shared/styles" as *;
+@use "@/styles/mixins" as *;
 
 .page {
-  max-width: 480px;
-  margin: 0 auto;
-  padding: $space-md;
+  @include page;
+}
 
-  @include tablet {
-    padding: $space-lg;
-  }
+.content {
+  @include with-aside;
+}
+
+.form,
+.summary {
+  @include card;
+
+  padding: $space-lg;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+  margin: 0 0 $space-lg;
+  padding: 0;
+  list-style: none;
 }
 
 .total {
-  font-size: 1.25rem;
-  font-weight: 700;
+  @include total;
 }

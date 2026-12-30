@@ -1,41 +1,41 @@
 @use "@eshop/shared/styles" as *;
 @use "@/styles/colors" as *;
+@use "@/styles/mixins" as *;
 
 .page {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: $space-md;
+  @include page;
+}
 
-  @include tablet {
-    padding: $space-lg;
-  }
+.content {
+  @include with-aside;
 }
 
 .lines {
+  @include card;
+
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.summary {
+  @include card;
+
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+  padding: $space-lg;
+}
+
 .total {
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-align: right;
+  @include total;
 }
 
 .checkout {
-  display: block;
-  width: fit-content;
-  margin-left: auto;
-  padding: $space-sm $space-lg;
-  border-radius: 8px;
-  background: $primary;
-  color: $on-primary;
-  font-weight: 600;
-  text-decoration: none;
+  @include button;
 }
 
 .problem {
+  margin: 0;
   color: $warning;
-  text-align: right;
 }

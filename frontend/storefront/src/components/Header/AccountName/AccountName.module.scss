@@ -1,9 +1,15 @@
-@use "@/styles/colors" as *;
+@use "@eshop/shared/styles" as *;
 
 .name {
+  order: 2;
   max-width: 120px;
+  margin-left: auto;
   overflow: hidden;
-  color: $muted;
   text-overflow: ellipsis;
   white-space: nowrap;
+
+  @include tablet {
+    order: 0;
+    margin-left: 0;
+  }
 }

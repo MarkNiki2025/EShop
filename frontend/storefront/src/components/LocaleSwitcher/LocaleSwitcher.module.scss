@@ -8,21 +8,24 @@
   height: $control-height;
   margin: 0;
   padding: 0;
-  overflow: hidden;
-  border: 1px solid $border;
-  border-radius: 8px;
+  border: 0;
 }
 
 .option {
-  padding: 0 $space-md;
+  padding: 0 $space-sm;
   border: 0;
+  border-radius: $control-radius;
   background: transparent;
-  color: $text;
+  color: $muted;
   font: inherit;
   cursor: pointer;
 
+  &:hover {
+    color: $text;
+  }
+
   &[aria-pressed="true"] {
-    background: $primary;
-    color: $on-primary;
+    color: $text;
+    font-weight: 600;
   }
 }

@@ -82,3 +82,9 @@ Needs `gateway` endpoints. The happy path comes in stage 3, cancellations and ti
 
 - Login and "my orders" depend on gateway auth, which is not decided. Part 1 uses one mocked customer.
 - How `gateway` gets catalog and order data (see `plan.md`).
+
+## Redesign (2026-12-30, variant A chosen by Mark)
+
+- Blue accent kept, grey page, white cards. Font: Onest through `next/font/google` (downloaded at build time, served by the app). Icons: `lucide-react`.
+- `src/styles/_mixins.scss` holds the shared page width, card, button, total row and the two-column layout with a summary on the right. New pages use these instead of their own values.
+- `Button` has `variant="soft"` for products already in the cart. `ProductImage` and `EmptyState` live in `src/components`.
