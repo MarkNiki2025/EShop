@@ -1,19 +1,20 @@
-import type { EventPublisher } from "@eshop/shared/kafka";
 import { describe, expect, it } from "vitest";
-import type { PrismaService } from "@/infra/prisma/prisma.service.js";
-import { OutboxPublisher } from "@/outbox/outbox.publisher.js";
+import type { OutboxDatabase } from "@/kafka/outbox/outbox.database.js";
+import { OutboxPublisher } from "@/kafka/outbox/outbox.publisher.js";
+import type { EventPublisher } from "@/kafka/publisher/event-publisher.js";
 
 const rows = [
-  { position: 1n, key: "a", event: { id: "first" } },
-  { position: 2n, key: "b", event: { id: "second" } },
+  { position: 1n, key: "first", event: {} },
+  { position: 2n, key: "second", event: {} },
+  { position: 3n, key: "third", event: {} },
 ];
 
 function createPublisher(failingKey?: string) {
   const steps: string[] = [];
-  const prisma = {
+  const database: OutboxDatabase = {
     outboxEvent: {
       findMany: async () => rows,
-      update: async ({ where }: { where: { position: bigint } }) => {
+      update: async ({ where }) => {
         steps.push(`marked ${where.position}`);
       },
     },
@@ -25,7 +26,7 @@ function createPublisher(failingKey?: string) {
     },
   };
   const publisher = new OutboxPublisher(
-    prisma as unknown as PrismaService,
+    database,
     kafka as unknown as EventPublisher,
   );
   return { publisher, steps };
@@ -36,16 +37,18 @@ describe("OutboxPublisher", () => {
     const { publisher, steps } = createPublisher();
     await publisher.publishPending();
     expect(steps).toEqual([
-      "published a",
+      "published first",
       "marked 1",
-      "published b",
+      "published second",
       "marked 2",
+      "published third",
+      "marked 3",
     ]);
   });
 
-  it("stops at the first failure so the order is kept", async () => {
-    const { publisher, steps } = createPublisher("a");
+  it("keeps the failed row and all later rows unsent", async () => {
+    const { publisher, steps } = createPublisher("second");
     await expect(publisher.publishPending()).rejects.toThrow("Kafka is down");
-    expect(steps).toEqual([]);
+    expect(steps).toEqual(["published first", "marked 1"]);
   });
 });

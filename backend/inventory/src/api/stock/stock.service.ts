@@ -1,8 +1,7 @@
 import type { AppEvent } from "@eshop/shared/contracts";
-import { createEvent, OnEvent } from "@eshop/shared/kafka";
+import { createEvent, OnEvent, OutboxService } from "@eshop/shared/kafka";
 import { Injectable } from "@nestjs/common";
 import type { Prisma } from "@/generated/prisma/client.js";
-import { OutboxService } from "@/outbox/outbox.service.js";
 
 type Item = { productId: string; quantity: number };
 

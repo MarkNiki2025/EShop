@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { createEvent } from "@eshop/shared/kafka";
+import { createEvent, OutboxService } from "@eshop/shared/kafka";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
-import { OutboxService } from "@/outbox/outbox.service.js";
 import { seedProducts } from "./seed-products.js";
 
 const prisma = new PrismaService(process.env.DATABASE_URL ?? "");

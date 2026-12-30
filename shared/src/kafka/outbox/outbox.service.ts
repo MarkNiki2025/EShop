@@ -1,11 +1,11 @@
-import { type AppEvent, eventTopics } from "@eshop/shared/contracts";
 import { Injectable } from "@nestjs/common";
-import type { Prisma } from "@/generated/prisma/client.js";
+import { type AppEvent, eventTopics } from "@/contracts/events.js";
+import type { OutboxTransaction } from "./outbox.database.js";
 
 @Injectable()
 export class OutboxService {
   async add(
-    transaction: Prisma.TransactionClient,
+    transaction: OutboxTransaction,
     key: string,
     event: AppEvent,
   ): Promise<void> {
