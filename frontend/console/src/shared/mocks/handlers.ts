@@ -1,5 +1,10 @@
-import { type ApiErrorCode, loginRequestSchema } from "@eshop/shared/contracts";
-import { delay, HttpResponse, http, sse } from "msw";
+import {
+  type ApiErrorCode,
+  type KafkaMessageFilters,
+  kafkaMessageFiltersSchema,
+  loginRequestSchema,
+} from "@eshop/shared/contracts";
+import { delay, HttpResponse, http } from "msw";
 import {
   endMockSession,
   getSignedInOperator,
@@ -7,10 +12,11 @@ import {
   refreshMockSession,
 } from "@/shared/mocks/auth";
 import {
-  getMockServices,
-  stopMockServicesStream,
-  streamMockServices,
-} from "@/shared/mocks/services";
+  getMockMessages,
+  streamMockMessages,
+} from "@/shared/mocks/kafka-messages";
+import { getMockServices, streamMockServices } from "@/shared/mocks/services";
+import { streamEvents } from "@/shared/mocks/stream-events";
 
 const REQUEST_DELAY_MS = 500;
 const ERROR_STATUSES = {
@@ -29,6 +35,17 @@ const respondWithError = (code: keyof typeof ERROR_STATUSES) =>
   );
 
 const respondWithNothing = () => new HttpResponse(null, { status: 204 });
+
+const readFilters = ({ searchParams }: URL): KafkaMessageFilters =>
+  kafkaMessageFiltersSchema.parse({
+    ...Object.fromEntries(searchParams),
+    errorsOnly: searchParams.get("errorsOnly") === "true",
+  });
+
+const readPosition = (
+  { searchParams }: URL,
+  name: "before" | "after",
+): number | undefined => Number(searchParams.get(name)) || undefined;
 
 const authHandlers = [
   http.post(apiUrl("/ops/auth/login"), async ({ request }) => {
@@ -50,7 +67,6 @@ const authHandlers = [
   ),
   http.post(apiUrl("/ops/auth/logout"), () => {
     endMockSession();
-    stopMockServicesStream();
     return respondWithNothing();
   }),
   http.get(apiUrl("/ops/profile"), () => {
@@ -67,14 +83,39 @@ const serviceHandlers = [
       ? HttpResponse.json(getMockServices())
       : respondWithError("UNAUTHORIZED"),
   ),
-  sse<{ "services.state": object }>(
-    apiUrl("/ops/services/stream"),
-    ({ client }) => {
-      streamMockServices((services) =>
-        client.send({ event: "services.state", data: services }),
-      );
-    },
+  http.get(apiUrl("/ops/services/stream"), () =>
+    getSignedInOperator()
+      ? streamEvents("services.state", streamMockServices)
+      : respondWithError("UNAUTHORIZED"),
   ),
 ];
 
-export const handlers = [...authHandlers, ...serviceHandlers];
+const messageHandlers = [
+  http.get(apiUrl("/ops/events"), async ({ request }) => {
+    await delay(REQUEST_DELAY_MS);
+    if (!getSignedInOperator()) {
+      return respondWithError("UNAUTHORIZED");
+    }
+
+    const url = new URL(request.url);
+    const page = getMockMessages(readFilters(url), {
+      before: readPosition(url, "before"),
+      after: readPosition(url, "after"),
+    });
+    return HttpResponse.json(page);
+  }),
+  http.get(apiUrl("/ops/events/stream"), ({ request }) => {
+    const filters = readFilters(new URL(request.url));
+    return getSignedInOperator()
+      ? streamEvents("kafka.message", (send) =>
+          streamMockMessages(filters, send),
+        )
+      : respondWithError("UNAUTHORIZED");
+  }),
+];
+
+export const handlers = [
+  ...authHandlers,
+  ...serviceHandlers,
+  ...messageHandlers,
+];

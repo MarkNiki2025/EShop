@@ -6,19 +6,24 @@
     "dev": "next dev --port 4001",
     "build": "next build",
     "start": "next start --port 4001",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@eshop/shared": "workspace:*",
     "@hookform/resolvers": "catalog:",
     "@tanstack/react-query": "catalog:",
+    "@tanstack/react-table": "catalog:",
+    "@tanstack/react-virtual": "catalog:",
     "axios": "catalog:",
     "axios-auth-refresh": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",
+    "nuqs": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "catalog:",
+    "use-debounce": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -27,6 +32,7 @@
     "@types/react-dom": "catalog:",
     "msw": "catalog:",
     "sass": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

@@ -1,0 +1,23 @@
+@use "@eshop/shared/styles" as *;
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-sm $space-md;
+  margin-bottom: $space-md;
+
+  p {
+    flex: 1 1 200px;
+    margin: 0;
+    color: $muted;
+
+    &[data-state="live"] {
+      color: $success;
+    }
+
+    &[data-state="lost"] {
+      color: $danger;
+    }
+  }
+}
