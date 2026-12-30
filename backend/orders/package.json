@@ -16,7 +16,7 @@
     "dev": "pnpm build && concurrently -k -n tsc,alias,node \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"tsc-alias -p tsconfig.build.json --watch\" \"node --env-file-if-exists=.env --watch dist/main.js\"",
     "start": "node --env-file-if-exists=.env dist/main.js",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
   },
   "dependencies": {
     "@eshop/shared": "workspace:*",

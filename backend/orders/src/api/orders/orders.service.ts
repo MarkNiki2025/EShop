@@ -1,13 +1,26 @@
-import type { AppEvent } from "@eshop/shared/contracts";
+import { randomUUID } from "node:crypto";
+import type {
+  AppEvent,
+  CancelReason,
+  OrderStatus,
+} from "@eshop/shared/contracts";
 import { createEvent, OnEvent, OutboxService } from "@eshop/shared/kafka";
-import { Injectable } from "@nestjs/common";
-import type { Prisma } from "@/generated/prisma/client.js";
+import { Injectable, Logger } from "@nestjs/common";
+import type { Order, Prisma } from "@/generated/prisma/client.js";
+import { canChangeStatus } from "./order.domain.js";
 
 type RequestedItems = AppEvent<"CreateOrder">["payload"]["items"];
 type PricedItems = AppEvent<"OrderCreated">["payload"]["items"];
+type StatusChange = {
+  orderId: string;
+  status: OrderStatus;
+  cancelReason?: CancelReason;
+};
 
 @Injectable()
 export class OrdersService {
+  private readonly logger = new Logger(OrdersService.name);
+
   constructor(private readonly outbox: OutboxService) {}
 
   @OnEvent("CreateOrder")
@@ -39,6 +52,90 @@ export class OrdersService {
       total,
     });
     await this.outbox.add(transaction, orderId, orderCreated);
+  }
+
+  @OnEvent("StockReserved")
+  async requestPayment(
+    event: AppEvent<"StockReserved">,
+    transaction: Prisma.TransactionClient,
+  ): Promise<void> {
+    const { orderId } = event.payload;
+    const order = await this.changeStatus(
+      { orderId, status: "reserved" },
+      transaction,
+    );
+    if (!order) return;
+
+    const paymentRequested = createEvent("PaymentRequested", {
+      orderId,
+      paymentId: randomUUID(),
+      amount: order.total,
+    });
+    await this.outbox.add(transaction, orderId, paymentRequested);
+  }
+
+  @OnEvent("PaymentLinkCreated")
+  async awaitPayment(
+    event: AppEvent<"PaymentLinkCreated">,
+    transaction: Prisma.TransactionClient,
+  ): Promise<void> {
+    const { orderId } = event.payload;
+    await this.changeStatus({ orderId, status: "payment" }, transaction);
+  }
+
+  @OnEvent("PaymentSucceeded")
+  async confirmOrder(
+    event: AppEvent<"PaymentSucceeded">,
+    transaction: Prisma.TransactionClient,
+  ): Promise<void> {
+    const { orderId } = event.payload;
+    const order = await this.changeStatus(
+      { orderId, status: "confirmed" },
+      transaction,
+    );
+    if (!order) return;
+
+    const orderConfirmed = createEvent("OrderConfirmed", { orderId });
+    await this.outbox.add(transaction, orderId, orderConfirmed);
+  }
+
+  @OnEvent("StockReservationFailed")
+  async cancelOutOfStockOrder(
+    event: AppEvent<"StockReservationFailed">,
+    transaction: Prisma.TransactionClient,
+  ): Promise<void> {
+    const { orderId } = event.payload;
+    const reason: CancelReason = "OUT_OF_STOCK";
+    const order = await this.changeStatus(
+      { orderId, status: "cancelled", cancelReason: reason },
+      transaction,
+    );
+    if (!order) return;
+
+    const orderCancelled = createEvent("OrderCancelled", { orderId, reason });
+    await this.outbox.add(transaction, orderId, orderCancelled);
+  }
+
+  private async changeStatus(
+    { orderId, status, cancelReason }: StatusChange,
+    transaction: Prisma.TransactionClient,
+  ): Promise<Order | null> {
+    const order = await transaction.order.findUniqueOrThrow({
+      where: { id: orderId },
+    });
+    if (!canChangeStatus(order.status, status)) {
+      this.logger.warn(
+        { orderId, from: order.status, to: status },
+        "Status change skipped",
+      );
+      return null;
+    }
+
+    await transaction.order.update({
+      where: { id: orderId, status: order.status },
+      data: { status, cancelReason },
+    });
+    return order;
   }
 
   private async priceItems(
