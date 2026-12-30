@@ -18,17 +18,17 @@ export function createCacheHandlers(
           product.id === productId ? { ...product, available } : product,
         ),
       ),
-    "order.status": ({ orderId, status, cancelReason }) => {
+    "order.status": ({ orderId, ...state }) => {
       queryClient.setQueryData<Order>(
         orderKeys.one(orderId),
-        (order) => order && { ...order, status, cancelReason },
+        (order) => order && { ...order, ...state },
       );
       queryClient.setQueryData<Order[]>(orderKeys.all, (orders) =>
         orders?.map((order) =>
-          order.id === orderId ? { ...order, status, cancelReason } : order,
+          order.id === orderId ? { ...order, ...state } : order,
         ),
       );
-      if (status === "payment") {
+      if (state.status === "payment") {
         queryClient.invalidateQueries({ queryKey: orderKeys.one(orderId) });
       }
     },

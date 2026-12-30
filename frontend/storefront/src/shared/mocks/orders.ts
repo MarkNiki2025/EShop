@@ -30,6 +30,8 @@ const cancelledOrder: Order = {
   total: 129900,
   status: "cancelled",
   cancelReason: "PAYMENT_TIMEOUT",
+  isStockReturned: true,
+  isRefunded: true,
 };
 
 function readSavedOrders(): SavedOrder[] {

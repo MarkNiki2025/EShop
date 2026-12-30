@@ -40,6 +40,8 @@ export function OrderScreen({ orderId }: { orderId: string }) {
                   {order.cancelReason &&
                     t(`order.reason.${order.cancelReason}`)}
                 </p>
+                {order.isStockReturned && <p>{t("order.stockReturned")}</p>}
+                {order.isRefunded && <p>{t("order.refunded")}</p>}
                 <OrderAgainButton items={order.items} />
               </div>
             ) : (
