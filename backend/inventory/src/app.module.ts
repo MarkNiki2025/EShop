@@ -1,10 +1,10 @@
 import { BackendInfraModule } from "@eshop/shared/backend-infra";
 import { KafkaHealth, KafkaModule, OutboxModule } from "@eshop/shared/kafka";
 import { type DynamicModule, Module } from "@nestjs/common";
-import { StockModule } from "@/api/stock/stock.module.js";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { StockModule } from "@/internal/stock/stock.module.js";
 
 @Module({})
 export class AppModule {

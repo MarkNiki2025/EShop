@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import { EmailSender } from "@/api/emails/email.sender.js";
 import type { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { EmailSenderService } from "@/internal/email-sender/email-sender.service.js";
 import type { MailMessage, MailService } from "@/internal/mail/mail.service.js";
 
 function createEmail(id: number, to: string) {
   return { id, to, subject: "s", text: "t", sentAt: null as Date | null };
 }
 
-describe("EmailSender", () => {
+describe("EmailSenderService", () => {
   it("repeats only the email that failed", async () => {
     const emails = [createEmail(1, "shop"), createEmail(2, "customer")];
     const prisma = {
@@ -25,7 +25,9 @@ describe("EmailSender", () => {
       delivered.push(to);
     });
     send.mockRejectedValueOnce(new Error("Gmail is down"));
-    const sender = new EmailSender(prisma, { send } as unknown as MailService);
+    const sender = new EmailSenderService(prisma, {
+      send,
+    } as unknown as MailService);
 
     expect(await sender.sendPending()).toBe(false);
     expect(delivered).toEqual(["customer"]);

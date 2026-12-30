@@ -13,8 +13,10 @@ const RETRY_INTERVAL_MS = 60_000;
 const BATCH_SIZE = 20;
 
 @Injectable()
-export class EmailSender implements OnApplicationBootstrap, OnModuleDestroy {
-  private readonly logger = new Logger(EmailSender.name);
+export class EmailSenderService
+  implements OnApplicationBootstrap, OnModuleDestroy
+{
+  private readonly logger = new Logger(EmailSenderService.name);
   private readonly stopping = new AbortController();
   private loop: Promise<void> | undefined;
 
