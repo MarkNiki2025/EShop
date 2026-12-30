@@ -1,9 +1,13 @@
 import {
   type ApiErrorCode,
+  chaosRunRequestSchema,
+  chaosSettingsSchema,
   deadLetterSelectionSchema,
   type KafkaMessageFilters,
   kafkaMessageFiltersSchema,
   loginRequestSchema,
+  type ServiceName,
+  serviceNameSchema,
 } from "@eshop/shared/contracts";
 import { delay, HttpResponse, http } from "msw";
 import {
@@ -12,6 +16,11 @@ import {
   loginMockOperator,
   refreshMockSession,
 } from "@/shared/mocks/auth";
+import {
+  changeMockChaosSettings,
+  getMockChaos,
+  startMockRun,
+} from "@/shared/mocks/chaos";
 import {
   discardMockDeadLetters,
   getMockDeadLetters,
@@ -22,7 +31,12 @@ import {
   streamMockMessages,
 } from "@/shared/mocks/kafka-messages";
 import { getMockOrders, getMockOrderTrace } from "@/shared/mocks/orders";
-import { getMockServices, streamMockServices } from "@/shared/mocks/services";
+import {
+  getMockServices,
+  startMockService,
+  stopMockService,
+  streamMockServices,
+} from "@/shared/mocks/services";
 import { streamEvents } from "@/shared/mocks/stream-events";
 import { getMockTopics } from "@/shared/mocks/topics";
 
@@ -186,6 +200,63 @@ const deadLetterHandlers = [
   ),
 ];
 
+const respondToServiceChange = async (
+  name: unknown,
+  changeService: (service: ServiceName) => void,
+) => {
+  const service = serviceNameSchema.safeParse(name);
+  await delay(REQUEST_DELAY_MS);
+  if (!getSignedInOperator()) {
+    return respondWithError("UNAUTHORIZED");
+  }
+  if (!service.success) {
+    return respondWithError("NOT_FOUND");
+  }
+
+  changeService(service.data);
+  return respondWithNothing();
+};
+
+const chaosHandlers = [
+  http.get(apiUrl("/ops/chaos"), () =>
+    getSignedInOperator()
+      ? HttpResponse.json(getMockChaos())
+      : respondWithError("UNAUTHORIZED"),
+  ),
+  http.put(apiUrl("/ops/chaos/settings"), async ({ request }) => {
+    const settings = chaosSettingsSchema.safeParse(await request.json());
+    await delay(REQUEST_DELAY_MS);
+    if (!getSignedInOperator()) {
+      return respondWithError("UNAUTHORIZED");
+    }
+    if (!settings.success) {
+      return respondWithError("VALIDATION_ERROR");
+    }
+
+    changeMockChaosSettings(settings.data);
+    return respondWithNothing();
+  }),
+  http.post(apiUrl("/ops/chaos/runs"), async ({ request }) => {
+    const run = chaosRunRequestSchema.safeParse(await request.json());
+    await delay(REQUEST_DELAY_MS);
+    if (!getSignedInOperator()) {
+      return respondWithError("UNAUTHORIZED");
+    }
+    if (!run.success) {
+      return respondWithError("VALIDATION_ERROR");
+    }
+
+    startMockRun(run.data);
+    return respondWithNothing();
+  }),
+  http.post(apiUrl("/ops/chaos/services/:name/stop"), ({ params }) =>
+    respondToServiceChange(params.name, stopMockService),
+  ),
+  http.post(apiUrl("/ops/chaos/services/:name/start"), ({ params }) =>
+    respondToServiceChange(params.name, startMockService),
+  ),
+];
+
 export const handlers = [
   ...authHandlers,
   ...serviceHandlers,
@@ -193,4 +264,5 @@ export const handlers = [
   ...orderHandlers,
   ...topicHandlers,
   ...deadLetterHandlers,
+  ...chaosHandlers,
 ];

@@ -1,0 +1,30 @@
+@use "@eshop/shared/styles" as *;
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-lg;
+  align-items: start;
+
+  @media (min-width: $breakpoint-desktop) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-lg;
+}
+
+.panel {
+  @include card;
+
+  padding: $space-lg;
+
+  h2 {
+    margin: 0 0 $space-md;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+}

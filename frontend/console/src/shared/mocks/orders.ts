@@ -110,7 +110,7 @@ function listHandlings(
       service,
       outcome,
       attempt,
-      error: outcome === "retry" ? "База даних не відповіла вчасно" : null,
+      error: outcome === "retry" ? "Обробник не вклався в час" : null,
       handledAt: new Date(
         Date.parse(receivedAt) + attempt * HANDLING_MS,
       ).toISOString(),

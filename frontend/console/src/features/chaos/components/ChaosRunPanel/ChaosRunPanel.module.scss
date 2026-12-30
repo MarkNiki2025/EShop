@@ -1,0 +1,21 @@
+@use "@eshop/shared/styles" as *;
+
+.run {
+  margin-top: $space-lg;
+
+  p {
+    margin: 0;
+  }
+
+  progress {
+    width: 100%;
+    height: 10px;
+    margin-block: $space-sm;
+    accent-color: $primary;
+  }
+}
+
+.numbers {
+  color: $muted;
+  font-variant-numeric: tabular-nums;
+}

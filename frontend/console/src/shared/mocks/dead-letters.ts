@@ -90,7 +90,7 @@ function createDeadLetter(message: KafkaMessage, index: number): DeadLetter {
     consumerGroup: index % 3 === 0 ? "notifications" : "inventory",
     error: isBroken
       ? "Некоректний JSON"
-      : "База даних не відповіла вчасно (timeout 5000 ms)",
+      : "Обробник завершився помилкою: товар не знайдено",
     attempts: isBroken ? 1 : MAX_ATTEMPTS,
     failedAt: new Date(Date.parse(receivedAt) + FAILED_AFTER_MS).toISOString(),
     status: "pending",

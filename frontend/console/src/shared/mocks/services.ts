@@ -1,15 +1,31 @@
-import { type ServiceState, serviceNameSchema } from "@eshop/shared/contracts";
+import {
+  type ServiceName,
+  type ServiceState,
+  serviceNameSchema,
+} from "@eshop/shared/contracts";
 
-const PHASE_MS = 15_000;
 const CHECK_INTERVAL_MS = 1_000;
 
+const stoppedServices = new Set<ServiceName>();
+
 export function getMockServices(): ServiceState[] {
-  const isPaymentsReady = Math.floor(Date.now() / PHASE_MS) % 2 === 0;
   return serviceNameSchema.options.map((name) => ({
     name,
-    isReady: name !== "payments" || isPaymentsReady,
+    isReady: !stoppedServices.has(name),
     checkedAt: new Date().toISOString(),
   }));
+}
+
+export function hasStoppedMockService(): boolean {
+  return stoppedServices.size > 0;
+}
+
+export function stopMockService(name: ServiceName): void {
+  stoppedServices.add(name);
+}
+
+export function startMockService(name: ServiceName): void {
+  stoppedServices.delete(name);
 }
 
 export function streamMockServices(
