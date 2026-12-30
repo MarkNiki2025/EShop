@@ -28,6 +28,7 @@ Event-driven shop on Kafka (trainee test task). Correctness under duplicates, de
 No calls in stage 1; they start with the storefront (stage 5).
 
 - Browser to backend: HTTP only. The frontend never touches Kafka or a database.
+- `console` talks only to `gateway` too, which passes `/ops` to `monitoring`.
 - `storefront` talks only to `gateway`: requests over HTTP, live updates over SSE.
 - Order flow: POST to `gateway`, quick "accepted" response, services work through Kafka, status changes come back over SSE.
 - After a lost SSE connection the client reconnects and gets the current state.
@@ -45,6 +46,7 @@ Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. 
 | payments.events | PaymentSucceeded, PaymentFailed |
 | orders.commands | CreateOrder |
 | products.events | ProductChanged |
+| notifications.events | EmailSent (stage 6) |
 | DLQ | messages that could not be processed |
 
 Happy path: OrderCreated, StockReserved, PaymentRequested, PaymentSucceeded, OrderConfirmed.
@@ -73,7 +75,7 @@ Mark will run a frontend thread and a backend thread at the same time.
 3. Happy path + outbox: see [stage-3.md](stage-3.md)
 4. Reliability: idempotency, retries, DLQ, 2 min payment timeout, compensations
 5. Storefront: see [stage-5.md](stage-5.md). Part 1 runs on mocks in parallel with stages 2 to 4
-6. Console + monitoring + Prometheus/Loki
+6. Console + monitoring + Prometheus/Loki: see [stage-6.md](stage-6.md)
 7. Tests (real Kafka, 500-order chaos test) and README
 8. Kubernetes + Terraform
 
@@ -81,7 +83,6 @@ Mark will run a frontend thread and a backend thread at the same time.
 
 - Exact stage order and boundaries; `monitoring` as its own stage or not
 - Table schemas
-- `console` access: directly to `monitoring`, or through `gateway` (the brief names gateway as the HTTP entry for both apps)
 - Can a customer pay for the same order again after a failed payment (stage 4)
 - Payment arriving after the reservation expired; reservation TTL
 - Graceful shutdown; projection rebuild; how the chaos panel stops a service
