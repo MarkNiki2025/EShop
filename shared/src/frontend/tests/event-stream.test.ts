@@ -1,5 +1,6 @@
+import { liveUpdateSchemas } from "@eshop/shared/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { connectLiveUpdates } from "@/features/live-updates/model/live-updates.connection";
+import { connectEventStream } from "../event-stream";
 
 const productId = "b7a1f0de-2c3b-4c1e-8a57-6f1d2e3c4b5a";
 
@@ -39,8 +40,9 @@ function start() {
     onLost: vi.fn(),
     beforeReconnect: vi.fn(async () => {}),
   };
-  const disconnect = connectLiveUpdates({
+  const disconnect = connectEventStream({
     url: "http://localhost/live-updates",
+    schemas: liveUpdateSchemas,
     handlers: {
       "product.stock": callbacks.onStock,
       "order.status": callbacks.onStatus,
@@ -60,7 +62,7 @@ function latestSource() {
   return source;
 }
 
-describe("connectLiveUpdates", () => {
+describe("connectEventStream", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal("EventSource", FakeEventSource);

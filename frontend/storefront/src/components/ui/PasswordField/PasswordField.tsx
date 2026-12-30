@@ -1,32 +1,20 @@
-"use client";
-
+import { PasswordField as SharedPasswordField } from "@eshop/shared/frontend";
 import { useTranslations } from "next-intl";
-import { type ComponentProps, useState } from "react";
-import { TextField } from "@/components/ui/TextField/TextField";
-import styles from "./PasswordField.module.scss";
+import type { ComponentProps } from "react";
 
 type PasswordFieldProps = Omit<
-  ComponentProps<typeof TextField>,
-  "type" | "action"
+  ComponentProps<typeof SharedPasswordField>,
+  "showLabel" | "hideLabel"
 >;
 
 export function PasswordField(props: PasswordFieldProps) {
   const t = useTranslations("common");
-  const [isVisible, setIsVisible] = useState(false);
 
   return (
-    <TextField
+    <SharedPasswordField
+      showLabel={t("showPassword")}
+      hideLabel={t("hidePassword")}
       {...props}
-      type={isVisible ? "text" : "password"}
-      action={
-        <button
-          type="button"
-          className={styles.toggle}
-          onClick={() => setIsVisible(!isVisible)}
-        >
-          {isVisible ? t("hidePassword") : t("showPassword")}
-        </button>
-      }
     />
   );
 }

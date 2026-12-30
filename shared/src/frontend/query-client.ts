@@ -1,5 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
-import { getErrorCode } from "@/shared/api/error-code";
+import { getErrorCode } from "./error-code";
 
 const MAX_RETRIES = 2;
 const RETRYABLE_CODES = new Set(["NETWORK_ERROR", "INTERNAL_ERROR"]);

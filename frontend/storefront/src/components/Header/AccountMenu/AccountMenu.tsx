@@ -1,12 +1,12 @@
 "use client";
 
+import { getErrorCode } from "@eshop/shared/frontend";
 import { useQuery } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { profileQueryOptions } from "@/entities/profile/profile.queries";
 import { useLogout } from "@/features/auth/model/useLogout";
 import { Link, usePathname } from "@/i18n/navigation";
-import { getErrorCode } from "@/shared/api/error-code";
 import styles from "./AccountMenu.module.scss";
 
 const AUTH_PATHS = ["/login", "/register"];

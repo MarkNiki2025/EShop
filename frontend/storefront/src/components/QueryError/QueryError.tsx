@@ -1,6 +1,5 @@
+import { Button, getErrorCode } from "@eshop/shared/frontend";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/Button/Button";
-import { getErrorCode } from "@/shared/api/error-code";
 import styles from "./QueryError.module.scss";
 
 type QueryErrorProps = {

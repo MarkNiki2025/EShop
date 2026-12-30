@@ -1,5 +1,5 @@
 import { type Customer, customerSchema } from "@eshop/shared/contracts";
-import { getErrorCode } from "@/shared/api/error-code";
+import { getErrorCode } from "@eshop/shared/frontend";
 import { httpClient } from "@/shared/api/http-client";
 
 export async function getProfile(): Promise<Customer | null> {

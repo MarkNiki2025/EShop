@@ -1,19 +1,14 @@
 import type { ApiErrorCode } from "@eshop/shared/contracts";
 import { HttpResponse, http } from "msw";
 import { setupServer } from "msw/node";
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createHttpClient } from "../http-client";
 
 const API_URL = "http://api.test";
-vi.stubEnv("NEXT_PUBLIC_API_URL", API_URL);
-const { httpClient } = await import("@/shared/api/http-client");
+const httpClient = createHttpClient({
+  baseURL: API_URL,
+  refreshPath: "/auth/refresh",
+});
 
 const session = { isAccessValid: false, isRefreshValid: true, refreshes: 0 };
 

@@ -1,8 +1,8 @@
 "use client";
 
 import type { Order } from "@eshop/shared/contracts";
+import { Button } from "@eshop/shared/frontend";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/Button/Button";
 import { useCartStore } from "@/features/cart/model/cart.store";
 import { useRouter } from "@/i18n/navigation";
 

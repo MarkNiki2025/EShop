@@ -4,5 +4,5 @@
     "incremental": true,
     "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
-  "exclude": ["src/**/*.test.ts"]
+  "exclude": ["src/frontend", "src/**/*.test.ts"]
 }
