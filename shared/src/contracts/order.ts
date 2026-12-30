@@ -21,6 +21,8 @@ export const cancelReasonSchema = z.enum([
 const orderStateShape = {
   status: orderStatusSchema,
   cancelReason: cancelReasonSchema.nullable(),
+  isStockReturned: z.boolean().optional(),
+  isRefunded: z.boolean().optional(),
 };
 
 type OrderState = z.infer<z.ZodObject<typeof orderStateShape>>;
