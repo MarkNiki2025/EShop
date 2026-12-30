@@ -15,6 +15,7 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 ### Inside a backend service (same as Mark's Table project)
 
 - `src/api/<feature>`, `src/common`, `src/infra` (env, DB, Kafka), `src/internal`
+- Each folder in `src/api` has one module, one controller and one service (Mark's rule). Never add a second service: logic that needs its own service goes to `src/internal/<name>` with its own module and no controller.
 
 ### Inside a frontend app (same as Mark's delivery_food project)
 

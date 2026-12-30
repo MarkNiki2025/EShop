@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideRefresh } from "@/api/auth/refresh-token.domain.js";
+import { decideRefresh } from "@/internal/refresh-tokens/refresh-token.domain.js";
 
 const now = new Date("2026-12-30T12:00:00Z");
 const secondsAgo = (seconds: number) =>

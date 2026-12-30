@@ -1,19 +1,19 @@
-import type { AppEvent } from "@eshop/shared/contracts";
-import { OnEvent } from "@eshop/shared/kafka";
+import type { AppEvent, OrderStatusUpdate } from "@eshop/shared/contracts";
+import { OnEvent, runAfterCommit } from "@eshop/shared/kafka";
 import { Injectable } from "@nestjs/common";
+import { LiveUpdatesService } from "@/api/live-updates/live-updates.service.js";
 import type { Prisma } from "@/generated/prisma/client.js";
-import { getStatusesBefore } from "./order.domain.js";
+import { getStatusesBefore } from "./order-status.domain.js";
 
-type StatusChange = Pick<
-  Prisma.OrderUncheckedUpdateManyInput,
-  "cancelReason" | "paymentUrl"
-> & {
-  orderId: string;
-  status: Parameters<typeof getStatusesBefore>[0];
+type StatusChange = Pick<OrderStatusUpdate, "orderId" | "status"> & {
+  cancelReason?: OrderStatusUpdate["cancelReason"];
+  paymentUrl?: string;
 };
 
 @Injectable()
 export class OrderStatusService {
+  constructor(private readonly liveUpdates: LiveUpdatesService) {}
+
   @OnEvent("OrderCreated")
   async savePricedItems(
     event: AppEvent<"OrderCreated">,
@@ -75,12 +75,22 @@ export class OrderStatusService {
   }
 
   private async changeStatus(
-    { orderId, status, ...details }: StatusChange,
+    { orderId, status, cancelReason = null, paymentUrl }: StatusChange,
     transaction: Prisma.TransactionClient,
   ): Promise<void> {
-    await transaction.order.updateMany({
+    const [order] = await transaction.order.updateManyAndReturn({
       where: { id: orderId, status: { in: getStatusesBefore(status) } },
-      data: { status, ...details },
+      data: { status, cancelReason, paymentUrl },
+      select: { userId: true },
     });
+    if (!order) return;
+
+    runAfterCommit(() =>
+      this.liveUpdates.sendOrderStatus(order.userId, {
+        orderId,
+        status,
+        cancelReason,
+      }),
+    );
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getStatusesBefore } from "@/api/orders/order.domain.js";
+import { getStatusesBefore } from "@/internal/order-status/order-status.domain.js";
 
 describe("getStatusesBefore", () => {
   it("does not let a late StockReserved replace the payment status", () => {

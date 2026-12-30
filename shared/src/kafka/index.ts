@@ -4,4 +4,5 @@ export { createEvent } from "@/kafka/event/create-event.js";
 export { OutboxModule } from "@/kafka/outbox/outbox.module.js";
 export { OutboxService } from "@/kafka/outbox/outbox.service.js";
 export { EventPublisher } from "@/kafka/publisher/event-publisher.js";
+export { runAfterCommit } from "./consumer/after-commit.js";
 export { KafkaModule } from "./kafka.module.js";

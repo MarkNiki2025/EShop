@@ -1,12 +1,16 @@
 import type { AppEvent, Product } from "@eshop/shared/contracts";
-import { OnEvent } from "@eshop/shared/kafka";
+import { OnEvent, runAfterCommit } from "@eshop/shared/kafka";
 import { Injectable } from "@nestjs/common";
+import { LiveUpdatesService } from "@/api/live-updates/live-updates.service.js";
 import type { Prisma } from "@/generated/prisma/client.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly liveUpdates: LiveUpdatesService,
+  ) {}
 
   async getProducts(): Promise<Product[]> {
     return this.prisma.product.findMany({
@@ -26,5 +30,8 @@ export class ProductsService {
       create: { id, ...data },
       update: data,
     });
+    runAfterCommit(() =>
+      this.liveUpdates.sendStock({ productId: id, available }),
+    );
   }
 }

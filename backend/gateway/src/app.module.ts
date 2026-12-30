@@ -2,6 +2,7 @@ import { BackendInfraModule } from "@eshop/shared/backend-infra";
 import { KafkaHealth, KafkaModule, OutboxModule } from "@eshop/shared/kafka";
 import { type DynamicModule, Module } from "@nestjs/common";
 import { AuthModule } from "@/api/auth/auth.module.js";
+import { LiveUpdatesModule } from "@/api/live-updates/live-updates.module.js";
 import { OrdersModule } from "@/api/orders/orders.module.js";
 import { ProductsModule } from "@/api/products/products.module.js";
 import { ProfileModule } from "@/api/profile/profile.module.js";
@@ -9,6 +10,7 @@ import { CommonModule } from "@/common/common.module.js";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { OrderStatusModule } from "@/internal/order-status/order-status.module.js";
 
 @Module({})
 export class AppModule {
@@ -35,6 +37,8 @@ export class AppModule {
         AuthModule,
         ProfileModule,
         OrdersModule,
+        OrderStatusModule,
+        LiveUpdatesModule,
       ],
     };
   }

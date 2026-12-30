@@ -12,7 +12,7 @@ import { ApiException } from "@/common/filters/api.exception.js";
 import type { Prisma, User } from "@/generated/prisma/client.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { isUniqueViolation } from "@/infra/prisma/unique-violation.js";
-import { RefreshTokensService } from "./refresh-tokens.service.js";
+import { RefreshTokensService } from "@/internal/refresh-tokens/refresh-tokens.service.js";
 
 export interface SignIn {
   customer: Customer;
