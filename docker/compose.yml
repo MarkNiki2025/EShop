@@ -2,6 +2,7 @@ name: eshop
 
 x-service: &service
   profiles: [full]
+  stop_grace_period: 30s
   healthcheck:
     test:
       - CMD

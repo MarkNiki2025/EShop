@@ -5,6 +5,7 @@ import {
   KAFKA_CLIENT,
 } from "@/kafka/client/kafka-client.js";
 import { KafkaHealth } from "@/kafka/client/kafka-health.js";
+import { DeadLetterPublisher } from "@/kafka/consumer/dead-letter.publisher.js";
 import {
   CONSUMER_GROUP,
   EVENT_DATABASE,
@@ -33,6 +34,7 @@ export class KafkaModule {
         },
         { provide: CONSUMER_GROUP, useValue: service },
         { provide: EVENT_DATABASE, useExisting: database },
+        DeadLetterPublisher,
         EventConsumer,
         EventPublisher,
         KafkaHealth,

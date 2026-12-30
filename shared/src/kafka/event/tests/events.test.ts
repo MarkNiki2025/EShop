@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { BrokenMessageError } from "@/kafka/event/broken-message.error.js";
 import { createEvent } from "@/kafka/event/create-event.js";
 import { runWithEvent } from "@/kafka/event/event-context.js";
-import { parseEvent } from "@/kafka/event/parse-event.js";
+import { parseEvent, parseMessage } from "@/kafka/event/parse-event.js";
 
 const createReserved = () =>
   createEvent(
@@ -25,6 +26,19 @@ describe("parseEvent", () => {
 
   it("rejects a payload that does not match the schema", () => {
     expect(() => parseEvent({ ...createReserved(), payload: {} })).toThrow();
+  });
+});
+
+describe("parseMessage", () => {
+  it.each([
+    ["an empty message", null],
+    ["text that is not JSON", "{broken"],
+    ["JSON that is not an event", "{}"],
+    ["an unknown version", JSON.stringify({ ...createReserved(), version: 2 })],
+    ["a wrong payload", JSON.stringify({ ...createReserved(), payload: {} })],
+  ])("reports %s as broken", (_, text) => {
+    const value = text === null ? null : Buffer.from(text);
+    expect(() => parseMessage(value)).toThrow(BrokenMessageError);
   });
 });
 

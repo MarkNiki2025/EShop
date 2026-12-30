@@ -9,7 +9,7 @@ const rows = [
   { position: 3n, key: "third", event: {} },
 ];
 
-function createPublisher(failingKey?: string) {
+function createPublisher(failingKey?: string, onPublish?: () => void) {
   const steps: string[] = [];
   const database: OutboxDatabase = {
     outboxEvent: {
@@ -23,6 +23,7 @@ function createPublisher(failingKey?: string) {
     publish: async (key: string) => {
       if (key === failingKey) throw new Error("Kafka is down");
       steps.push(`published ${key}`);
+      onPublish?.();
     },
   };
   const publisher = new OutboxPublisher(
@@ -49,6 +50,14 @@ describe("OutboxPublisher", () => {
   it("keeps the failed row and all later rows unsent", async () => {
     const { publisher, steps } = createPublisher("second");
     await expect(publisher.publishPending()).rejects.toThrow("Kafka is down");
+    expect(steps).toEqual(["published first", "marked 1"]);
+  });
+
+  it("stops after the current message when the service shuts down", async () => {
+    let stop = () => {};
+    const { publisher, steps } = createPublisher(undefined, () => stop());
+    stop = () => void publisher.onModuleDestroy();
+    await publisher.publishPending();
     expect(steps).toEqual(["published first", "marked 1"]);
   });
 });
