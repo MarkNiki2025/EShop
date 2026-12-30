@@ -31,6 +31,9 @@ export const eventSchemas = {
   PaymentRequested: {
     1: z.object({ orderId, paymentId, amount: priceSchema }),
   },
+  PaymentLinkCreated: {
+    1: z.object({ orderId, paymentId, url: z.url() }),
+  },
   PaymentSucceeded: { 1: z.object({ orderId, paymentId }) },
   OrderConfirmed: { 1: z.object({ orderId }) },
   OrderCancelled: {
@@ -49,6 +52,7 @@ export const eventTopics = {
   StockReserved: "inventory.events",
   StockReservationFailed: "inventory.events",
   PaymentRequested: "payments.commands",
+  PaymentLinkCreated: "payments.events",
   PaymentSucceeded: "payments.events",
   ProductChanged: "products.events",
 } as const satisfies Record<EventType, string>;

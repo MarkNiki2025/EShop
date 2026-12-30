@@ -273,6 +273,9 @@ catalogs:
     sass:
       specifier: ^1.109.0
       version: 1.109.0
+    stripe:
+      specifier: ^23.4.0
+      version: 23.4.0
     tsc-alias:
       specifier: ^1.9.12
       version: 1.9.12
@@ -538,6 +541,9 @@ importers:
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
+      stripe:
+        specifier: 'catalog:'
+        version: 23.4.0(@types/node@26.6.12)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -551,6 +557,9 @@ importers:
       tsc-alias:
         specifier: 'catalog:'
         version: 1.9.12
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(msw@3.0.13(@types/node@26.6.12)(supports-color@11.0.0)(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(sass@1.109.0)))(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(sass@1.109.0))
 
   frontend/console:
     dependencies:
@@ -3244,6 +3253,15 @@ packages:
     resolution: {integrity: sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==}
     engines: {node: '>=12'}
 
+  stripe@23.4.0:
+    resolution: {integrity: sha512-9TCSxe0M1pQheiq1CwF0at7AOLZn3FWQma5KOk3k239jNZRMbknTsMeNPQO2xCxXEzDAoYn9LNznScfroZq91A==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@types/node': '>=20'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
+
   strtok3@10.11.0:
     resolution: {integrity: sha512-ptaGBJqEqycXA16kl4C/uJMfGQS/zfg0mMOmkBUUS4yFf8R5m98aZNkvStLS1EhF/B2bEHFLnxFuZGPo7PRVZQ==}
     engines: {node: '>=18'}
@@ -5784,6 +5802,10 @@ snapshots:
   strip-ansi@7.2.0:
     dependencies:
       ansi-regex: 6.6.0
+
+  stripe@23.4.0(@types/node@26.6.12):
+    optionalDependencies:
+      '@types/node': 26.6.12
 
   strtok3@10.11.0:
     dependencies:

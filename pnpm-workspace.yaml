@@ -36,6 +36,7 @@ catalog:
   reflect-metadata: ^0.2.2
   rxjs: ^7.8.2
   sass: ^1.109.0
+  stripe: ^23.4.0
   tsc-alias: ^1.9.12
   turbo: ^2.11.17
   typescript: ~6.0.3

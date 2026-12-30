@@ -119,6 +119,7 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 - `pnpm db:migrate`: applies the existing migrations of every service; run it before the services start
 - `pnpm --filter @eshop/orders migrate:dev --name <name>`: creates and applies a migration after a change in `prisma/schema.prisma`
 - `pnpm --filter @eshop/inventory seed`: adds the starting products and their `ProductChanged` events; needs a build, safe to run twice
+- `stripe listen --all-snapshot --forward-to localhost:3003/webhooks/stripe`: sends Stripe test webhooks to local `payments`; its `whsec_` secret goes into `STRIPE_WEBHOOK_SECRET`
 - `pnpm lint`: Biome check (lint and formatting); `pnpm format` applies the fixes
 
 ## Ports and environment variables
@@ -134,4 +135,4 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 | storefront | 4000 (fixed in its `package.json`) |
 | console | 4001 (fixed in its `package.json`) |
 
-`DATABASE_URL` and `KAFKA_BROKERS`: orders, inventory, payments and notifications. Every service has `PORT`. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.
+`DATABASE_URL` and `KAFKA_BROKERS`: orders, inventory, payments and notifications. Every service has `PORT`. payments also has `STRIPE_SECRET_KEY` (test keys only), `STRIPE_WEBHOOK_SECRET` and `STOREFRONT_URL`. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.
