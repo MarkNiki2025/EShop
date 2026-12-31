@@ -78,7 +78,7 @@ Schemas: `shared/src/contracts`. Errors: `{ code, message, correlationId }`.
 
 **Live updates.** Sent from memory after the commit, with a heartbeat every 25 seconds.
 
-**Photos.** Files are in `backend/gateway/photos`. In Docker they are in the `gateway-photos` volume, which is filled from the image only while it is empty.
+**Photos.** Files are in `backend/gateway/photos`: photos and SVG pictures drawn from Lucide icons. In Kubernetes they are part of the `gateway` image, so a new picture needs a new image. In Docker they are in the `gateway-photos` volume, which is filled from the image only while it is empty.
 
 ## Reasons
 
