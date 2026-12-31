@@ -10,6 +10,7 @@ describe("canChangeStatus", () => {
     ["created", "cancelled"],
     ["reserved", "payment"],
     ["reserved", "cancelled"],
+    ["reserved", "confirmed"],
     ["payment", "confirmed"],
     ["payment", "cancelled"],
   ] as const)("allows %s -> %s", (from, to) => {
@@ -18,7 +19,6 @@ describe("canChangeStatus", () => {
 
   it.each([
     ["created", "confirmed"],
-    ["reserved", "confirmed"],
     ["confirmed", "cancelled"],
     ["cancelled", "confirmed"],
     ["cancelled", "cancelled"],

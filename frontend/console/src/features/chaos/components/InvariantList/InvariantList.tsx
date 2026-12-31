@@ -5,7 +5,7 @@ type Invariant = ChaosState["invariants"][number];
 
 const INVARIANT_LABELS: Record<Invariant["name"], string> = {
   "stock-not-negative": "Залишок товару не від'ємний",
-  "every-order-finished": "Кожне замовлення дійшло до кінцевого стану",
+  "every-order-finished": "Жодне замовлення не застрягло",
   "no-double-charge": "Жодної подвійної оплати",
 };
 

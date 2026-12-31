@@ -109,3 +109,24 @@ describe("createEvent", () => {
     ).toThrow("needs a correlationId");
   });
 });
+
+describe("PaymentRequested versions", () => {
+  it("reads version 1 as a real payment", () => {
+    const { payload, ...envelope } = createEvent(
+      "PaymentRequested",
+      {
+        orderId: crypto.randomUUID(),
+        paymentId: crypto.randomUUID(),
+        amount: 100,
+        isSimulated: true,
+      },
+      { correlationId: "test" },
+    );
+    const { isSimulated: _, ...oldPayload } = payload;
+    const old = { ...envelope, version: 1, payload: oldPayload };
+    expect(parseMessage(Buffer.from(JSON.stringify(old)))).toMatchObject({
+      version: 2,
+      payload: { ...oldPayload, isSimulated: false },
+    });
+  });
+});

@@ -741,9 +741,6 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
-      msw:
-        specifier: 'catalog:'
-        version: 3.0.13(@types/node@26.6.12)(supports-color@11.0.0)(typescript@6.0.3)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(sass@1.109.0))
       sass:
         specifier: 'catalog:'
         version: 1.109.0

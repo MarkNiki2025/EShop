@@ -3,6 +3,7 @@ import {
   Get,
   Next,
   Post,
+  Put,
   Req,
   Res,
   UseGuards,
@@ -19,6 +20,7 @@ export class OpsMonitoringController {
   constructor(private readonly monitoring: OpsMonitoringService) {}
 
   @Get([
+    "chaos",
     "dead-letters",
     "events",
     "events/stream",
@@ -36,7 +38,22 @@ export class OpsMonitoringController {
     await this.monitoring.forward(request, response, next);
   }
 
-  @Post(["dead-letters/replay", "dead-letters/discard"])
+  @Put("chaos/settings")
+  async forwardChange(
+    @Req() request: Request,
+    @Res() response: Response,
+    @Next() next: NextFunction,
+  ): Promise<void> {
+    await this.monitoring.forward(request, response, next);
+  }
+
+  @Post([
+    "chaos/runs",
+    "chaos/services/:name/start",
+    "chaos/services/:name/stop",
+    "dead-letters/discard",
+    "dead-letters/replay",
+  ])
   async forwardCommand(
     @Req() request: Request,
     @Res() response: Response,

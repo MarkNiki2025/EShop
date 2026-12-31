@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type {
-  AppEvent,
-  CancelReason,
-  OrderStatus,
+import {
+  type AppEvent,
+  type CancelReason,
+  type OrderStatus,
+  scenarioProductIds,
 } from "@eshop/shared/contracts";
 import { createEvent, OnEvent, OutboxService } from "@eshop/shared/kafka";
 import { Injectable, Logger } from "@nestjs/common";
@@ -89,6 +90,7 @@ export class OrdersService {
       orderId,
       paymentId: randomUUID(),
       amount: order.total,
+      isSimulated: await this.isScenarioOrder(orderId, transaction),
     });
     await this.outbox.add(transaction, orderId, paymentRequested);
   }
@@ -200,6 +202,16 @@ export class OrdersService {
       orderId,
       createEvent("CancelPayment", { orderId }, options),
     );
+  }
+
+  private async isScenarioOrder(
+    orderId: string,
+    transaction: Prisma.TransactionClient,
+  ): Promise<boolean> {
+    const count = await transaction.orderItem.count({
+      where: { orderId, productId: { in: scenarioProductIds } },
+    });
+    return count > 0;
   }
 
   private async changeStatus(

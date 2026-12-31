@@ -11,19 +11,19 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 | 3. First order through Kafka | done |
 | 4. Reliability | done |
 | 5. Storefront | done |
-| 6. Operator console and monitoring | in progress |
+| 6. Operator console and monitoring | done |
 | 7. Tests with real Kafka, 500 orders, README | not planned in detail |
 | 8. Kubernetes on AWS | planned, not started |
 
 ## Backend
 
-- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`; step 11, Loki and the logs of an order; step 12, a trace without gaps and `EmailSent`; step 14, dead letters with replay and discard.
-- **Next:** stage 6, steps 15 and 16 (chaos, 500 orders).
+- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`; step 11, Loki and the logs of an order; step 12, a trace without gaps and `EmailSent`; step 14, dead letters with replay and discard; step 15, chaos; step 16, the scenario of 500 orders with three invariants.
+- **Next:** stage 8 (deployment), then stage 7.
 
 ## Frontend
 
-- **Done:** all storefront pages on the real `gateway`; console login, events, orders with their logs, topics, dead letters and service states on the real `gateway`; chaos still on mocks.
-- **Next:** connect chaos when its API exists (stage 6, step 15).
+- **Done:** all storefront pages on the real `gateway`; console login, events, orders with their logs, topics, dead letters, chaos and service states on the real `gateway`.
+- **Next:** nothing planned.
 
 ## Checked by hand
 
@@ -34,8 +34,10 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - Logs, retries, a skipped duplicate and a dead letter of an order on its page in the console; the same page with Loki stopped.
 - A dead letter replayed in the console: the order continued; five parallel replays sent one message; a replay with Kafka stopped and a rebuild kept the right states. On a separate Kafka and PostgreSQL.
 - Causes of every event for a paid order, a declined card and a timeout with late money, on a separate Kafka with a replaced Stripe client.
+- 500 orders twice, with 35% failed payments, 30% duplicates and 20% events out of order: once with `payments` killed and `orders` restarted, once with `inventory` killed. Every order finished, no violations, no dead letters. On a separate Kafka and PostgreSQL, services outside Docker.
+- `docker-proxy` with test containers: allowed services stop and start, every other request is refused.
 
-**Not checked:** a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).
+**Not checked:** the stop buttons of the console inside the full `pnpm stack:up`; a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).
 
 ## Known problems
 
@@ -45,6 +47,5 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - `/metrics` has no login and `gateway` is open to the internet. Close it from outside in stage 8.
 - Live updates are sent from memory, so they work with one `gateway` instance. Needed for stage 8.
 - Kafka has no login and no access rules. Stage 8 closes it with network rules.
-- Mocks work only in `pnpm dev`. A production build of the console hides chaos from the menu; opened by address, the page shows an error until its API exists.
 - While Kafka does not answer, the pages of the console that read the `monitoring` database can answer 500 for up to a minute. The Kafka metrics of `monitoring` occupy all four threads of the Node.js pool, and a new database connection waits for a free one. With `UV_THREADPOOL_SIZE=32` it did not happen.
 - There is no CI: checks run only on the developer's computer.

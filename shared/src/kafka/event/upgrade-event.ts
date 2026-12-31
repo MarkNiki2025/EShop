@@ -14,6 +14,9 @@ const payloadUpgrades: Partial<
   OrderCancelled: {
     1: (payload) => ({ ...payload, customer: null }),
   },
+  PaymentRequested: {
+    1: (payload) => ({ ...payload, isSimulated: false }),
+  },
 };
 
 export function upgradeToCurrentVersion(event: AppEvent): AppEvent {

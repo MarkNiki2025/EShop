@@ -40,7 +40,7 @@ sequenceDiagram
 
 `gateway` reads the same events, updates its copy of the order and sends the new status to the browser. Not enough stock: `StockReservationFailed`, and `orders` cancels with `OUT_OF_STOCK`.
 
-Statuses: `created` → `reserved` → `payment` → `confirmed`; `cancelled` is possible before `confirmed`. Rules: `canChangeStatus` in `backend/orders/src/internal/orders/order.domain.ts`.
+Statuses: `created` → `reserved` → `payment` → `confirmed`; `cancelled` is possible before `confirmed`. `reserved` → `confirmed` happens when `PaymentSucceeded` overtakes `PaymentLinkCreated`: they are sent by different paths, so their order is not guaranteed. Rules: `canChangeStatus` in `backend/orders/src/internal/orders/order.domain.ts`.
 
 ## Kafka code (`shared/src/kafka`)
 

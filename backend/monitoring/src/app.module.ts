@@ -2,9 +2,15 @@ import {
   ApiExceptionFilter,
   BackendInfraModule,
 } from "@eshop/shared/backend-infra";
-import { KafkaClientModule, KafkaHealth } from "@eshop/shared/kafka";
+import {
+  ChaosModule,
+  KafkaClientModule,
+  KafkaHealth,
+  OutboxModule,
+} from "@eshop/shared/kafka";
 import { type DynamicModule, Module, ValidationPipe } from "@nestjs/common";
 import { APP_FILTER, APP_PIPE } from "@nestjs/core";
+import { ChaosApiModule } from "@/api/chaos/chaos-api.module.js";
 import { DeadLettersModule } from "@/api/dead-letters/dead-letters.module.js";
 import { EventsModule } from "@/api/events/events.module.js";
 import { OrdersModule } from "@/api/orders/orders.module.js";
@@ -17,6 +23,7 @@ import { KafkaMetricsModule } from "@/internal/kafka-metrics/kafka-metrics.modul
 import { KafkaReaderModule } from "@/internal/kafka-reader/kafka-reader.module.js";
 import { LokiModule } from "@/internal/loki/loki.module.js";
 import { PrometheusModule } from "@/internal/prometheus/prometheus.module.js";
+import { ServiceContainersModule } from "@/internal/service-containers/service-containers.module.js";
 
 @Module({})
 export class AppModule {
@@ -34,6 +41,13 @@ export class AppModule {
           service: "monitoring",
           brokers: env.KAFKA_BROKERS,
         }),
+        ChaosModule.forRoot({
+          isEnabled: env.CHAOS_ENABLED,
+          monitoringUrl: `http://localhost:${env.PORT}`,
+        }),
+        OutboxModule.forRoot(PrismaService),
+        ServiceContainersModule.forRoot(env.DOCKER_PROXY_URL),
+        ChaosApiModule,
         PrometheusModule.forRoot(env.PROMETHEUS_URL),
         LokiModule.forRoot(env.LOKI_URL),
         KafkaReaderModule,

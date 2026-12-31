@@ -1,5 +1,6 @@
 "use client";
 
+import type { ChaosState } from "@eshop/shared/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { QueryError } from "@/components/QueryError/QueryError";
 import { chaosQueryOptions } from "@/entities/chaos/chaos.queries";
@@ -8,6 +9,13 @@ import { ChaosSettingsForm } from "@/features/chaos/components/ChaosSettingsForm
 import { InvariantList } from "@/features/chaos/components/InvariantList/InvariantList";
 import { ServiceSwitches } from "@/features/chaos/components/ServiceSwitches/ServiceSwitches";
 import styles from "./ChaosScreen.module.scss";
+
+function hasStuckOrders({ invariants }: ChaosState): boolean {
+  return invariants.some(
+    ({ name, violationCount }) =>
+      name === "every-order-finished" && violationCount > 0,
+  );
+}
 
 export function ChaosScreen() {
   const {
@@ -40,11 +48,18 @@ export function ChaosScreen() {
           <div className={styles.column}>
             <section className={styles.panel}>
               <h2>Запуск замовлень</h2>
-              <ChaosRunPanel lastRun={chaos.lastRun} />
+              <ChaosRunPanel
+                lastRun={chaos.lastRun}
+                hasStuckOrders={hasStuckOrders(chaos)}
+              />
             </section>
             <section className={styles.panel}>
               <h2>Перевірки</h2>
-              <InvariantList invariants={chaos.invariants} />
+              {chaos.invariants.length > 0 ? (
+                <InvariantList invariants={chaos.invariants} />
+              ) : (
+                <p>З'являться після першого запуску замовлень.</p>
+              )}
             </section>
             <section className={styles.panel}>
               <h2>Сервіси</h2>

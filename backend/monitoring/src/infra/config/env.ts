@@ -1,4 +1,5 @@
 import {
+  chaosEnvShape,
   databaseUrlSchema,
   kafkaBrokersSchema,
   portSchema,
@@ -10,6 +11,8 @@ export const envSchema = z.object({
   DATABASE_URL: databaseUrlSchema,
   KAFKA_BROKERS: kafkaBrokersSchema,
   LOKI_URL: z.url(),
+  CHAOS_ENABLED: chaosEnvShape.CHAOS_ENABLED,
+  DOCKER_PROXY_URL: z.url().optional(),
   GATEWAY_URL: z.url(),
   ORDERS_URL: z.url(),
   INVENTORY_URL: z.url(),

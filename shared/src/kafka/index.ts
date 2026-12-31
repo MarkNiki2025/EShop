@@ -1,3 +1,6 @@
+export { ChaosModule } from "@/kafka/chaos/chaos.module.js";
+export { ChaosSettingsService } from "@/kafka/chaos/chaos-settings.service.js";
+export { isChosen } from "@/kafka/chaos/is-chosen.js";
 export {
   createKafkaClient,
   KAFKA_CLIENT,

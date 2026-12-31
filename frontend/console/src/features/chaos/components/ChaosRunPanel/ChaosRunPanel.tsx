@@ -40,9 +40,11 @@ function RunProgress({ run }: { run: ChaosRun }) {
   );
 }
 
-export function ChaosRunPanel({ lastRun }: { lastRun: ChaosRun | null }) {
+type ChaosRunPanelProps = { lastRun: ChaosRun | null; hasStuckOrders: boolean };
+
+export function ChaosRunPanel({ lastRun, hasStuckOrders }: ChaosRunPanelProps) {
   const queryClient = useQueryClient();
-  const isRunning = lastRun !== null && lastRun.finishedAt === null;
+  const isRunning = lastRun?.finishedAt === null && !hasStuckOrders;
   const { mutateAsync: startRun, error } = useMutation({
     mutationFn: startChaosRun,
     onSuccess: () => queryClient.invalidateQueries(chaosQueryOptions),

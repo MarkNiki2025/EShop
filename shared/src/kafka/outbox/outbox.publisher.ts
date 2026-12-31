@@ -7,6 +7,7 @@ import {
   type OnModuleDestroy,
 } from "@nestjs/common";
 import type { AppEvent } from "@/contracts/events.js";
+import { DeliveryChaosService } from "@/kafka/chaos/delivery-chaos.service.js";
 import { EventPublisher } from "@/kafka/publisher/event-publisher.js";
 import { OUTBOX_DATABASE, type OutboxDatabase } from "./outbox.database.js";
 
@@ -24,6 +25,7 @@ export class OutboxPublisher
   constructor(
     @Inject(OUTBOX_DATABASE) private readonly database: OutboxDatabase,
     private readonly publisher: EventPublisher,
+    private readonly chaos: DeliveryChaosService,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -44,7 +46,12 @@ export class OutboxPublisher
 
     for (const row of rows) {
       if (!this.isRunning) return;
-      await this.publisher.publish(row.key, row.event as AppEvent);
+      if (this.chaos.shouldPostpone(row.position)) continue;
+      const event = row.event as AppEvent;
+      await this.publisher.publish(row.key, event);
+      if (this.chaos.shouldDuplicate()) {
+        await this.publisher.publish(row.key, event);
+      }
       await this.database.outboxEvent.update({
         where: { position: row.position },
         data: { sentAt: new Date() },

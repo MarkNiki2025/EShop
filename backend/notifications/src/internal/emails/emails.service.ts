@@ -1,4 +1,4 @@
-import type { AppEvent } from "@eshop/shared/contracts";
+import { type AppEvent, isScenarioEmail } from "@eshop/shared/contracts";
 import { OnEvent } from "@eshop/shared/kafka";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import type { Prisma } from "@/generated/prisma/client.js";
@@ -40,7 +40,7 @@ export class EmailsService {
           kind: "shop",
           correlationId,
           causationId,
-          to: this.shopEmail,
+          to: isScenarioEmail(customer.email) ? customer.email : this.shopEmail,
           ...createShopEmail(order),
         },
       ],

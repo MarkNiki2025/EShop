@@ -23,10 +23,13 @@ model Payment {
   status         PaymentStatus @default(pending)
   sessionId      String?       @unique
   requestEventId String?       @db.Uuid
+  correlationId  String?
+  autoPayAt      DateTime?
   createdAt      DateTime      @default(now())
 
   @@unique([orderId], where: raw("status = 'succeeded'"), map: "payments_one_success_per_order")
   @@index([orderId])
+  @@index([status, autoPayAt])
   @@map("payments")
 }
 

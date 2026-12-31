@@ -11,7 +11,6 @@ import {
   EventConsumer,
 } from "@/kafka/consumer/event-consumer.js";
 import type { EventDatabase } from "@/kafka/consumer/processed-events.js";
-import { EventPublisher } from "@/kafka/publisher/event-publisher.js";
 
 interface KafkaOptions extends KafkaClientOptions {
   database: Type<EventDatabase>;
@@ -32,9 +31,7 @@ export class KafkaModule {
         { provide: EVENT_DATABASE, useExisting: database },
         DeadLetterPublisher,
         EventConsumer,
-        EventPublisher,
       ],
-      exports: [EventPublisher],
     };
   }
 }

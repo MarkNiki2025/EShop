@@ -187,6 +187,7 @@ services:
       DATABASE_URL: postgresql://gateway:${SERVICES_DB_PASSWORD}@postgres:5432/gateway
       KAFKA_BROKERS: kafka:9093
       LOKI_URL: http://loki:3100
+      CHAOS_ENABLED: ${CHAOS_ENABLED:-false}
       STOREFRONT_URL: ${STOREFRONT_URL:-http://localhost:4000}
       CONSOLE_URL: ${CONSOLE_URL:-http://localhost:4001}
       MONITORING_URL: http://monitoring:3005
@@ -214,6 +215,8 @@ services:
       DATABASE_URL: postgresql://orders:${SERVICES_DB_PASSWORD}@postgres:5432/orders
       KAFKA_BROKERS: kafka:9093
       LOKI_URL: http://loki:3100
+      CHAOS_ENABLED: ${CHAOS_ENABLED:-false}
+      MONITORING_URL: http://monitoring:3005
     depends_on:
       orders-migrate:
         condition: service_completed_successfully
@@ -233,6 +236,8 @@ services:
       DATABASE_URL: postgresql://inventory:${SERVICES_DB_PASSWORD}@postgres:5432/inventory
       KAFKA_BROKERS: kafka:9093
       LOKI_URL: http://loki:3100
+      CHAOS_ENABLED: ${CHAOS_ENABLED:-false}
+      MONITORING_URL: http://monitoring:3005
     depends_on:
       inventory-migrate:
         condition: service_completed_successfully
@@ -252,6 +257,8 @@ services:
       DATABASE_URL: postgresql://payments:${SERVICES_DB_PASSWORD}@postgres:5432/payments
       KAFKA_BROKERS: kafka:9093
       LOKI_URL: http://loki:3100
+      CHAOS_ENABLED: ${CHAOS_ENABLED:-false}
+      MONITORING_URL: http://monitoring:3005
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-sk_test_replace_me}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-whsec_replace_me}
       STOREFRONT_URL: ${STOREFRONT_URL:-http://localhost:4000}
@@ -276,6 +283,8 @@ services:
       DATABASE_URL: postgresql://notifications:${SERVICES_DB_PASSWORD}@postgres:5432/notifications
       KAFKA_BROKERS: kafka:9093
       LOKI_URL: http://loki:3100
+      CHAOS_ENABLED: ${CHAOS_ENABLED:-false}
+      MONITORING_URL: http://monitoring:3005
       SHOP_EMAIL: ${SHOP_EMAIL:-shop@example.com}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
@@ -298,17 +307,38 @@ services:
       DATABASE_URL: postgresql://monitoring:${SERVICES_DB_PASSWORD}@postgres:5432/monitoring
       KAFKA_BROKERS: kafka:9093
       LOKI_URL: http://loki:3100
+      CHAOS_ENABLED: ${CHAOS_ENABLED:-false}
+      DOCKER_PROXY_URL: http://docker-proxy:2375
       GATEWAY_URL: http://gateway:3000
       ORDERS_URL: http://orders:3001
       INVENTORY_URL: http://inventory:3002
       PAYMENTS_URL: http://payments:3003
       NOTIFICATIONS_URL: http://notifications:3004
       PROMETHEUS_URL: http://prometheus:9090
+    networks:
+      - default
+      - docker-control
     depends_on:
       monitoring-migrate:
         condition: service_completed_successfully
       kafka-topics:
         condition: service_completed_successfully
+
+  docker-proxy:
+    profiles: [full]
+    image: wollomatic/socket-proxy:1.14.0
+    user: "0:0"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges"]
+    command:
+      - -listenip=0.0.0.0
+      - -allowfrom=monitoring
+      - -allowPOST=/containers/eshop-(orders|inventory|payments|notifications)-1/(start|stop)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - docker-control
 
   storefront:
     profiles: [full]
@@ -350,3 +380,7 @@ volumes:
   prometheus-data:
   loki-data:
   gateway-photos:
+
+networks:
+  docker-control:
+    internal: true

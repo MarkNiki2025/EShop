@@ -1,4 +1,5 @@
 export {
+  chaosEnvShape,
   databaseUrlSchema,
   kafkaBrokersSchema,
   parseEnv,
