@@ -1,8 +1,8 @@
 # EShop
 
-Event-driven shop on Kafka: 6 NestJS services, 2 Next.js apps, pnpm monorepo. Mark's trainee test task.
+Event-driven shop on Kafka: 6 NestJS services, 2 Next.js apps, pnpm monorepo.
 
-Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md` before working. Stage 3 is done. In progress: stage 4 (backend) and stage 6 (console), both plans approved by Mark.
+Before working read `docs/status.md` (what is done, what is next, known problems), then the document of the stage you work on. Decisions and their reasons are in `docs/plan.md`.
 
 ## Layout
 
@@ -10,14 +10,14 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 - `frontend/storefront` (port 4000), `frontend/console` (port 4001)
 - `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), `@eshop/shared/backend-infra` (logs, `/health`, `/metrics`, env parsing, app start for every backend service), `@eshop/shared/kafka` (`KafkaModule`, `@OnEvent`, `createEvent`, `EventPublisher`). `@eshop/shared/frontend` (HTTP client with token refresh, query client, SSE connection, form controls) is only for the two Next.js apps. The frontend never imports `backend-infra` or `kafka`. SCSS sizes, breakpoints, color names and mixins: `shared/src/styles`
 - `docker/`: Compose and infrastructure configs
-- `docs/`: short plans in English
+- `docs/`: architecture (`plan.md`), current state (`status.md`), one document per stage. In English
 
-### Inside a backend service (same as Mark's Table project)
+### Inside a backend service
 
 - `src/api/<feature>`, `src/common`, `src/infra` (env, DB, Kafka), `src/internal`
-- Each folder in `src/api` has one module, one controller and one service (Mark's rule). Never add a second service: logic that needs its own service goes to `src/internal/<name>` with its own module and no controller. A feature without HTTP requests (Kafka handlers only) also lives in `src/internal`.
+- Each folder in `src/api` has one module, one controller and one service. Never add a second service: logic that needs its own service goes to `src/internal/<name>` with its own module and no controller. A feature without HTTP requests (Kafka handlers only) also lives in `src/internal`.
 
-### Inside a frontend app (same as Mark's delivery_food project)
+### Inside a frontend app
 
 - `src/app`: routes only
 - `src/screens/<name>/<Name>Screen.tsx`
@@ -26,24 +26,27 @@ Read `docs/plan.md` (decisions, events, stages) and the current `docs/stage-N.md
 - `src/components/ui`, `src/shared`, `src/styles` (each app sets its own color values in `_themes.scss`)
 - Imports go downward only. Alias: `@/`
 
-## Working with Mark
+## Git and worktrees
 
-- Talk to Mark in Ukrainian. Files in the repo are in English and short; retell plans to him in Ukrainian in chat.
-- Mark wants to understand the project, so teach as you go: short and plain, one idea at a time, with concrete examples from this repo (real files, commands, snippets). No analogies unless he asks. He makes the design decisions.
-- Work in small steps. For each step, present the options with an in-depth explanation of each, and let Mark choose.
-- Before implementing something that uses a **new** concept, have Mark explain it in his own words. Check the explanation and correct mistakes first. Ask about how the project works (who does what, how data flows), not about rare bugs.
-- Do not ask again about concepts he has already explained correctly. So far: outbox publish order, how a pnpm workspace shares one package, what Pino, Loki, Prometheus, Compose and Turborepo each do, why `import type` breaks NestJS injection, what Turborepo takes from cache, why env is validated at startup, and how `correlationId` traces one order through the logs. Add to this list as he learns.
-- If a choice is not settled in `docs/plan.md`, do not decide it yourself. Present the options and ask Mark.
-- If a library makes life simpler, use it.
+- Branches are `type/short-name` (`feat/...`, `fix/...`, `chore/...`, `docs/...`), because git forbids `:` in branch names. Commit and PR titles are `type: description`.
+- One branch, one topic: a branch has only the changes its name promises, plus the shared code and docs that topic needs.
+- The main folder stays on `main`; it is where the project is run. Every task gets a branch from an updated `main` in its own worktree, `.claude/worktrees/<name>`. Reuse the worktree while the task continues, do not create a second one.
+- A new worktree needs `pnpm install` and the ignored files listed in `.worktreeinclude`. `EnterWorktree` copies them; after `git worktree add` copy them by hand.
+- Worktrees isolate code, not the running project: ports, PostgreSQL and Kafka are shared. `pnpm dev`, `pnpm stack:up` and `pnpm db:migrate` run in one place at a time. `lint`, `typecheck`, `test` and `build` can run in any worktree.
+- `shared/**`, root configs, the lockfile and `CLAUDE.md` are changed by one open branch at a time. Check `gh pr list` and `git worktree list` first.
+- List files by name in `git add`, never `git add .`. Before a PR run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`, and write the results in its description.
+- Never force push and never merge a PR.
+- Remove a worktree only when its PR is merged, `git status` is clean and nothing is unpushed.
 
-## Parallel threads
+## Documentation
 
-Several Claude threads may work at once. Details are in "Parallel Claude threads" in `docs/plan.md`.
+- The PR that changes behaviour also updates the stage document and `docs/status.md`.
+- A stage document describes how the finished feature works, not how it was built: the problem, the design and its reasons, data flow, contracts, failures, how to check it, limits. No dates, no names, no "we agreed".
+- `docs/status.md` holds only the current state. Replace old lines, never append a log.
 
-- **Frontend thread** edits only `frontend/**`. **Backend thread** edits only `backend/**` and `docker/**`.
-- **Shared area:** `shared/**`, root configs, the lockfile, `CLAUDE.md`, `docs/plan.md`. Do not change it without Mark's approval, unless the current stage plan assigns that change to your thread.
-- One thread changes the shared area or installs dependencies at a time. Tell the other thread what changed.
-- Need something outside your area? Stop and ask. Do not work around it with a local copy of a contract.
+## Compact instructions
+
+Keep: the current task and branch, decisions with their reasons, unfinished work, results of checks, the exact next step.
 
 ## Code rules
 
@@ -58,7 +61,7 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 
 - Start names with a verb and be specific (`calculateTotal`, `filterActiveUsers`), never `process`, `handle` or `manage`. Booleans start with `is`, `has`, `can` or `should`.
 - One method, one task. Split validating, saving and sending into separate methods.
-- At most 3 parameters, ideally 0 to 2; with more pass one object. No boolean flag parameters: write two methods.
+- 0 to 2 parameters; 3 or more go into one object. No boolean flag parameters: write two methods.
 - Public methods first, then the private ones they call, ordered from general to detail.
 - Type every argument and return value explicitly.
 
@@ -96,11 +99,9 @@ Several Claude threads may work at once. Details are in "Parallel Claude threads
 - **correlationId:** taken from the HTTP request or generated at the entry point, then copied into every event and restored by the consumer. `causationId` is the `id` of the event that caused this one.
 - **Secrets:** only in environment variables. Never commit `.env` or log secrets. Keep `.env.example` current, with fake values.
 - **Migrations:** Prisma Migrate only, one history per service, committed with the code that needs it. Never edit an applied migration.
-- **Health:** `/health` says the process is alive and does not check dependencies. DB and Kafka readiness is a separate check, from stage 2.
+- **Health:** `/health` says the process is alive and does not check dependencies. `/ready` checks PostgreSQL and Kafka.
 - **HTTP errors:** use NestJS exceptions with correct 4xx/5xx codes. Log the details with `correlationId`; never return stack traces or DB errors to the client.
-- **Git:** branches are `type/short-name` (`feat/...`, `fix/...`, `chore/...`), because git forbids `:` in branch names. Commit and PR titles are `type: description`.
-- **One branch, one topic** (Mark's strict rule): a branch contains only changes that match its name. A frontend branch has only frontend changes, a backend branch only backend changes, plus the shared code and docs that this topic itself needs. Anything else goes to its own branch from an updated `main`. Before writing code, check `git branch --show-current`; if the task does not fit the branch, stop and give Mark the command for a new one. Before a commit, check `git status` and list files by name; no `git add .`. Finish and commit one topic before switching to another.
-- **One folder:** no git worktrees, Mark finds them confusing. All threads work in this folder: one thread edits at a time, and nobody switches branches while another thread may be working.
+- **Libraries:** if a library makes the code simpler, use it.
 
 ## Tests
 
