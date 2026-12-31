@@ -17,14 +17,14 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 
 ## Backend
 
-- **Done in stage 6:** step 8, `monitoring` saves every Kafka message.
-- **Next:** stage 6, step 9: events and trace API, SSE stream, operator login under `/ops/auth`. Open decision: how the first operator is created. Option A, a terminal command that gives the role to a registered user (no password is stored anywhere). Option B, email and password in `.env`, created at startup.
-- **Then:** steps 10 to 12 (metrics, logs, gaps in the trace), 14 to 16 (dead letters, chaos, 500 orders).
+- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services.
+- **Next:** stage 6, step 10: metrics and `/topics` data.
+- **Then:** steps 11 and 12 (logs, gaps in the trace), 14 to 16 (dead letters, chaos, 500 orders).
 
 ## Frontend
 
 - **Done:** all storefront pages on the real `gateway`; all console pages on mocks.
-- **Next:** stage 6, step 13: connect the console pages. Waits for steps 9 to 12.
+- **Next:** stage 6, step 13: connect the console pages. Waits for steps 10 to 12.
 
 ## Checked by hand
 

@@ -70,9 +70,17 @@ All pages are built and work on MSW mocks. Structure and data rules are the same
 
 `kafka-reader` in `monitoring` reads every topic from the beginning in batches of up to 500. A batch is saved to `kafka_messages` before its offset is committed; if saving fails, it is read again after 2 seconds. The unique topic, partition and offset make a second read harmless. A repeated `eventId` is saved and marked `isDuplicate`; a broken message is saved with `rawValue` and `error`. Rebuild: stop `monitoring`, run `pnpm --filter @eshop/monitoring events:rebuild`, start it again.
 
+## Console API (step 9)
+
+- **First operator:** a customer registers in the storefront, then `pnpm --filter @eshop/gateway operator:grant <email>` gives the role. No password is kept in the environment.
+- **Login:** `/ops/auth` checks the same email and password, but answers "wrong email or password" when the user is not an operator. The access token carries only the user id, so `OperatorGuard` reads the role from the database on every `/ops` request: a customer token in the operator cookie is refused, and a removed role stops working at once.
+- **Requests:** `gateway` checks the operator and passes the request to `monitoring` without cookies, with the same `correlationId`. If `monitoring` does not answer, the console gets 503.
+- **Live events:** a message is sent to the stream only after it is saved. After a lost connection the console asks for `after` its newest position, so nothing is missed. Every 25 seconds a heartbeat keeps the stream open.
+- **Orders:** one `CreateOrder` message is one row of the list. The status is a pure function of all messages of the order. It takes the furthest state reached, not the last message, because after a rebuild the topics are read one after another. A message with an error does not change the status.
+- **Services:** `monitoring` asks `/ready` of every service each 5 seconds, only while someone needs the answer.
+
 ## Plan: real data
 
-9. **API**: events, trace, SSE stream, and the readiness of services (`/ops/services` with its live stream) for the console header. In `gateway`: `/ops/auth` with its own cookies, only `operator` may call `/ops`, the role is read from the database on every `/ops` request because the token carries only the user id, and requests are passed to `monitoring` (new env variables `CONSOLE_URL`, allowed in CORS next to `STOREFRONT_URL`, and `MONITORING_URL`). The first operator is a registered user who gets the role from the terminal command `operator:grant <email>`, so no password is kept in the environment. Logs and event handlings in the trace stay empty until step 11.
 10. **Metrics**: processing time, retries, DLQ size and lag in every service through `shared`; Prometheus in Compose; `/topics` data.
 11. **Logs**: Loki in Compose, logs of one order in the trace. Retries and skipped duplicates are already logged by the shared consumer, so the trace takes them from there.
 12. **Trace gaps**: `PaymentSucceeded` comes from the Stripe webhook and has no `causationId`, so the cause tree breaks there. `payments` saves the id of the `PaymentRequested` event and puts it in. `notifications` sends no event today: add `EmailSent` (key `orderId`) in the new topic `notifications.events`, written to the outbox in the same transaction that marks the email as sent.
@@ -90,11 +98,14 @@ All pages are built and work on MSW mocks. Structure and data rules are the same
 |---|---|
 | `console` goes through `gateway` | One entrance with one login; `monitoring` stays closed to the browser |
 | Filters on the server | A million events cannot be filtered in the browser |
+| The role is checked in the database, not in the token | A token lives 15 minutes, so a removed operator would keep access for that time. The price is one query by id per request |
 | Separate operator session | The same browser can be a customer and an operator |
 | New event `EmailSent`, not only logs | The end of the order is visible in the trace and survives a rebuild |
 | Simulated payments for the scenario | 500 orders cannot be paid by hand on Stripe pages. Normal orders keep Stripe |
 | Services are stopped through the Docker API behind a limited proxy | Only start and stop of our own services are allowed. Works with `pnpm stack:up` |
 
 ## Limits
+
+Until step 11 `handlings` and `logs` of an order are empty. A message that is not valid JSON is visible in the events, but not in the trace of its order, because its `orderId` cannot be read.
 
 The admin methods for lag (`fetchTopicOffsets`, `fetchOffsets`, `listGroups`, `describeGroups`) exist in the Kafka client, but their use for lag was not tried against a running Kafka.
