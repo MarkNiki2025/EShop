@@ -21,7 +21,7 @@ export function listTraceSteps({
   messages,
   handlings,
 }: Pick<OrderTrace, "messages" | "handlings">): TraceStep[] {
-  const ordered = sortByPosition(messages);
+  const ordered = sortByTime(messages);
   const startedAt = Date.parse(ordered[0]?.receivedAt ?? "");
 
   return ordered.map((message) => ({
@@ -37,7 +37,7 @@ export function listTraceSteps({
 
 export function buildCauseTrees(messages: KafkaMessage[]): CauseNode[] {
   const nodes = new Map<string, CauseNode>();
-  for (const message of sortByPosition(messages)) {
+  for (const message of sortByTime(messages)) {
     const eventId = message.event?.id;
     const node = eventId && nodes.get(eventId);
     if (node) {
@@ -66,6 +66,10 @@ export function buildCauseTrees(messages: KafkaMessage[]): CauseNode[] {
   return roots;
 }
 
-function sortByPosition(messages: KafkaMessage[]): KafkaMessage[] {
-  return messages.toSorted((first, second) => first.position - second.position);
+function sortByTime(messages: KafkaMessage[]): KafkaMessage[] {
+  return messages.toSorted(
+    (first, second) =>
+      Date.parse(first.receivedAt) - Date.parse(second.receivedAt) ||
+      first.position - second.position,
+  );
 }
