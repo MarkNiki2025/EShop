@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  labels:
+    io.kompose.service: kafka-topics
+  name: kafka-topics
+spec:
+  backoffLimit: 10
+  template:
+    metadata:
+      labels:
+        io.kompose.service: kafka-topics
+    spec:
+      enableServiceLinks: false
+      restartPolicy: OnFailure
+      containers:
+        - name: kafka-topics
+          image: apache/kafka:4.4.0
+          command: ["bash", "/create-topics.sh"]
+          env:
+            - name: KAFKA_HEAP_OPTS
+              value: -Xmx128m
+          volumeMounts:
+            - mountPath: /create-topics.sh
+              name: kafka-topics-cm0
+              readOnly: true
+              subPath: create-topics.sh
+      volumes:
+        - name: kafka-topics-cm0
+          configMap:
+            name: kafka-topics-cm0

@@ -16,6 +16,7 @@ spec:
       labels:
         io.kompose.service: kafka
     spec:
+      enableServiceLinks: false
       containers:
         - name: kafka
           image: apache/kafka:4.4.0
