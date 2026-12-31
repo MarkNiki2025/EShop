@@ -57,7 +57,7 @@ Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator onl
 
 ## Console pages (steps 1 to 7)
 
-All pages are built. Login, events, orders, topics and service states use the real API and need a running backend with an operator; dead letters and chaos stay on MSW mocks (`NEXT_PUBLIC_API_MOCKS=true`, development only) until their API exists. Mocks of a page are deleted when the page is connected. Structure and data rules are the same as in the storefront; the language is Ukrainian only, the theme is dark only.
+All pages are built. Login, events, orders, topics and service states use the real API and need a running backend with an operator; dead letters and chaos stay on MSW mocks (`NEXT_PUBLIC_API_MOCKS=true`, development only) until their API exists. Without mocks the menu does not show these two pages. When a page is connected, its mocks are deleted and it moves to `SECTIONS_WITH_API` in `components/Shell/sections.ts`. Structure and data rules are the same as in the storefront; the language is Ukrainian only, the theme is dark only.
 
 - **Shell:** login, protected pages, navigation, ready services from their own stream, lost-connection state.
 - **Events:** TanStack Table with `@tanstack/react-virtual`, so thousands of rows stay fast. Filters are in the URL (`nuqs`), so a filtered view can be opened from a link.
