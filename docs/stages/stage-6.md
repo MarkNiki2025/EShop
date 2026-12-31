@@ -66,9 +66,12 @@ All pages are built and work on MSW mocks. Structure and data rules are the same
 - **Dead letters:** list, message viewer, replay and discard with confirmation.
 - **Chaos:** controls and invariants.
 
+## Reading Kafka (step 8)
+
+`kafka-reader` in `monitoring` reads every topic from the beginning in batches of up to 500. A batch is saved to `kafka_messages` before its offset is committed; if saving fails, it is read again after 2 seconds. The unique topic, partition and offset make a second read harmless. A repeated `eventId` is saved and marked `isDuplicate`; a broken message is saved with `rawValue` and `error`. Rebuild: stop `monitoring`, run `pnpm --filter @eshop/monitoring events:rebuild`, start it again.
+
 ## Plan: real data
 
-8. **Read Kafka.** `kafka-reader` in `monitoring` reads every topic from the beginning in batches of up to 500. A batch is saved to `kafka_messages` before its offset is committed; if saving fails, it is read again after 2 seconds. The unique topic, partition and offset make a second read harmless. A repeated `eventId` is saved and marked `isDuplicate`; a broken message is saved with `rawValue` and `error`. Rebuild: stop `monitoring`, run `pnpm --filter @eshop/monitoring events:rebuild`, start it again.
 9. **API**: events, trace, SSE stream. In `gateway`: `/ops/auth` with its own cookies, only `operator` may call `/ops`, a way to create the first operator, and the console address (new env variable) allowed in CORS next to `STOREFRONT_URL`.
 10. **Metrics**: processing time, retries, DLQ size and lag in every service through `shared`; Prometheus in Compose; `/topics` data.
 11. **Logs**: Loki in Compose, logs of one order in the trace. Retries and skipped duplicates are already logged by the shared consumer, so the trace takes them from there.

@@ -15,7 +15,7 @@ Services need Kafka and their own databases, the same on every computer, and the
 
 **Kafka:** one KRaft node. `localhost:9092` for processes on the host, `kafka:9093` for containers.
 
-**Topics:** the one-time container `kafka-topics` runs `docker/kafka/create-topics.sh`. Every topic has 6 partitions and a `<topic>.dlq` with 1 partition. `*.events` topics are kept without a time limit; stage 6 adds the other topics.
+**Topics:** the one-time container `kafka-topics` runs `docker/kafka/create-topics.sh`. Every topic has 6 partitions and a `<topic>.dlq` with 1 partition. All topics are kept without a time limit.
 
 **Migrations:** Prisma Migrate, one history per service. `pnpm db:migrate` applies them in development, `<service>-migrate` containers in the full mode.
 
