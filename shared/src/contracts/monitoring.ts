@@ -15,6 +15,15 @@ export const serviceNameSchema = z.enum([
 
 export type ServiceName = z.infer<typeof serviceNameSchema>;
 
+export const stoppableServices = [
+  "orders",
+  "inventory",
+  "payments",
+  "notifications",
+] as const satisfies ServiceName[];
+
+export type StoppableServiceName = (typeof stoppableServices)[number];
+
 export const eventProducers = {
   CreateOrder: "gateway",
   OrderCreated: "orders",
@@ -209,6 +218,13 @@ export const chaosSettingsSchema = z.object({
   duplicateRate: rateSchema,
   outOfOrderRate: rateSchema,
 });
+
+export const calmChaosSettings: z.infer<typeof chaosSettingsSchema> = {
+  paymentFailureRate: 0,
+  paymentDelayMs: 0,
+  duplicateRate: 0,
+  outOfOrderRate: 0,
+};
 
 export const invariantSchema = z.object({
   name: z.enum([

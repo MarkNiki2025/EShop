@@ -57,7 +57,7 @@ Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator onl
 
 ## Console pages (steps 1 to 7)
 
-All pages are built. Login, events, orders, topics, dead letters and service states use the real API and need a running backend with an operator; chaos stays on MSW mocks (`NEXT_PUBLIC_API_MOCKS=true`, development only) until its API exists. Without mocks the menu does not show it. When a page is connected, its mocks are deleted and it moves to `SECTIONS_WITH_API` in `components/Shell/sections.ts`. Structure and data rules are the same as in the storefront; the language is Ukrainian only, the theme is dark only.
+All pages are built. Login, events, orders, topics, dead letters, chaos and service states use the real API and need a running backend with an operator. Structure and data rules are the same as in the storefront; the language is Ukrainian only, the theme is dark only.
 
 - **Shell:** login, protected pages, navigation, ready services from their own stream, lost-connection state.
 - **Events:** TanStack Table with `@tanstack/react-virtual`, so thousands of rows stay fast. Filters are in the URL (`nuqs`), so a filtered view can be opened from a link.
@@ -148,10 +148,34 @@ One request takes up to 1000 dead letters.
 
 To check: rename the table `products` in the `inventory` database and create an order. After about 30 seconds `OrderCreated` is in the dead letters with six attempts. Rename the table back and replay the message: the order becomes `reserved`.
 
-## Plan: chaos
+## Chaos (step 15)
 
-15. **Chaos**: simulated payments with failures and delays, duplicate and out-of-order messages, start and stop of a service. Real emails are off during the scenario. Allowed only with `CHAOS_ENABLED=true`.
-16. **Scenario**: 500 orders, invariants: stock never negative, every order in a final state, no double charges.
+`/chaos` breaks the system on purpose, to show that every order still ends correctly. It works only with `CHAOS_ENABLED=true`; without it the settings are always zero, the scenario cannot start and nothing is simulated.
+
+- **Settings** are saved in the `monitoring` database. Every service with an outbox asks `GET /chaos/settings` every 2 seconds, so a restarted service gets them again. When `monitoring` does not answer, a service keeps the last ones.
+- **Duplicates:** `OutboxPublisher` publishes the chosen event twice with the same `eventId`, before it sets `sentAt`.
+- **Wrong order:** `OutboxPublisher` leaves the chosen row for 2 seconds, and later rows overtake it. A row is postponed only once, so nothing is lost even with 100%.
+- Both settings change every event of the shop, not only the scenario.
+- **Failed and slow payments** change only simulated payments. Real orders always use Stripe.
+- **Simulated payment:** `PaymentRequested` v2 has `isSimulated`. `payments` saves `autoPayAt` instead of opening a Stripe page, and `simulated-payments` later calls the same `acceptMoney` or `failPayment` as the Stripe webhook. The time is in the database, so a restart does not lose the payment. Version 1 is read as a real payment.
+- **Stop and start a service:** `monitoring` sends the command to Docker through `docker-proxy`. The proxy accepts only start and stop of `orders`, `inventory`, `payments` and `notifications`; `monitoring` never gets the Docker socket. It works only with `pnpm stack:up`, otherwise the answer is 503.
+
+## Scenario of 500 orders (step 16)
+
+- **Start:** one transaction saves the run, the ids of its orders and one `CreateOrder` per order in the outbox of `monitoring`. If `monitoring` stops, the rest is published after its start. `gateway` does not know these orders, so customers never see them.
+- **Products:** `inventory` creates two hidden products at its start: one with a million units and one with 100, so many orders compete for the last units. `gateway` does not save them, so a customer cannot order them. This is also how `orders` knows that a payment is simulated.
+- **Emails** of these orders have an address in `scenario.invalid`, also for the shop's copy. `notifications` only logs them.
+- **Next run** can start when the previous one is finished or has stuck orders.
+
+The invariants are calculated from the messages in Kafka, not from the tables of the services:
+
+| Invariant | Violation |
+|---|---|
+| `stock-not-negative` | A scenario product was sold in confirmed orders of all runs more than it had at the start |
+| `every-order-finished` | An order of the last run has no `OrderConfirmed` or `OrderCancelled` 5 minutes after the start. Before that it is in progress |
+| `no-double-charge` | An order of the last run has more than one `PaymentSucceeded` with different `eventId` |
+
+To check: set failed payments 35%, delay 2000 ms, duplicates 30%, wrong order 20%, start 500 orders, and stop `payments` for a few seconds. All orders finish and there are no violations.
 
 ## Reasons
 
@@ -165,9 +189,13 @@ To check: rename the table `products` in the `inventory` database and create an 
 | Services send logs to Loki themselves | A collector such as Alloy reads containers, and with `pnpm dev` the services are not in containers |
 | New event `EmailSent`, not only logs | The end of the order is visible in the trace and survives a rebuild |
 | Simulated payments for the scenario | 500 orders cannot be paid by hand on Stripe pages. Normal orders keep Stripe |
+| Services ask `monitoring` for chaos settings over HTTP | It is not order logic. A Kafka topic would need a saved copy of the settings in every service |
+| The scenario does not go through `gateway` | 500 orders would need a customer account and would meet the request limit |
 | Services are stopped through the Docker API behind a limited proxy | Only start and stop of our own services are allowed. Works with `pnpm stack:up` |
 
 ## Limits
+
+With wrong order turned on, `PaymentSucceeded` can overtake `PaymentLinkCreated`. `orders` does not confirm an order that has no payment link yet, so after 2 minutes the order is cancelled and the money is returned. If `CancelPayment` overtakes `PaymentRequested`, the payment is not cancelled; this needs `orders` to be stopped for 2 minutes between the two. A scenario product is never refilled: after the last units are sold, orders for them are cancelled with `OUT_OF_STOCK`.
 
 A replayed event is processed later than the events that followed it. A finished order does not change its status, so a replay cannot bring back an order that was already cancelled. `PaymentRequested` replayed for such an order opens a Stripe page that `orders` ignores and the customer never sees. Decisions belong to the data in Kafka: if the Kafka volume is deleted, delete the `monitoring` database too.
 

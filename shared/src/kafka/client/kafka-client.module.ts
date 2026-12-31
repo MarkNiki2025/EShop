@@ -1,4 +1,5 @@
 import { type DynamicModule, Module } from "@nestjs/common";
+import { EventPublisher } from "@/kafka/publisher/event-publisher.js";
 import { createKafkaClient, KAFKA_CLIENT } from "./kafka-client.js";
 import { KafkaHealth } from "./kafka-health.js";
 
@@ -19,8 +20,9 @@ export class KafkaClientModule {
           useFactory: () => createKafkaClient(service, brokers),
         },
         KafkaHealth,
+        EventPublisher,
       ],
-      exports: [KAFKA_CLIENT, KafkaHealth],
+      exports: [KAFKA_CLIENT, KafkaHealth, EventPublisher],
     };
   }
 }

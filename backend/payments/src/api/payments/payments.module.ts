@@ -5,5 +5,6 @@ import { StripeWebhookController } from "./stripe-webhook.controller.js";
 @Module({
   controllers: [StripeWebhookController],
   providers: [PaymentsService],
+  exports: [PaymentsService],
 })
 export class PaymentsModule {}

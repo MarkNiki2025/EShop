@@ -25,6 +25,11 @@ export const kafkaBrokersSchema = z
   .regex(/^[^\s,]+:\d+(,[^\s,]+:\d+)*$/, "must be host:port, comma separated")
   .transform((brokers) => brokers.split(","));
 
+export const chaosEnvShape = {
+  CHAOS_ENABLED: z.stringbool().default(false),
+  MONITORING_URL: z.url().default("http://localhost:3005"),
+};
+
 export const databaseUrlSchema = z.url({
   protocol: /^postgresql$/,
   error: "must be a postgresql:// address",

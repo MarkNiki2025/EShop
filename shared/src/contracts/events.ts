@@ -33,6 +33,12 @@ export const eventSchemas = {
   StockReleased: { 1: z.object({ orderId }) },
   PaymentRequested: {
     1: z.object({ orderId, paymentId, amount: priceSchema }),
+    2: z.object({
+      orderId,
+      paymentId,
+      amount: priceSchema,
+      isSimulated: z.boolean(),
+    }),
   },
   PaymentLinkCreated: {
     1: z.object({ orderId, paymentId, url: z.url() }),
@@ -73,7 +79,7 @@ export const currentVersions = {
   StockReserved: 1,
   StockReservationFailed: 1,
   StockReleased: 1,
-  PaymentRequested: 1,
+  PaymentRequested: 2,
   PaymentLinkCreated: 1,
   PaymentSucceeded: 1,
   PaymentFailed: 1,

@@ -1,6 +1,10 @@
 "use client";
 
-import type { ServiceName } from "@eshop/shared/contracts";
+import {
+  type ServiceState,
+  type StoppableServiceName,
+  stoppableServices,
+} from "@eshop/shared/contracts";
 import { Button } from "@eshop/shared/frontend";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { startService, stopService } from "@/entities/chaos/chaos.api";
@@ -8,14 +12,14 @@ import { servicesQueryOptions } from "@/entities/service/service.queries";
 import { getErrorMessage } from "@/shared/api/error-message";
 import styles from "./ServiceSwitches.module.scss";
 
-const STOPPABLE_SERVICES: ServiceName[] = [
-  "orders",
-  "inventory",
-  "payments",
-  "notifications",
-];
+type ServiceSwitch = { name: StoppableServiceName; isReady: boolean };
 
-type ServiceSwitch = { name: ServiceName; isReady: boolean };
+function findSwitches(services: ServiceState[]): ServiceSwitch[] {
+  return stoppableServices.flatMap((name) => {
+    const service = services.find((state) => state.name === name);
+    return service ? [{ name, isReady: service.isReady }] : [];
+  });
+}
 
 export function ServiceSwitches() {
   const queryClient = useQueryClient();
@@ -34,27 +38,28 @@ export function ServiceSwitches() {
   return (
     <>
       <ul className={styles.services}>
-        {services
-          .filter(({ name }) => STOPPABLE_SERVICES.includes(name))
-          .map(({ name, isReady }) => (
-            <li key={name}>
-              <div>
-                {name}
-                <span data-ready={isReady}>
-                  {isReady ? "працює" : "зупинено"}
-                </span>
-              </div>
-              <Button
-                variant="soft"
-                aria-label={`${isReady ? "Зупинити" : "Запустити"} ${name}`}
-                disabled={isPending && variables.name === name}
-                onClick={() => switchService({ name, isReady })}
-              >
-                {isReady ? "Зупинити" : "Запустити"}
-              </Button>
-            </li>
-          ))}
+        {findSwitches(services).map(({ name, isReady }) => (
+          <li key={name}>
+            <div>
+              {name}
+              <span data-ready={isReady}>
+                {isReady ? "працює" : "зупинено"}
+              </span>
+            </div>
+            <Button
+              variant="soft"
+              aria-label={`${isReady ? "Зупинити" : "Запустити"} ${name}`}
+              disabled={isPending && variables.name === name}
+              onClick={() => switchService({ name, isReady })}
+            >
+              {isReady ? "Зупинити" : "Запустити"}
+            </Button>
+          </li>
+        ))}
       </ul>
+      <p className={styles.hint}>
+        Зупиняти сервіси можна, коли проєкт запущено через pnpm stack:up.
+      </p>
       {error && (
         <p role="alert" className={styles.error}>
           {getErrorMessage(error)}

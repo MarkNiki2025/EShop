@@ -66,3 +66,44 @@ model DeadLetterDecision {
   @@id([topic, queuePartition, queueOffset])
   @@map("dead_letter_decisions")
 }
+
+model ChaosSettings {
+  id                 Int   @id
+  paymentFailureRate Float
+  paymentDelayMs     Int
+  duplicateRate      Float
+  outOfOrderRate     Float
+
+  @@map("chaos_settings")
+}
+
+model ChaosRun {
+  id        String          @id @default(uuid()) @db.Uuid
+  startedAt DateTime        @default(now())
+  orders    ChaosRunOrder[]
+
+  @@index([startedAt])
+  @@map("chaos_runs")
+}
+
+model ChaosRunOrder {
+  orderId String   @id @db.Uuid
+  runId   String   @db.Uuid
+  run     ChaosRun @relation(fields: [runId], references: [id])
+
+  @@index([runId])
+  @@map("chaos_run_orders")
+}
+
+model OutboxEvent {
+  position  BigInt    @id @default(autoincrement())
+  eventId   String    @unique @db.Uuid
+  topic     String
+  key       String
+  event     Json
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@index([sentAt, position])
+  @@map("outbox")
+}

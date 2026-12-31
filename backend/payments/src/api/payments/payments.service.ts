@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { AppEvent } from "@eshop/shared/contracts";
-import { createEvent, OnEvent, OutboxService } from "@eshop/shared/kafka";
+import {
+  ChaosSettingsService,
+  createEvent,
+  OnEvent,
+  OutboxService,
+} from "@eshop/shared/kafka";
 import { Injectable, Logger } from "@nestjs/common";
 import type {
   Payment,
@@ -11,6 +16,7 @@ import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import {
   type DeclinedPayment,
   type PaidSession,
+  type PaymentPage,
   StripeService,
 } from "@/infra/stripe/stripe.service.js";
 import {
@@ -31,6 +37,7 @@ export class PaymentsService {
     private readonly prisma: PrismaService,
     private readonly outbox: OutboxService,
     private readonly stripe: StripeService,
+    private readonly chaos: ChaosSettingsService,
   ) {}
 
   @OnEvent("PaymentRequested")
@@ -38,13 +45,16 @@ export class PaymentsService {
     event: AppEvent<"PaymentRequested">,
     transaction: Prisma.TransactionClient,
   ): Promise<void> {
-    const { orderId, paymentId, amount } = event.payload;
-    const { sessionId, url } = await this.stripe.createPaymentPage({
-      paymentId,
-      orderId,
-      amount,
-      correlationId: event.correlationId,
-    });
+    const { orderId, paymentId, amount, isSimulated } = event.payload;
+    const { correlationId } = event;
+    const { sessionId, url } = isSimulated
+      ? this.createSimulatedPage(paymentId)
+      : await this.stripe.createPaymentPage({
+          paymentId,
+          orderId,
+          amount,
+          correlationId,
+        });
 
     await transaction.payment.create({
       data: {
@@ -53,6 +63,8 @@ export class PaymentsService {
         amount,
         sessionId,
         requestEventId: event.id,
+        correlationId,
+        autoPayAt: isSimulated ? this.calculateAutoPayTime() : null,
       },
     });
     await this.outbox.add(
@@ -137,6 +149,17 @@ export class PaymentsService {
     });
   }
 
+  private createSimulatedPage(paymentId: string): PaymentPage {
+    return {
+      sessionId: `simulated_${paymentId}`,
+      url: `https://payment.invalid/${paymentId}`,
+    };
+  }
+
+  private calculateAutoPayTime(): Date {
+    return new Date(Date.now() + this.chaos.getSettings().paymentDelayMs);
+  }
+
   private async confirmPayment(
     payment: Payment,
     origin: EventOrigin,
@@ -156,7 +179,7 @@ export class PaymentsService {
     transaction: Prisma.TransactionClient,
   ): Promise<void> {
     await this.changeStatus(payment, "cancelled", transaction);
-    if (payment.sessionId) {
+    if (payment.sessionId && !payment.autoPayAt) {
       await this.stripe.closePaymentPage(payment.sessionId);
     }
   }
@@ -166,11 +189,13 @@ export class PaymentsService {
     origin: EventOrigin,
     transaction: Prisma.TransactionClient,
   ): Promise<void> {
-    const { id: paymentId, orderId, amount, sessionId } = payment;
+    const { id: paymentId, orderId, amount, sessionId, autoPayAt } = payment;
     if (!sessionId) throw new Error(`Payment ${paymentId} has no Stripe page`);
 
     await this.changeStatus(payment, "refunded", transaction);
-    await this.stripe.refundPayment({ paymentId, sessionId });
+    if (!autoPayAt) {
+      await this.stripe.refundPayment({ paymentId, sessionId });
+    }
     await this.outbox.add(
       transaction,
       orderId,

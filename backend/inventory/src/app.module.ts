@@ -1,9 +1,15 @@
 import { BackendInfraModule } from "@eshop/shared/backend-infra";
-import { KafkaHealth, KafkaModule, OutboxModule } from "@eshop/shared/kafka";
+import {
+  ChaosModule,
+  KafkaHealth,
+  KafkaModule,
+  OutboxModule,
+} from "@eshop/shared/kafka";
 import { type DynamicModule, Module } from "@nestjs/common";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { ScenarioProductsModule } from "@/internal/scenario-products/scenario-products.module.js";
 import { StockModule } from "@/internal/stock/stock.module.js";
 
 @Module({})
@@ -23,8 +29,13 @@ export class AppModule {
           brokers: env.KAFKA_BROKERS,
           database: PrismaService,
         }),
+        ChaosModule.forRoot({
+          isEnabled: env.CHAOS_ENABLED,
+          monitoringUrl: env.MONITORING_URL,
+        }),
         OutboxModule.forRoot(PrismaService),
         StockModule,
+        ScenarioProductsModule,
       ],
     };
   }

@@ -1,3 +1,4 @@
+import { isScenarioEmail } from "@eshop/shared/contracts";
 import { Injectable, Logger } from "@nestjs/common";
 import { createTransport, type Transporter } from "nodemailer";
 
@@ -36,6 +37,10 @@ export class MailService {
   }
 
   async send({ to, subject, text }: MailMessage): Promise<void> {
+    if (isScenarioEmail(to)) {
+      this.logger.log({ subject }, "Scenario email only logged");
+      return;
+    }
     if (!this.transporter) {
       this.logger.warn(
         { subject },

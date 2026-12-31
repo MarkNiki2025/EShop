@@ -38,6 +38,7 @@ export {
   type ChaosSettings,
   type ChaosState,
   type ConsumerGroup,
+  calmChaosSettings,
   chaosRunRequestSchema,
   chaosRunSchema,
   chaosSettingsSchema,
@@ -76,10 +77,12 @@ export {
   pageCursorSchema,
   type ServiceName,
   type ServiceState,
+  type StoppableServiceName,
   serviceNameSchema,
   serviceStateSchema,
   serviceStateStreamSchemas,
   serviceStatesSchema,
+  stoppableServices,
   type Topic,
   topicSchema,
   topicsSchema,
@@ -111,3 +114,10 @@ export {
   findPayloadSchema,
   type SchemaLookup,
 } from "./registry.js";
+export {
+  createScenarioEmail,
+  isScenarioEmail,
+  isScenarioProduct,
+  scenarioProductIds,
+  scenarioProducts,
+} from "./scenario.js";

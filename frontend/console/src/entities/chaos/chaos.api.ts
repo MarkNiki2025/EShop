@@ -3,7 +3,7 @@ import {
   type ChaosSettings,
   type ChaosState,
   chaosStateSchema,
-  type ServiceName,
+  type StoppableServiceName,
 } from "@eshop/shared/contracts";
 import { httpClient } from "@/shared/api/http-client";
 
@@ -22,10 +22,10 @@ export async function startChaosRun(request: ChaosRunRequest): Promise<void> {
   await httpClient.post("/ops/chaos/runs", request);
 }
 
-export async function stopService(name: ServiceName): Promise<void> {
+export async function stopService(name: StoppableServiceName): Promise<void> {
   await httpClient.post(`/ops/chaos/services/${name}/stop`);
 }
 
-export async function startService(name: ServiceName): Promise<void> {
+export async function startService(name: StoppableServiceName): Promise<void> {
   await httpClient.post(`/ops/chaos/services/${name}/start`);
 }
