@@ -41,6 +41,10 @@
     font-weight: 600;
   }
 
+  tbody td {
+    white-space: nowrap;
+  }
+
   tbody {
     border-top: 1px solid $border;
   }
@@ -60,6 +64,5 @@
     color: $muted;
     font-size: 0.875rem;
     list-style: none;
-    white-space: nowrap;
   }
 }

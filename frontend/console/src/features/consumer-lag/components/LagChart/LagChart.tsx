@@ -34,6 +34,7 @@ function getGroupColor(groupId: string): string {
 
 export function LagChart({ topics }: { topics: Topic[] }) {
   const groups = listGroupLags(topics);
+  const history = buildLagHistory(topics);
 
   return (
     <figure className={styles.chart}>
@@ -49,47 +50,51 @@ export function LagChart({ topics }: { topics: Topic[] }) {
           </li>
         ))}
       </ul>
-      <LineChart
-        responsive
-        className={styles.plot}
-        data={buildLagHistory(topics)}
-        margin={{ top: 8, right: 16, bottom: 0, left: 0 }}
-      >
-        <CartesianGrid vertical={false} stroke="var(--color-border)" />
-        <XAxis
-          dataKey="time"
-          type="number"
-          domain={["dataMin", "dataMax"]}
-          tickFormatter={formatClock}
-          tick={AXIS_TICK}
-          stroke="var(--color-border)"
-          minTickGap={32}
-        />
-        <YAxis
-          allowDecimals={false}
-          tick={AXIS_TICK}
-          axisLine={false}
-          tickLine={false}
-          width={40}
-        />
-        <Tooltip
-          labelFormatter={(time) => formatClock(Number(time))}
-          contentStyle={TOOLTIP_STYLE}
-          itemStyle={TOOLTIP_TEXT_STYLE}
-          cursor={{ stroke: "var(--color-muted)" }}
-        />
-        {groups.map(({ groupId }) => (
-          <Line
-            key={groupId}
-            name={groupId}
-            dataKey={({ lags }: LagPoint) => lags[groupId]}
-            stroke={getGroupColor(groupId)}
-            strokeWidth={2}
-            dot={false}
-            isAnimationActive={false}
+      {history.length === 0 ? (
+        <p>Історії поки немає: Prometheus ще не передав даних.</p>
+      ) : (
+        <LineChart
+          responsive
+          className={styles.plot}
+          data={history}
+          margin={{ top: 8, right: 16, bottom: 0, left: 0 }}
+        >
+          <CartesianGrid vertical={false} stroke="var(--color-border)" />
+          <XAxis
+            dataKey="time"
+            type="number"
+            domain={["dataMin", "dataMax"]}
+            tickFormatter={formatClock}
+            tick={AXIS_TICK}
+            stroke="var(--color-border)"
+            minTickGap={32}
           />
-        ))}
-      </LineChart>
+          <YAxis
+            allowDecimals={false}
+            tick={AXIS_TICK}
+            axisLine={false}
+            tickLine={false}
+            width={40}
+          />
+          <Tooltip
+            labelFormatter={(time) => formatClock(Number(time))}
+            contentStyle={TOOLTIP_STYLE}
+            itemStyle={TOOLTIP_TEXT_STYLE}
+            cursor={{ stroke: "var(--color-muted)" }}
+          />
+          {groups.map(({ groupId }) => (
+            <Line
+              key={groupId}
+              name={groupId}
+              dataKey={({ lags }: LagPoint) => lags[groupId]}
+              stroke={getGroupColor(groupId)}
+              strokeWidth={2}
+              dot={false}
+              isAnimationActive={false}
+            />
+          ))}
+        </LineChart>
+      )}
     </figure>
   );
 }

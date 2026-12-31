@@ -18,7 +18,6 @@ import {
   replayMockDeadLetters,
 } from "@/shared/mocks/dead-letters";
 import { startMockService, stopMockService } from "@/shared/mocks/services";
-import { getMockTopics } from "@/shared/mocks/topics";
 
 const REQUEST_DELAY_MS = 500;
 const ERROR_STATUSES = {
@@ -39,13 +38,6 @@ const respondWithNothing = () => new HttpResponse(null, { status: 204 });
 
 const readBefore = ({ url }: Request): number | undefined =>
   Number(new URL(url).searchParams.get("before")) || undefined;
-
-const topicHandlers = [
-  http.get(apiUrl("/ops/topics"), async () => {
-    await delay(REQUEST_DELAY_MS);
-    return HttpResponse.json(getMockTopics());
-  }),
-];
 
 const respondToSelection = async (
   request: Request,
@@ -118,8 +110,4 @@ const chaosHandlers = [
   ),
 ];
 
-export const handlers = [
-  ...topicHandlers,
-  ...deadLetterHandlers,
-  ...chaosHandlers,
-];
+export const handlers = [...deadLetterHandlers, ...chaosHandlers];
