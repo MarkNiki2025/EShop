@@ -17,14 +17,14 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 
 ## Backend
 
-- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`.
-- **Next:** stage 6, step 11: Loki and the logs of an order.
-- **Then:** step 12 (gaps in the trace), 14 to 16 (dead letters, chaos, 500 orders).
+- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`; step 11, Loki and the logs of an order.
+- **Next:** stage 6, step 12: gaps in the trace.
+- **Then:** steps 14 to 16 (dead letters, chaos, 500 orders).
 
 ## Frontend
 
-- **Done:** all storefront pages on the real `gateway`; console login, events, orders, topics and service states on the real `gateway`; dead letters and chaos still on mocks.
-- **Next:** stage 6, step 13: connect order logs, which wait for steps 11 and 12.
+- **Done:** all storefront pages on the real `gateway`; console login, events, orders with their logs, topics and service states on the real `gateway`; dead letters and chaos still on mocks.
+- **Next:** connect dead letters and chaos when their API exists (stage 6, steps 14 and 15).
 
 ## Checked by hand
 
@@ -32,8 +32,9 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - An unpaid order is cancelled after 2 minutes; the open order page shows it and the returned stock without a reload.
 - Declined card, timeout, late payment and a payment racing the timer in the backend.
 - Retries, dead letters and shutdown against a separate Kafka, including PostgreSQL stopped for a while.
+- Logs, retries, a skipped duplicate and a dead letter of an order on its page in the console; the same page with Loki stopped.
 
-**Not checked:** a refund made by real Stripe and shown in the storefront; Prometheus inside `pnpm stack:up` (only its config was validated).
+**Not checked:** a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).
 
 ## Known problems
 

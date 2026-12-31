@@ -12,6 +12,7 @@ import { MetricsController } from "@/backend-infra/metrics/metrics.controller.js
 import type { KafkaHealth } from "@/kafka/client/kafka-health.js";
 
 interface BackendInfraOptions {
+  lokiUrl: string;
   database?: Type<DatabaseClient>;
   kafka?: Type<KafkaHealth>;
 }
@@ -20,11 +21,11 @@ interface BackendInfraOptions {
 export class BackendInfraModule {
   static forRoot(
     service: string,
-    { database, kafka }: BackendInfraOptions = {},
+    { lokiUrl, database, kafka }: BackendInfraOptions,
   ): DynamicModule {
     return {
       module: BackendInfraModule,
-      imports: [createLoggerModule(service), TerminusModule],
+      imports: [createLoggerModule(service, lokiUrl), TerminusModule],
       controllers: [HealthController, ReadyController, MetricsController],
       providers: [
         ...(database

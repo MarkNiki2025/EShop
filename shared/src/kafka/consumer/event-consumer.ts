@@ -85,9 +85,11 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
       eachMessage: async ({ topic, partition, message }) => {
         const messageId = `${topic}:${partition}:${message.offset}`;
         try {
-          await this.handleMessage(topic, message.value);
+          await this.handleMessage({ topic, partition, message });
         } catch (error) {
-          await this.retryOrDeadLetter({ topic, partition, message }, error);
+          await runWithMessageEvent(message.value, () =>
+            this.retryOrDeadLetter({ topic, partition, message }, error),
+          );
         }
         this.failedAttempts.delete(messageId);
         await consumer.commitOffsets([
@@ -145,7 +147,14 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
     });
     countDeadLetter({ consumerGroup: this.groupId, topic });
     this.logger.error(
-      { err: error, topic, partition, offset: message.offset, attempts },
+      {
+        err: error,
+        topic,
+        partition,
+        offset: message.offset,
+        outcome: "dead-letter",
+        attempt: attempts,
+      },
       "Message moved to the dead letter queue",
     );
   }
@@ -157,7 +166,7 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
     const attempt = this.failedAttempts.get(messageId) ?? 1;
     const delayMs = findRetryDelay(attempt) ?? LONGEST_RETRY_DELAY_MS;
     this.logger.error(
-      { err: error, messageId, attempt, delayMs },
+      { err: error, messageId, outcome: "retry", attempt, delayMs },
       "Message will be tried again",
     );
     await setTimeout(delayMs, undefined, { signal: this.shutdown.signal });
@@ -174,15 +183,18 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
     return [...new Set(types.map((type) => eventTopics[type]))];
   }
 
-  private async handleMessage(
-    topic: string,
-    value: Buffer | null,
-  ): Promise<void> {
-    const event = parseMessage(value);
+  private async handleMessage({
+    topic,
+    partition,
+    message,
+  }: Delivery): Promise<void> {
+    const event = parseMessage(message.value);
     const handler = this.handlers.get(event.type);
     if (!handler) return;
 
-    const attempt = {
+    const messageId = `${topic}:${partition}:${message.offset}`;
+    const attempt = (this.failedAttempts.get(messageId) ?? 0) + 1;
+    const measurement = {
       consumerGroup: this.groupId,
       topic,
       startedAt: performance.now(),
@@ -196,14 +208,14 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
             return true;
           }),
         );
-        recordMessageDuration({
-          ...attempt,
-          outcome: isNew ? "processed" : "duplicate",
-        });
-        this.logger.log(isNew ? "Event processed" : "Duplicate event skipped");
+        const outcome = isNew ? "processed" : "duplicate";
+        recordMessageDuration({ ...measurement, outcome });
+        this.logger.log(
+          { outcome, attempt },
+          isNew ? "Event processed" : "Duplicate event skipped",
+        );
       } catch (error) {
-        recordMessageDuration({ ...attempt, outcome: "failed" });
-        this.logger.error({ err: error }, "Event handler failed");
+        recordMessageDuration({ ...measurement, outcome: "failed" });
         throw error;
       }
     });
@@ -225,5 +237,21 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
         this.handlers.set(type, method.bind(instance));
       }
     }
+  }
+}
+
+function runWithMessageEvent<Result>(
+  value: Buffer | null,
+  action: () => Promise<Result>,
+): Promise<Result> {
+  const event = parseMessageOrNull(value);
+  return event ? runWithEvent(event, action) : action();
+}
+
+function parseMessageOrNull(value: Buffer | null): AppEvent | null {
+  try {
+    return parseMessage(value);
+  } catch {
+    return null;
   }
 }

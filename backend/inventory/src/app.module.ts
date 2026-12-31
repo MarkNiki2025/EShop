@@ -13,6 +13,7 @@ export class AppModule {
       module: AppModule,
       imports: [
         BackendInfraModule.forRoot("inventory", {
+          lokiUrl: env.LOKI_URL,
           database: PrismaService,
           kafka: KafkaHealth,
         }),

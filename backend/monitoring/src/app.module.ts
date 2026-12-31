@@ -14,6 +14,7 @@ import { PrismaModule } from "@/infra/prisma/prisma.module.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { KafkaMetricsModule } from "@/internal/kafka-metrics/kafka-metrics.module.js";
 import { KafkaReaderModule } from "@/internal/kafka-reader/kafka-reader.module.js";
+import { LokiModule } from "@/internal/loki/loki.module.js";
 import { PrometheusModule } from "@/internal/prometheus/prometheus.module.js";
 
 @Module({})
@@ -23,6 +24,7 @@ export class AppModule {
       module: AppModule,
       imports: [
         BackendInfraModule.forRoot("monitoring", {
+          lokiUrl: env.LOKI_URL,
           database: PrismaService,
           kafka: KafkaHealth,
         }),
@@ -32,6 +34,7 @@ export class AppModule {
           brokers: env.KAFKA_BROKERS,
         }),
         PrometheusModule.forRoot(env.PROMETHEUS_URL),
+        LokiModule.forRoot(env.LOKI_URL),
         KafkaReaderModule,
         KafkaMetricsModule,
         EventsModule,

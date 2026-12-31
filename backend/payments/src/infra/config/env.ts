@@ -9,6 +9,7 @@ export const envSchema = z.object({
   PORT: portSchema,
   DATABASE_URL: databaseUrlSchema,
   KAFKA_BROKERS: kafkaBrokersSchema,
+  LOKI_URL: z.url(),
   STRIPE_SECRET_KEY: z.string().regex(/^(sk|rk)_test_/),
   STRIPE_WEBHOOK_SECRET: z.string().startsWith("whsec_"),
   STOREFRONT_URL: z.url(),

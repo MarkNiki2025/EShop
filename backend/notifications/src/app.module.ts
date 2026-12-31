@@ -15,6 +15,7 @@ export class AppModule {
       module: AppModule,
       imports: [
         BackendInfraModule.forRoot("notifications", {
+          lokiUrl: env.LOKI_URL,
           database: PrismaService,
           kafka: KafkaHealth,
         }),

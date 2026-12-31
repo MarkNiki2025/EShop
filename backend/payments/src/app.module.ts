@@ -21,6 +21,7 @@ export class AppModule {
         }),
         PaymentsModule,
         BackendInfraModule.forRoot("payments", {
+          lokiUrl: env.LOKI_URL,
           database: PrismaService,
           kafka: KafkaHealth,
         }),
