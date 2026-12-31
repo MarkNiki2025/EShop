@@ -13,7 +13,7 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 | 5. Storefront | done |
 | 6. Operator console and monitoring | in progress |
 | 7. Tests with real Kafka, 500 orders, README | not planned in detail |
-| 8. Kubernetes and Terraform | not planned in detail |
+| 8. Kubernetes on AWS | planned, not started |
 
 ## Backend
 
@@ -44,6 +44,6 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - Behind a proxy `gateway` needs `trust proxy`, otherwise all customers share one IP address and one request limit. Needed for stage 8.
 - `/metrics` has no login and `gateway` is open to the internet. Close it from outside in stage 8.
 - Live updates are sent from memory, so they work with one `gateway` instance. Needed for stage 8.
-- Kafka has no login and no access rules. To decide in stage 8.
+- Kafka has no login and no access rules. Stage 8 closes it with network rules.
 - Mocks work only in `pnpm dev`. A production build of the console hides dead letters and chaos from the menu; opened by address, these pages show an error until their API exists.
 - There is no CI: checks run only on the developer's computer.
