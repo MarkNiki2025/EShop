@@ -23,8 +23,8 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 
 ## Frontend
 
-- **Done:** all storefront pages on the real `gateway`; all console pages on mocks.
-- **Next:** stage 6, step 13: connect the console pages. Waits for steps 11 and 12.
+- **Done:** all storefront pages on the real `gateway`; console login, events, orders and service states on the real `gateway`; topics, dead letters and chaos still on mocks.
+- **Next:** stage 6, step 13: connect topics (ready to start), then order logs, which wait for steps 11 and 12.
 
 ## Checked by hand
 
@@ -43,4 +43,5 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - `/metrics` has no login and `gateway` is open to the internet. Close it from outside in stage 8.
 - Live updates are sent from memory, so they work with one `gateway` instance. Needed for stage 8.
 - Kafka has no login and no access rules. To decide in stage 8.
+- Mocks work only in `pnpm dev`. In a production build of the console the topics, dead letters and chaos pages show an error until their API exists.
 - There is no CI: checks run only on the developer's computer.

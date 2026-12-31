@@ -80,6 +80,22 @@ describe("buildCauseTrees", () => {
 });
 
 describe("listTraceSteps", () => {
+  it("orders messages by time when a rebuild has changed their positions", () => {
+    const messages = [
+      { ...createMessage(1, "reserved"), receivedAt: "2026-12-30T00:00:02Z" },
+      { ...createMessage(2, "created"), receivedAt: "2026-12-30T00:00:00Z" },
+    ];
+
+    const steps = listTraceSteps({ messages, handlings: [] });
+
+    expect(
+      steps.map(({ message, elapsedMs }) => [message.event?.id, elapsedMs]),
+    ).toEqual([
+      ["created", 0],
+      ["reserved", 2_000],
+    ]);
+  });
+
   it("shows a skipped duplicate only next to the repeated message", () => {
     const createHandling = (outcome: "processed" | "duplicate") => ({
       eventId: "created",
