@@ -1,9 +1,9 @@
+import { ApiExceptionFilter } from "@eshop/shared/backend-infra";
 import { type DynamicModule, Module, ValidationPipe } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD, APP_PIPE } from "@nestjs/core";
 import { JwtModule } from "@nestjs/jwt";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AuthCookies, OperatorCookies } from "./auth-cookies.js";
-import { ApiExceptionFilter } from "./filters/api-exception.filter.js";
 import { DEFAULT_LIMIT } from "./rate-limits.js";
 
 const ACCESS_TOKEN_LIFETIME = "15m";

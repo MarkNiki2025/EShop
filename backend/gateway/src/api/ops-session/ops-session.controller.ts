@@ -1,3 +1,4 @@
+import { ApiException } from "@eshop/shared/backend-infra";
 import type { Operator } from "@eshop/shared/contracts";
 import {
   Body,
@@ -15,7 +16,6 @@ import type { Request, Response } from "express";
 import { OPS_REFRESH_COOKIE, OperatorCookies } from "@/common/auth-cookies.js";
 import { CurrentUserId } from "@/common/decorators/current-user.decorator.js";
 import { LoginDto } from "@/common/dto/login.dto.js";
-import { ApiException } from "@/common/filters/api.exception.js";
 import { OperatorGuard } from "@/common/guards/operator.guard.js";
 import { SIGN_IN_LIMIT } from "@/common/rate-limits.js";
 import { OpsSessionService } from "./ops-session.service.js";

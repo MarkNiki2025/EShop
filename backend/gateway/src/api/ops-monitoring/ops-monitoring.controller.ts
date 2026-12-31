@@ -10,7 +10,14 @@ import { OpsMonitoringService } from "./ops-monitoring.service.js";
 export class OpsMonitoringController {
   constructor(private readonly monitoring: OpsMonitoringService) {}
 
-  @Get(["events", "events/stream"])
+  @Get([
+    "events",
+    "events/stream",
+    "orders",
+    "orders/:id",
+    "services",
+    "services/stream",
+  ])
   async forward(
     @Req() request: Request,
     @Res() response: Response,

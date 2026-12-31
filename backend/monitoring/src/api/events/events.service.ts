@@ -5,14 +5,11 @@ import type {
 } from "@eshop/shared/contracts";
 import { Injectable, type MessageEvent } from "@nestjs/common";
 import { filter, interval, map, merge, type Observable, takeUntil } from "rxjs";
+import { toNewestFirstPage } from "@/common/pagination.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { toKafkaMessage } from "@/internal/kafka-messages/kafka-message.domain.js";
 import { KafkaMessagesService } from "@/internal/kafka-messages/kafka-messages.service.js";
-import {
-  buildPageQuery,
-  matchesFilters,
-  toNewestFirstPage,
-} from "./events.domain.js";
+import { buildPageQuery, matchesFilters } from "./events.domain.js";
 
 const HEARTBEAT_MS = 25_000;
 

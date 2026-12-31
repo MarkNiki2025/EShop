@@ -1,5 +1,5 @@
+import { ApiException } from "@eshop/shared/backend-infra";
 import { createParamDecorator, type ExecutionContext } from "@nestjs/common";
-import { ApiException } from "@/common/filters/api.exception.js";
 import type { AuthenticatedRequest } from "@/common/guards/access-token.guard.js";
 
 export const CurrentUserId = createParamDecorator(

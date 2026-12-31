@@ -1,7 +1,7 @@
+import { ApiException } from "@eshop/shared/backend-infra";
 import type { LoginRequest, Operator } from "@eshop/shared/contracts";
 import { Injectable } from "@nestjs/common";
 import type { AuthTokens } from "@/common/auth-cookies.js";
-import { ApiException } from "@/common/filters/api.exception.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { CredentialsService } from "@/internal/credentials/credentials.service.js";
 import { SessionsService } from "@/internal/sessions/sessions.service.js";

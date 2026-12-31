@@ -1,3 +1,4 @@
+import { ApiException } from "@eshop/shared/backend-infra";
 import {
   type CanActivate,
   type ExecutionContext,
@@ -5,7 +6,6 @@ import {
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { OPS_ACCESS_COOKIE } from "@/common/auth-cookies.js";
-import { ApiException } from "@/common/filters/api.exception.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import type { AuthenticatedRequest } from "./access-token.guard.js";
 

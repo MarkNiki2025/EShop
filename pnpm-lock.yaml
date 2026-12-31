@@ -857,6 +857,9 @@ importers:
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.109.0(@types/react@19.3.4)(react@19.3.1)
+      '@types/express':
+        specifier: 'catalog:'
+        version: 5.0.6
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12

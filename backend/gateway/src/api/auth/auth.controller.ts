@@ -1,3 +1,4 @@
+import { ApiException } from "@eshop/shared/backend-infra";
 import type { Customer } from "@eshop/shared/contracts";
 import {
   Body,
@@ -12,7 +13,6 @@ import { Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import { AuthCookies, REFRESH_COOKIE } from "@/common/auth-cookies.js";
 import { LoginDto } from "@/common/dto/login.dto.js";
-import { ApiException } from "@/common/filters/api.exception.js";
 import { SIGN_IN_LIMIT } from "@/common/rate-limits.js";
 import { AuthService, type SignIn } from "./auth.service.js";
 import { RegisterDto } from "./dto/register.dto.js";

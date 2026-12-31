@@ -252,6 +252,11 @@ services:
       PORT: 3005
       DATABASE_URL: postgresql://monitoring:${SERVICES_DB_PASSWORD}@postgres:5432/monitoring
       KAFKA_BROKERS: kafka:9093
+      GATEWAY_URL: http://gateway:3000
+      ORDERS_URL: http://orders:3001
+      INVENTORY_URL: http://inventory:3002
+      PAYMENTS_URL: http://payments:3003
+      NOTIFICATIONS_URL: http://notifications:3004
     depends_on:
       monitoring-migrate:
         condition: service_completed_successfully

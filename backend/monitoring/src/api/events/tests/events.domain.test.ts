@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildPageQuery,
-  matchesFilters,
-  PAGE_SIZE,
-  toNewestFirstPage,
-} from "@/api/events/events.domain.js";
+import { buildPageQuery, matchesFilters } from "@/api/events/events.domain.js";
+import { PAGE_SIZE, toNewestFirstPage } from "@/common/pagination.js";
 
 const positions = (from: number, count: number): number[] =>
   Array.from({ length: count }, (_, index) => from + index);

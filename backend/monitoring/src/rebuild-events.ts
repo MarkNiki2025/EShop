@@ -4,7 +4,10 @@ import { envSchema } from "@/infra/config/env.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { READER_GROUP } from "@/internal/kafka-reader/kafka-reader.service.js";
 
-const env = parseEnv(envSchema, process.env);
+const env = parseEnv(
+  envSchema.pick({ DATABASE_URL: true, KAFKA_BROKERS: true }),
+  process.env,
+);
 const prisma = new PrismaService(env.DATABASE_URL);
 const admin = createKafkaClient(
   "monitoring-rebuild",

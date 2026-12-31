@@ -16,14 +16,14 @@ export class OpsMonitoringService {
       target: monitoringUrl,
       pathRewrite: { "^/ops": "" },
       on: {
-        proxyReq: (proxyRequest) => proxyRequest.removeHeader("cookie"),
+        proxyReq: (proxyRequest, request) => {
+          proxyRequest.removeHeader("cookie");
+          proxyRequest.setHeader("x-correlation-id", readRequestId(request));
+        },
         error: (error, request, response) => {
           this.logger.error({ err: error }, "Monitoring did not answer");
           if (response instanceof ServerResponse) {
-            this.sendUnavailable(
-              response,
-              String((request as { id?: unknown }).id),
-            );
+            this.sendUnavailable(response, readRequestId(request));
           }
         },
       },
@@ -56,4 +56,8 @@ export class OpsMonitoringService {
     });
     response.end(JSON.stringify(body));
   }
+}
+
+function readRequestId(request: Request & { id?: unknown }): string {
+  return String(request.id);
 }

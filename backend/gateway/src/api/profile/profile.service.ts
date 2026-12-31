@@ -1,6 +1,6 @@
+import { ApiException } from "@eshop/shared/backend-infra";
 import type { Customer } from "@eshop/shared/contracts";
 import { Injectable } from "@nestjs/common";
-import { ApiException } from "@/common/filters/api.exception.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 
 @Injectable()

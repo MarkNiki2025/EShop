@@ -1,7 +1,7 @@
+import { ApiException } from "@eshop/shared/backend-infra";
 import { IDEMPOTENCY_KEY_HEADER } from "@eshop/shared/contracts";
 import { createParamDecorator, type ExecutionContext } from "@nestjs/common";
 import type { Request } from "express";
-import { ApiException } from "@/common/filters/api.exception.js";
 
 const KEY_FORMAT = /^[\w-]{1,100}$/;
 

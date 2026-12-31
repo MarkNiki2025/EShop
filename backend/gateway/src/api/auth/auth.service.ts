@@ -1,3 +1,4 @@
+import { ApiException } from "@eshop/shared/backend-infra";
 import type {
   Customer,
   LoginRequest,
@@ -6,7 +7,6 @@ import type {
 import { Injectable } from "@nestjs/common";
 import { hash } from "argon2";
 import type { AuthTokens } from "@/common/auth-cookies.js";
-import { ApiException } from "@/common/filters/api.exception.js";
 import type { Prisma, User } from "@/generated/prisma/client.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { isUniqueViolation } from "@/infra/prisma/unique-violation.js";

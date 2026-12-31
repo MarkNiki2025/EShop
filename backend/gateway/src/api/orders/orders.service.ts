@@ -1,7 +1,7 @@
+import { ApiException } from "@eshop/shared/backend-infra";
 import type { CreateOrderRequest, Order } from "@eshop/shared/contracts";
 import { createEvent, OutboxService } from "@eshop/shared/kafka";
 import { Injectable } from "@nestjs/common";
-import { ApiException } from "@/common/filters/api.exception.js";
 import type { Prisma } from "@/generated/prisma/client.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { isUniqueViolation } from "@/infra/prisma/unique-violation.js";

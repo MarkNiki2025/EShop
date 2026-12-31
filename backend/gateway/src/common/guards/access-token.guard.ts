@@ -1,3 +1,4 @@
+import { ApiException } from "@eshop/shared/backend-infra";
 import {
   type CanActivate,
   type ExecutionContext,
@@ -6,7 +7,6 @@ import {
 import { JwtService } from "@nestjs/jwt";
 import type { Request } from "express";
 import { ACCESS_COOKIE } from "@/common/auth-cookies.js";
-import { ApiException } from "@/common/filters/api.exception.js";
 
 export type AuthenticatedRequest = Request & { userId?: string };
 

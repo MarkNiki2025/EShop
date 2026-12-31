@@ -1,5 +1,5 @@
-import type { ApiErrorCode } from "@eshop/shared/contracts";
 import { HttpException, HttpStatus } from "@nestjs/common";
+import type { ApiErrorCode } from "@/contracts/index.js";
 
 const statusByCode: Record<ApiErrorCode, HttpStatus> = {
   VALIDATION_ERROR: HttpStatus.BAD_REQUEST,

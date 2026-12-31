@@ -1,4 +1,3 @@
-import type { ApiError, ApiErrorCode } from "@eshop/shared/contracts";
 import {
   type ArgumentsHost,
   Catch,
@@ -8,6 +7,7 @@ import {
   Logger,
 } from "@nestjs/common";
 import type { Request, Response } from "express";
+import type { ApiError, ApiErrorCode } from "@/contracts/index.js";
 import { ApiException } from "./api.exception.js";
 
 @Catch()
