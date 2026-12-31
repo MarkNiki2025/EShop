@@ -1,6 +1,10 @@
 import { setTimeout } from "node:timers/promises";
 import { eventTopics } from "@eshop/shared/contracts";
-import { KAFKA_CLIENT, type KafkaClient } from "@eshop/shared/kafka";
+import {
+  KAFKA_CLIENT,
+  type KafkaClient,
+  recordMessageDuration,
+} from "@eshop/shared/kafka";
 import {
   Inject,
   Injectable,
@@ -63,6 +67,11 @@ export class KafkaReaderService
     partition,
     messages,
   }: Batch): Promise<void> {
+    const attempt = {
+      consumerGroup: READER_GROUP,
+      topic,
+      startedAt: performance.now(),
+    };
     try {
       await this.messages.saveMessages(
         messages.map(({ offset, key, value, timestamp }) => ({
@@ -75,7 +84,9 @@ export class KafkaReaderService
         })),
       );
       await this.commitAfter({ topic, partition, messages });
+      recordMessageDuration({ ...attempt, outcome: "processed" });
     } catch (error) {
+      recordMessageDuration({ ...attempt, outcome: "failed" });
       this.logger.error(
         { err: error, topic, partition },
         "Messages were not saved and will be read again",

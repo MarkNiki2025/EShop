@@ -499,6 +499,9 @@ importers:
       '@prisma/client':
         specifier: 'catalog:'
         version: 7.10.1(prisma@7.10.1(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3))(typescript@6.0.3)
+      '@prometheus-io/client':
+        specifier: 'catalog:'
+        version: 0.16.1
       class-transformer:
         specifier: 'catalog:'
         version: 0.5.1

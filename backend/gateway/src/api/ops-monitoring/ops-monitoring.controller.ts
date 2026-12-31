@@ -17,6 +17,7 @@ export class OpsMonitoringController {
     "orders/:id",
     "services",
     "services/stream",
+    "topics",
   ])
   async forward(
     @Req() request: Request,

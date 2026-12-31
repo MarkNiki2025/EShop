@@ -5,6 +5,7 @@ export {
 } from "@/kafka/client/kafka-client.js";
 export { KafkaClientModule } from "@/kafka/client/kafka-client.module.js";
 export { KafkaHealth } from "@/kafka/client/kafka-health.js";
+export { recordMessageDuration } from "@/kafka/consumer/consumer-metrics.js";
 export { OnEvent } from "@/kafka/consumer/on-event.decorator.js";
 export { createEvent } from "@/kafka/event/create-event.js";
 export { OutboxModule } from "@/kafka/outbox/outbox.module.js";

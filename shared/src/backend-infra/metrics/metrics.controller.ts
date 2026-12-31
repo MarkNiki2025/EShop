@@ -1,17 +1,12 @@
 import { Controller, Get, Header } from "@nestjs/common";
-import { collectDefaultMetrics, Registry } from "@prometheus-io/client";
+import { Registry } from "@prometheus-io/client";
+import { metricsRegistry } from "./metrics-registry.js";
 
 @Controller("metrics")
 export class MetricsController {
-  private readonly registry = new Registry();
-
-  constructor() {
-    collectDefaultMetrics({ register: this.registry });
-  }
-
   @Get()
   @Header("Content-Type", Registry.PROMETHEUS_CONTENT_TYPE)
   read(): Promise<string> {
-    return this.registry.metrics();
+    return metricsRegistry.metrics();
   }
 }

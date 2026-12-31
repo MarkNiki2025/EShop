@@ -31,7 +31,7 @@ The header of every page except `/login` shows how many services are ready. Dark
 
 - `monitoring` reads every topic with its own consumer group and saves each message to its own database. It never changes orders. Its tables can be dropped and rebuilt from Kafka; operator decisions (replayed, discarded) are kept in a separate table, because Kafka does not have them.
 - It cannot use the shared `EventConsumer`: that one drops duplicates and stops on a broken message, and the console has to show both. A message is identified by topic + partition + offset, so an event published twice is two rows with one `eventId`.
-- Lag comes from the Kafka admin API and is exported as a metric. Charts come from Prometheus, logs from Loki. The browser never calls either of them, only our API.
+- Lag comes from the Kafka admin API and is exported as a metric. Its history and other charts come from Prometheus, logs from Loki. The browser never calls either of them, only our API.
 - A million unread events: `monitoring` saves in batches, the browser gets only the newest page and asks for older ones by position. Pause remembers the last position and continues from it.
 
 ## Contract
@@ -79,9 +79,26 @@ All pages are built and work on MSW mocks. Structure and data rules are the same
 - **Orders:** one `CreateOrder` message is one row of the list. The status is a pure function of all messages of the order. It takes the furthest state reached, not the last message, because after a rebuild the topics are read one after another. A message with an error does not change the status.
 - **Services:** `monitoring` asks `/ready` of every service each 5 seconds, only while someone needs the answer.
 
+## Metrics and topics (step 10)
+
+`/metrics` of every service has the standard Node.js metrics and those of its Kafka consumer. `monitoring` adds what only Kafka knows.
+
+| Metric | From | Meaning |
+|---|---|---|
+| `kafka_message_duration_seconds` | every consumer | one attempt to process a message, with its transaction; `outcome` is `processed`, `duplicate` or `failed`. The wait before a retry is not included. In `monitoring` it is one saved batch |
+| `kafka_message_retries_total` | shared consumer | failed attempts followed by another one |
+| `kafka_dead_letters_total` | shared consumer | messages moved to the DLQ |
+| `kafka_consumer_group_lag` | `monitoring` | unread messages of a group in a topic |
+| `kafka_topic_messages`, `kafka_dead_letter_queue_size` | `monitoring` | messages stored in a topic and in its DLQ |
+
+- **Lag:** end offset minus committed offset. A group that reads a topic but has committed nothing has the whole topic as lag, so a consumer stuck on its first message is visible. `monitoring` updates the numbers every 10 seconds; when Kafka does not answer, it removes them instead of showing old ones.
+- **Prometheus** asks every service each 10 seconds. With `pnpm infra:up` it uses the network of the host (`prometheus-local`), because services run outside Docker and a firewall can block containers from reaching the host. With `pnpm stack:up` it uses the Compose network. Only one of the two runs, on `localhost:9090`, with the same data. On Docker Desktop host networking has to be enabled in its settings.
+- **`GET /ops/topics`:** offsets and lag now come straight from Kafka; messages per minute, p95 for 15 minutes and lag history come from Prometheus. Without Prometheus the answer still has the current lag, `messagesPerMinute` and `p95ProcessingMs` are `null` and the history is empty. `*.dlq` topics are not listed: they belong to `/dead-letters`.
+
+To check: stop `inventory`, create orders and see its lag grow in `/ops/topics`; start it again and the lag returns to zero.
+
 ## Plan: real data
 
-10. **Metrics**: processing time, retries, DLQ size and lag in every service through `shared`; Prometheus in Compose; `/topics` data.
 11. **Logs**: Loki in Compose, logs of one order in the trace. Retries and skipped duplicates are already logged by the shared consumer, so the trace takes them from there.
 12. **Trace gaps**: `PaymentSucceeded` comes from the Stripe webhook and has no `causationId`, so the cause tree breaks there. `payments` saves the id of the `PaymentRequested` event and puts it in. `notifications` sends no event today: add `EmailSent` (key `orderId`) in the new topic `notifications.events`, written to the outbox in the same transaction that marks the email as sent.
 13. **Connect the pages** for events, orders and topics, mocks off for them.
@@ -108,4 +125,4 @@ All pages are built and work on MSW mocks. Structure and data rules are the same
 
 Until step 11 `handlings` and `logs` of an order are empty. A message that is not valid JSON is visible in the events, but not in the trace of its order, because its `orderId` cannot be read.
 
-The admin methods for lag (`fetchTopicOffsets`, `fetchOffsets`, `listGroups`, `describeGroups`) exist in the Kafka client, but their use for lag was not tried against a running Kafka.
+Prometheus calculates a rate from at least two samples, so the first message after a start is not in messages per minute and p95.
