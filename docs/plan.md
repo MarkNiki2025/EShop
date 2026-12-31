@@ -46,7 +46,7 @@ Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. 
 | payments.events | PaymentLinkCreated, PaymentSucceeded, PaymentFailed, PaymentRefunded |
 | orders.commands | CreateOrder |
 | products.events | ProductChanged |
-| notifications.events | EmailSent (stage 6) |
+| notifications.events | EmailSent |
 | DLQ | messages that could not be processed |
 
 Happy path: CreateOrder, OrderCreated, StockReserved, PaymentRequested, PaymentLinkCreated, PaymentSucceeded, OrderConfirmed.

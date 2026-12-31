@@ -22,18 +22,19 @@ enum CancelReason {
 }
 
 model Order {
-  id           String        @id @db.Uuid
-  customerName String
-  email        String
-  phone        String
-  address      String
-  total        Int
-  status       OrderStatus   @default(created)
-  cancelReason CancelReason?
-  correlationId String?
-  expiresAt DateTime?
-  createdAt    DateTime      @default(now())
-  items        OrderItem[]
+  id                   String        @id @db.Uuid
+  customerName         String
+  email                String
+  phone                String
+  address              String
+  total                Int
+  status               OrderStatus   @default(created)
+  cancelReason         CancelReason?
+  correlationId        String?
+  expiresAt            DateTime?
+  stockReservedEventId String?       @db.Uuid
+  createdAt            DateTime      @default(now())
+  items                OrderItem[]
 
   @@index([expiresAt])
   @@map("orders")

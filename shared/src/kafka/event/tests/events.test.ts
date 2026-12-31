@@ -93,6 +93,16 @@ describe("createEvent", () => {
     expect(next.causationId).toBe(cause.id);
   });
 
+  it("keeps a saved cause when no event is being processed", () => {
+    const causationId = randomUUID();
+    const event = createEvent(
+      "StockReserved",
+      { orderId: randomUUID() },
+      { correlationId: "request-1", causationId },
+    );
+    expect(event.causationId).toBe(causationId);
+  });
+
   it("refuses to lose the correlationId", () => {
     expect(() =>
       createEvent("StockReserved", { orderId: randomUUID() }),

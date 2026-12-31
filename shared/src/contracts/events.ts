@@ -9,6 +9,8 @@ import {
 import { priceSchema, productSchema } from "@/contracts/product.js";
 import type { EventSchemas } from "@/contracts/registry.js";
 
+const emailKindSchema = z.enum(["customer", "shop", "cancellation"]);
+
 const orderId = z.uuid();
 const paymentId = z.uuid();
 
@@ -57,6 +59,7 @@ export const eventSchemas = {
       customer: customerSchema.pick({ name: true, email: true }).nullable(),
     }),
   },
+  EmailSent: { 1: z.object({ orderId, kind: emailKindSchema }) },
   ProductChanged: { 1: productSchema },
 } satisfies EventSchemas;
 
@@ -76,6 +79,7 @@ export const currentVersions = {
   PaymentFailed: 1,
   PaymentRefunded: 1,
   CancelPayment: 1,
+  EmailSent: 1,
   ProductChanged: 1,
 } as const satisfies Record<EventType, number>;
 
@@ -93,6 +97,7 @@ export const eventTopics = {
   PaymentFailed: "payments.events",
   PaymentRefunded: "payments.events",
   CancelPayment: "payments.commands",
+  EmailSent: "notifications.events",
   ProductChanged: "products.events",
 } as const satisfies Record<EventType, string>;
 

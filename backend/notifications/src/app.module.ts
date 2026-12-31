@@ -1,5 +1,5 @@
 import { BackendInfraModule } from "@eshop/shared/backend-infra";
-import { KafkaHealth, KafkaModule } from "@eshop/shared/kafka";
+import { KafkaHealth, KafkaModule, OutboxModule } from "@eshop/shared/kafka";
 import { type DynamicModule, Module } from "@nestjs/common";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
@@ -25,6 +25,7 @@ export class AppModule {
           brokers: env.KAFKA_BROKERS,
           database: PrismaService,
         }),
+        OutboxModule.forRoot(PrismaService),
         MailModule.forRoot({
           user: env.SMTP_USER,
           password: env.SMTP_PASS,

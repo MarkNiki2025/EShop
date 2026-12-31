@@ -29,6 +29,7 @@ export const eventProducers = {
   PaymentFailed: "payments",
   PaymentRefunded: "payments",
   CancelPayment: "orders",
+  EmailSent: "notifications",
   ProductChanged: "inventory",
 } as const satisfies Record<EventType, ServiceName>;
 
