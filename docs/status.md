@@ -12,7 +12,7 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 | 4. Reliability | done |
 | 5. Storefront | done |
 | 6. Operator console and monitoring | done |
-| 7. Tests with real Kafka, 500 orders, README | not started: no automated tests with real Kafka, no automated 500-order test, no README, no screen recording; 500 orders are run from the console |
+| 7. Tests with real Kafka, 500 orders, README | README is written; no automated tests with real Kafka, no automated 500-order test, no screen recording; 500 orders are run from the console |
 | 8. Kubernetes on AWS | the shop runs on k3s, set up by hand; hardening and Terraform are not done |
 
 ## Backend
@@ -56,6 +56,6 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - Live updates are sent from memory, so they work with one `gateway` instance. Needed for stage 8.
 - Kafka has no login and no access rules. It has no public port on the server, but every pod can reach it until network policies are added.
 - While Kafka does not answer, the pages of the console that read the `monitoring` database can answer 500 for up to a minute. The Kafka metrics of `monitoring` occupy all four threads of the Node.js pool, and a new database connection waits for a free one. With `UV_THREADPOOL_SIZE=32` it did not happen.
-- There is no README.
+- `pnpm lint` fails: six deployment manifests in `k8s/` are not formatted.
 - No test uses a real Kafka: all tests are unit tests.
 - There is no CI: checks run only on the developer's computer.
