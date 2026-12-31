@@ -1,10 +1,9 @@
 import { type DynamicModule, Module, type Type } from "@nestjs/common";
 import { DiscoveryModule } from "@nestjs/core";
 import {
-  createKafkaClient,
-  KAFKA_CLIENT,
-} from "@/kafka/client/kafka-client.js";
-import { KafkaHealth } from "@/kafka/client/kafka-health.js";
+  KafkaClientModule,
+  type KafkaClientOptions,
+} from "@/kafka/client/kafka-client.module.js";
 import { DeadLetterPublisher } from "@/kafka/consumer/dead-letter.publisher.js";
 import {
   CONSUMER_GROUP,
@@ -14,9 +13,7 @@ import {
 import type { EventDatabase } from "@/kafka/consumer/processed-events.js";
 import { EventPublisher } from "@/kafka/publisher/event-publisher.js";
 
-interface KafkaOptions {
-  service: string;
-  brokers: string[];
+interface KafkaOptions extends KafkaClientOptions {
   database: Type<EventDatabase>;
 }
 
@@ -26,20 +23,18 @@ export class KafkaModule {
     return {
       module: KafkaModule,
       global: true,
-      imports: [DiscoveryModule],
+      imports: [
+        DiscoveryModule,
+        KafkaClientModule.forRoot({ service, brokers }),
+      ],
       providers: [
-        {
-          provide: KAFKA_CLIENT,
-          useFactory: () => createKafkaClient(service, brokers),
-        },
         { provide: CONSUMER_GROUP, useValue: service },
         { provide: EVENT_DATABASE, useExisting: database },
         DeadLetterPublisher,
         EventConsumer,
         EventPublisher,
-        KafkaHealth,
       ],
-      exports: [EventPublisher, KafkaHealth],
+      exports: [EventPublisher],
     };
   }
 }

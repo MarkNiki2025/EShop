@@ -1,7 +1,28 @@
 import { BackendInfraModule } from "@eshop/shared/backend-infra";
-import { Module } from "@nestjs/common";
+import { KafkaClientModule, KafkaHealth } from "@eshop/shared/kafka";
+import { type DynamicModule, Module } from "@nestjs/common";
+import type { Env } from "@/infra/config/env.js";
+import { PrismaModule } from "@/infra/prisma/prisma.module.js";
+import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { KafkaReaderModule } from "@/internal/kafka-reader/kafka-reader.module.js";
 
-@Module({
-  imports: [BackendInfraModule.forRoot("monitoring")],
-})
-export class AppModule {}
+@Module({})
+export class AppModule {
+  static forRoot(env: Env): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        BackendInfraModule.forRoot("monitoring", {
+          database: PrismaService,
+          kafka: KafkaHealth,
+        }),
+        PrismaModule.forRoot(env.DATABASE_URL),
+        KafkaClientModule.forRoot({
+          service: "monitoring",
+          brokers: env.KAFKA_BROKERS,
+        }),
+        KafkaReaderModule,
+      ],
+    };
+  }
+}
