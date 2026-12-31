@@ -39,7 +39,6 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 
 - During `pnpm dev`, a rebuild of `shared` can leave an unresolved `@/` import in `backend/payments/dist`, and `payments` stops. Rebuilding `payments` fixes it. Probably `tsc --watch` and `tsc-alias --watch` race.
 - `turbo run build test` in one command can fail the tests of `shared`: `test` in `turbo.json` does not wait for the package's own `build`. Run them one after the other.
-- `pnpm env:init` does not create `.env.local` for the two Next.js apps. Without it requests go to `/undefined/...`. Copy it from `.env.example`.
 - Behind a proxy `gateway` needs `trust proxy`, otherwise all customers share one IP address and one request limit. Needed for stage 8.
 - Live updates are sent from memory, so they work with one `gateway` instance. Needed for stage 8.
 - Kafka has no login and no access rules. To decide in stage 8.
