@@ -21,6 +21,7 @@ export class AppModule {
       module: AppModule,
       imports: [
         BackendInfraModule.forRoot("gateway", {
+          lokiUrl: env.LOKI_URL,
           database: PrismaService,
           kafka: KafkaHealth,
         }),

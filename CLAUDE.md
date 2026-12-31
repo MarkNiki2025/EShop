@@ -114,7 +114,7 @@ Keep: the current task and branch, decisions with their reasons, unfinished work
 First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`, `pnpm dev`.
 
 - `pnpm env:init`: creates every missing `.env` in `backend/<service>` and `docker` and `.env.local` in `frontend/<app>` from its `.env.example`, never overwrites one
-- `pnpm infra:up`: starts PostgreSQL, Kafka and Prometheus (`localhost:9090`) in Docker and creates the topics; `pnpm infra:down` stops them and keeps the data
+- `pnpm infra:up`: starts PostgreSQL, Kafka, Prometheus (`localhost:9090`) and Loki (`localhost:3100`) in Docker and creates the topics; `pnpm infra:down` stops them and keeps the data
 - `pnpm stack:up`: builds and starts the whole project in Docker, no `pnpm dev` needed (stop `pnpm dev` first, the ports are the same); `pnpm stack:down` stops it and keeps the data
 - `pnpm dev`: starts all services and both frontend apps. One service only: `pnpm exec turbo run dev --filter=@eshop/orders`
 - `pnpm build`, `pnpm typecheck`, `pnpm test`: run in every package through Turborepo
@@ -139,4 +139,4 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 | storefront | 4000 (fixed in its `package.json`) |
 | console | 4001 (fixed in its `package.json`) |
 
-`DATABASE_URL` and `KAFKA_BROKERS`: every service. gateway also has `STOREFRONT_URL` and `CONSOLE_URL` (the only origins CORS allows), `MONITORING_URL` and `JWT_ACCESS_SECRET` (at least 32 characters). Every service has `PORT`. monitoring also has the address of every other service (`GATEWAY_URL`, `ORDERS_URL`, `INVENTORY_URL`, `PAYMENTS_URL`, `NOTIFICATIONS_URL`) and `PROMETHEUS_URL`. payments also has `STRIPE_SECRET_KEY` (test keys only), `STRIPE_WEBHOOK_SECRET` and `STOREFRONT_URL`. notifications also has `SHOP_EMAIL`, and optional `SMTP_USER` and `SMTP_PASS` (Gmail app password); without them emails are only logged. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.
+`DATABASE_URL`, `KAFKA_BROKERS` and `LOKI_URL` (where the logs are sent): every service. gateway also has `STOREFRONT_URL` and `CONSOLE_URL` (the only origins CORS allows), `MONITORING_URL` and `JWT_ACCESS_SECRET` (at least 32 characters). Every service has `PORT`. monitoring also has the address of every other service (`GATEWAY_URL`, `ORDERS_URL`, `INVENTORY_URL`, `PAYMENTS_URL`, `NOTIFICATIONS_URL`) and `PROMETHEUS_URL`. payments also has `STRIPE_SECRET_KEY` (test keys only), `STRIPE_WEBHOOK_SECRET` and `STOREFRONT_URL`. notifications also has `SHOP_EMAIL`, and optional `SMTP_USER` and `SMTP_PASS` (Gmail app password); without them emails are only logged. A new variable goes into the service's `envSchema` and its `.env.example` in the same change.

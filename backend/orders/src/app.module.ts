@@ -18,6 +18,7 @@ export class AppModule {
         OrdersModule,
         OrderExpiryModule,
         BackendInfraModule.forRoot("orders", {
+          lokiUrl: env.LOKI_URL,
           database: PrismaService,
           kafka: KafkaHealth,
         }),

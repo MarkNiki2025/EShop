@@ -20,7 +20,7 @@ Kafka hides what happens to an order: which service got the message, what was re
 |---|---|---|
 | `/login` | operator login; every other page redirects here without an operator session | `/ops/auth` in `gateway` |
 | `/events` | live stream of all events; filters by service, type, `correlationId`, errors only; pause without losing events; export | `monitoring` reads Kafka |
-| `/orders`, `/orders/[id]` | order list; timeline across services, cause tree, duplicates and retries, final state, logs of the order | same, Loki |
+| `/orders`, `/orders/[id]` | order list; timeline across services, cause tree, duplicates and retries, final state, logs of the order | same; logs from Loki |
 | `/topics` | topics, partitions, consumer groups, lag now and for 15 minutes, throughput, p95 processing time | metrics, Prometheus |
 | `/dead-letters` | failed message, error, attempts; replay selected or discard | stage 4 (DLQ) |
 | `/chaos` | failures on purpose, stop a service, run 500 orders, invariants live | stage 4, simulated payments |
@@ -97,11 +97,22 @@ All pages are built. Login, events, orders and service states use the real API a
 
 To check: stop `inventory`, create orders and see its lag grow in `/ops/topics`; start it again and the lag returns to zero.
 
+## Logs of an order (step 11)
+
+- **Sending:** every service writes JSON logs to its output, as before, and `pino-loki` sends the same lines to `LOKI_URL` every 2 seconds from a separate thread. Nothing has to read files or containers, so it works the same with `pnpm dev`, `pnpm stack:up` and in a cluster. When Loki does not answer, its copy of the lines is lost without a message; the output of the service still has them and the service keeps working.
+- **Labels:** only `app`, `service`, `level` and `hostname`. `correlationId` stays inside the line: every label value makes a new stream, and one stream per order would slow Loki down.
+- **Finding:** `GET /ops/orders/:id` asks Loki for lines with any `correlationId` of the order's messages or with its `orderId`. The second part finds work without a request, such as the timer that cancels unpaid orders. The search starts one minute before the first message.
+- **Handlings:** the shared consumer writes `outcome` (`processed`, `duplicate`, `retry`, `dead-letter`) and `attempt` to its log line, together with the `eventId`. `monitoring` builds `handlings` from these fields, not from the text of the message.
+- **Loki** keeps logs for 30 days in a Docker volume. By default it slows down writes when the disk is 90% full; here the limit is 98%, because a developer's disk is often that full.
+
+If Loki does not answer, the order is shown with empty `handlings` and `logs`, and `monitoring` logs a warning.
+
+To check: set a wrong `STRIPE_SECRET_KEY` for `payments`, create an order and open it in the console. It shows five failed attempts and then the dead letter.
+
 ## Plan: real data
 
-11. **Logs**: Loki in Compose, logs of one order in the trace. Retries and skipped duplicates are already logged by the shared consumer, so the trace takes them from there.
 12. **Trace gaps**: `PaymentSucceeded` comes from the Stripe webhook and has no `causationId`, so the cause tree breaks there. `payments` saves the id of the `PaymentRequested` event and puts it in. `notifications` sends no event today: add `EmailSent` (key `orderId`) in the new topic `notifications.events`, written to the outbox in the same transaction that marks the email as sent.
-13. **Connect the pages**: events and orders are connected; topics and order logs are left, mocks off for them.
+13. **Connect the pages**: events and orders with their logs are connected; topics are left, mocks off for them.
 
 ## Plan: dead letters and chaos
 
@@ -117,12 +128,13 @@ To check: stop `inventory`, create orders and see its lag grow in `/ops/topics`;
 | Filters on the server | A million events cannot be filtered in the browser |
 | The role is checked in the database, not in the token | A token lives 15 minutes, so a removed operator would keep access for that time. The price is one query by id per request |
 | Separate operator session | The same browser can be a customer and an operator |
+| Services send logs to Loki themselves | A collector such as Alloy reads containers, and with `pnpm dev` the services are not in containers |
 | New event `EmailSent`, not only logs | The end of the order is visible in the trace and survives a rebuild |
 | Simulated payments for the scenario | 500 orders cannot be paid by hand on Stripe pages. Normal orders keep Stripe |
 | Services are stopped through the Docker API behind a limited proxy | Only start and stop of our own services are allowed. Works with `pnpm stack:up` |
 
 ## Limits
 
-Until step 11 `handlings` and `logs` of an order are empty. A message that is not valid JSON is visible in the events, but not in the trace of its order, because its `orderId` cannot be read.
+An order shows its first 1000 log lines, and nothing older than 30 days. A message without a readable event has no `eventId`, so its dead letter is not among the handlings. A message that is not valid JSON is visible in the events, but not in the trace of its order, because its `orderId` cannot be read.
 
 Prometheus calculates a rate from at least two samples, so the first message after a start is not in messages per minute and p95.

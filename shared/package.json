@@ -40,6 +40,7 @@
     "nestjs-pino": "catalog:",
     "pino": "catalog:",
     "pino-http": "catalog:",
+    "pino-loki": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
     "zod": "catalog:"

@@ -4,15 +4,28 @@ import type {
   OrderSummariesPage,
   OrderTrace,
 } from "@eshop/shared/contracts";
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { PAGE_SIZE, toNewestFirstPage } from "@/common/pagination.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { toKafkaMessage } from "@/internal/kafka-messages/kafka-message.domain.js";
+import { LokiService } from "@/internal/loki/loki.service.js";
+import {
+  buildOrderLogsQuery,
+  listEventHandlings,
+  type OrderLogRecord,
+  parseOrderLogRecord,
+  toLogLine,
+} from "./order-logs.domain.js";
 import { summarizeOrder } from "./orders.domain.js";
 
 @Injectable()
 export class OrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(OrdersService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly loki: LokiService,
+  ) {}
 
   async getPage(before: number | undefined): Promise<OrderSummariesPage> {
     const { rows: orderIds, hasMore } = toNewestFirstPage(
@@ -33,12 +46,34 @@ export class OrdersService {
     const messagesByOrder = await this.findMessagesByOrder([orderId]);
     const [first, ...rest] = messagesByOrder.get(orderId) ?? [];
     if (!first) throw new ApiException("NOT_FOUND", "Order is not found");
+    const records = await this.fetchLogRecordsOrEmpty(orderId, [
+      first,
+      ...rest,
+    ]);
     return {
       order: summarizeOrder(orderId, [first, ...rest]),
       messages: [first, ...rest],
-      handlings: [],
-      logs: [],
+      handlings: listEventHandlings(records),
+      logs: records.map(toLogLine),
     };
+  }
+
+  private async fetchLogRecordsOrEmpty(
+    orderId: string,
+    messages: KafkaMessage[],
+  ): Promise<OrderLogRecord[]> {
+    try {
+      const lines = await this.loki.queryRange(
+        buildOrderLogsQuery({ orderId, messages, now: Date.now() }),
+      );
+      return lines.flatMap((line) => parseOrderLogRecord(line) ?? []);
+    } catch (error) {
+      this.logger.warn(
+        { err: error, orderId },
+        "Loki did not answer, the order is shown without its logs",
+      );
+      return [];
+    }
   }
 
   private async findOrderIds(before: number | undefined): Promise<string[]> {
