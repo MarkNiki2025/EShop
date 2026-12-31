@@ -51,9 +51,9 @@ spec:
             - name: CHAOS_ENABLED
               value: "false"
             - name: STOREFRONT_URL
-              value: http://localhost:4000
+              value: https://shop.16.192.59.180.nip.io
             - name: CONSOLE_URL
-              value: http://localhost:4001
+              value: https://admin.16.192.59.180.nip.io
             - name: MONITORING_URL
               value: http://monitoring:3005
             - name: JWT_ACCESS_SECRET
