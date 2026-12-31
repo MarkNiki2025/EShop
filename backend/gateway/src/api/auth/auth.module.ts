@@ -1,10 +1,11 @@
 import { Module } from "@nestjs/common";
-import { RefreshTokensModule } from "@/internal/refresh-tokens/refresh-tokens.module.js";
+import { CredentialsModule } from "@/internal/credentials/credentials.module.js";
+import { SessionsModule } from "@/internal/sessions/sessions.module.js";
 import { AuthController } from "./auth.controller.js";
 import { AuthService } from "./auth.service.js";
 
 @Module({
-  imports: [RefreshTokensModule],
+  imports: [CredentialsModule, SessionsModule],
   controllers: [AuthController],
   providers: [AuthService],
 })
