@@ -21,13 +21,9 @@ keep_forever() {
 
 pids=()
 for topic in orders.commands orders.events inventory.events payments.commands payments.events products.events; do
-  if [[ "$topic" == *.events ]]; then
-    { create_topic "$topic" 6 && keep_forever "$topic"; } &
-  else
-    create_topic "$topic" 6 &
-  fi
+  { create_topic "$topic" 6 && keep_forever "$topic"; } &
   pids+=("$!")
-  create_topic "$topic.dlq" 1 &
+  { create_topic "$topic.dlq" 1 && keep_forever "$topic.dlq"; } &
   pids+=("$!")
 done
 

@@ -114,6 +114,16 @@ services:
       postgres:
         condition: service_healthy
 
+  monitoring-migrate:
+    profiles: [full]
+    image: eshop-monitoring
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: postgresql://monitoring:${SERVICES_DB_PASSWORD}@postgres:5432/monitoring
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   gateway-migrate:
     profiles: [full]
     image: eshop-gateway
@@ -238,7 +248,11 @@ services:
         SERVICE: monitoring
     environment:
       PORT: 3005
+      DATABASE_URL: postgresql://monitoring:${SERVICES_DB_PASSWORD}@postgres:5432/monitoring
+      KAFKA_BROKERS: kafka:9093
     depends_on:
+      monitoring-migrate:
+        condition: service_completed_successfully
       kafka-topics:
         condition: service_completed_successfully
 

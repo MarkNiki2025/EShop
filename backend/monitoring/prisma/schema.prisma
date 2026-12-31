@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model KafkaMessage {
+  position      Int      @id @default(autoincrement())
+  topic         String
+  partition     Int
+  offset        BigInt
+  key           String?
+  event         Json?    @db.Json
+  rawValue      String?
+  error         String?
+  receivedAt    DateTime
+  service       String?
+  type          String?
+  eventId       String?  @db.Uuid
+  correlationId String?
+  orderId       String?  @db.Uuid
+  isDuplicate   Boolean
+
+  @@unique([topic, partition, offset])
+  @@index([eventId])
+  @@index([orderId, position])
+  @@index([correlationId, position])
+  @@index([type, position])
+  @@index([service, position])
+  @@map("kafka_messages")
+}
