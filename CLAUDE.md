@@ -35,7 +35,7 @@ Before working read `docs/status.md` (what is done, what is next, known problems
 - Worktrees isolate code, not the running project: ports, PostgreSQL and Kafka are shared. `pnpm dev`, `pnpm stack:up` and `pnpm db:migrate` run in one place at a time. `lint`, `typecheck`, `test` and `build` can run in any worktree.
 - `shared/**`, root configs, the lockfile and `CLAUDE.md` are changed by one open branch at a time. Check `gh pr list` and `git worktree list` first.
 - List files by name in `git add`, never `git add .`. Before a PR run `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`, and write the results in its description.
-- Never force push and never merge a PR.
+- Claude makes the branch, commits, push and PR without asking for each of them. The project owner reviews and merges. Claude never merges a PR and never force pushes.
 - Remove a worktree only when its PR is merged, `git status` is clean and nothing is unpushed.
 
 ## Documentation
