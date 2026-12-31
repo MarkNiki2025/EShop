@@ -11,6 +11,7 @@ import { getCurrentEvent } from "./event-context.js";
 
 interface CreateEventOptions {
   correlationId?: string;
+  causationId?: string | null;
 }
 
 export function createEvent<Type extends EventType>(
@@ -34,7 +35,7 @@ export function createEvent<Type extends EventType>(
     version,
     occurredAt: new Date().toISOString(),
     correlationId,
-    causationId: cause?.id ?? null,
+    causationId: options.causationId ?? cause?.id ?? null,
     payload: lookup.schema.parse(payload) as EventPayload<Type>,
   };
 }

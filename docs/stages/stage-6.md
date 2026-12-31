@@ -109,9 +109,27 @@ If Loki does not answer, the order is shown with empty `handlings` and `logs`, a
 
 To check: set a wrong `STRIPE_SECRET_KEY` for `payments`, create an order and open it in the console. It shows five failed attempts and then the dead letter.
 
+## Unbroken trace (step 12)
+
+An event gets its `causationId` from the event being processed. Work that starts without an event has nothing to take it from, so the service saves the id beforehand:
+
+| Work without an event | Its cause | Saved in |
+|---|---|---|
+| Stripe webhook: `PaymentSucceeded`, `PaymentFailed`, `PaymentRefunded` for late money | `PaymentRequested` | `payments.requestEventId` |
+| Timer for unpaid orders: `OrderCancelled`, `CancelPayment` | `StockReserved`, because it starts the timer | `orders.stockReservedEventId` |
+| Email loop: `EmailSent` | `OrderConfirmed` or `OrderCancelled` | `emails.causationId`, with `emails.correlationId` |
+
+- **`EmailSent`** has `orderId` and `kind` (`customer`, `shop`, `cancellation`). The address is not in it: the trace does not need it. A paid order has two such events, a cancelled one has one.
+- **Sending:** the email goes out first, then one transaction sets `sentAt` and writes `EmailSent` to the outbox. A crash between the two sends the email again, but `EmailSent` is still written once. An email that failed has no event until a repeat succeeds.
+- Without `SMTP_USER` and `SMTP_PASS` the email is only logged, and `EmailSent` is still published.
+- The new columns can be empty: orders, payments and emails saved before them have no known cause, so their trace keeps the gap.
+
+`monitoring` reads `notifications.events` too, so the topic must exist before it starts: `pnpm infra:up` creates it.
+
+To check: open a paid order in the console. The cause tree has one root, `CreateOrder`, and ends with two `EmailSent`.
+
 ## Plan: real data
 
-12. **Trace gaps**: `PaymentSucceeded` comes from the Stripe webhook and has no `causationId`, so the cause tree breaks there. `payments` saves the id of the `PaymentRequested` event and puts it in. `notifications` sends no event today: add `EmailSent` (key `orderId`) in the new topic `notifications.events`, written to the outbox in the same transaction that marks the email as sent.
 13. **Connect the pages**: done, events, orders with their logs and topics are connected.
 
 ## Plan: dead letters and chaos

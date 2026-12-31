@@ -18,6 +18,11 @@ import {
   chooseActionAfterMoney,
 } from "./payment.domain.js";
 
+interface EventOrigin {
+  correlationId: string;
+  causationId: string | null;
+}
+
 @Injectable()
 export class PaymentsService {
   private readonly logger = new Logger(PaymentsService.name);
@@ -42,7 +47,13 @@ export class PaymentsService {
     });
 
     await transaction.payment.create({
-      data: { id: paymentId, orderId, amount, sessionId },
+      data: {
+        id: paymentId,
+        orderId,
+        amount,
+        sessionId,
+        requestEventId: event.id,
+      },
     });
     await this.outbox.add(
       transaction,
@@ -68,7 +79,11 @@ export class PaymentsService {
         await this.closePayment(payment, transaction);
         break;
       case "refund":
-        await this.refundPayment(payment, event.correlationId, transaction);
+        await this.refundPayment(
+          payment,
+          { correlationId: event.correlationId, causationId: event.id },
+          transaction,
+        );
         break;
     }
   }
@@ -86,12 +101,13 @@ export class PaymentsService {
         return;
       }
 
+      const origin = { correlationId, causationId: payment.requestEventId };
       switch (chooseActionAfterMoney(payment.status)) {
         case "confirm":
-          await this.confirmPayment(payment, correlationId, transaction);
+          await this.confirmPayment(payment, origin, transaction);
           break;
         case "refund":
-          await this.refundPayment(payment, correlationId, transaction);
+          await this.refundPayment(payment, origin, transaction);
           break;
       }
     });
@@ -108,18 +124,22 @@ export class PaymentsService {
       });
       if (!payment) return;
 
-      const { orderId } = payment;
+      const { orderId, requestEventId: causationId } = payment;
       await this.outbox.add(
         transaction,
         orderId,
-        createEvent("PaymentFailed", { orderId, paymentId }, { correlationId }),
+        createEvent(
+          "PaymentFailed",
+          { orderId, paymentId },
+          { correlationId, causationId },
+        ),
       );
     });
   }
 
   private async confirmPayment(
     payment: Payment,
-    correlationId: string,
+    origin: EventOrigin,
     transaction: Prisma.TransactionClient,
   ): Promise<void> {
     const { id: paymentId, orderId } = payment;
@@ -127,11 +147,7 @@ export class PaymentsService {
     await this.outbox.add(
       transaction,
       orderId,
-      createEvent(
-        "PaymentSucceeded",
-        { orderId, paymentId },
-        { correlationId },
-      ),
+      createEvent("PaymentSucceeded", { orderId, paymentId }, origin),
     );
   }
 
@@ -147,7 +163,7 @@ export class PaymentsService {
 
   private async refundPayment(
     payment: Payment,
-    correlationId: string,
+    origin: EventOrigin,
     transaction: Prisma.TransactionClient,
   ): Promise<void> {
     const { id: paymentId, orderId, amount, sessionId } = payment;
@@ -158,11 +174,7 @@ export class PaymentsService {
     await this.outbox.add(
       transaction,
       orderId,
-      createEvent(
-        "PaymentRefunded",
-        { orderId, paymentId, amount },
-        { correlationId },
-      ),
+      createEvent("PaymentRefunded", { orderId, paymentId, amount }, origin),
     );
   }
 

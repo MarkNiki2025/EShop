@@ -5,6 +5,7 @@ import {
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from "@nestjs/common";
+import type { Order } from "@/generated/prisma/client.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { OrdersService } from "@/internal/orders/orders.service.js";
 
@@ -50,20 +51,25 @@ export class OrderExpiryService
       },
       orderBy: { expiresAt: "asc" },
       take: BATCH_SIZE,
-      select: { id: true },
+      select: { id: true, stockReservedEventId: true },
     });
 
-    for (const { id } of expired) {
+    for (const order of expired) {
       if (this.stopping.signal.aborted) return;
-      await this.cancelExpiredOrder(id);
+      await this.cancelExpiredOrder(order);
     }
   }
 
-  private async cancelExpiredOrder(orderId: string): Promise<void> {
+  private async cancelExpiredOrder(
+    order: Pick<Order, "id" | "stockReservedEventId">,
+  ): Promise<void> {
     try {
-      await this.orders.cancelExpiredOrder(orderId);
+      await this.orders.cancelExpiredOrder(order);
     } catch (error) {
-      this.logger.error({ err: error, orderId }, "Expired order not cancelled");
+      this.logger.error(
+        { err: error, orderId: order.id },
+        "Expired order not cancelled",
+      );
     }
   }
 

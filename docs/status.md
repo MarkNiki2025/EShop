@@ -17,9 +17,9 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 
 ## Backend
 
-- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`; step 11, Loki and the logs of an order.
-- **Next:** stage 6, step 12: gaps in the trace.
-- **Then:** steps 14 to 16 (dead letters, chaos, 500 orders).
+- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`; step 11, Loki and the logs of an order; step 12, a trace without gaps and `EmailSent`.
+- **Next:** stage 6, step 14: dead letters.
+- **Then:** steps 15 and 16 (chaos, 500 orders).
 
 ## Frontend
 
@@ -33,6 +33,7 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - Declined card, timeout, late payment and a payment racing the timer in the backend.
 - Retries, dead letters and shutdown against a separate Kafka, including PostgreSQL stopped for a while.
 - Logs, retries, a skipped duplicate and a dead letter of an order on its page in the console; the same page with Loki stopped.
+- Causes of every event for a paid order, a declined card and a timeout with late money, on a separate Kafka with a replaced Stripe client.
 
 **Not checked:** a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).
 

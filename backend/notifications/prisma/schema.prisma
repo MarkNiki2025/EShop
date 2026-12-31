@@ -14,18 +14,33 @@ enum EmailKind {
 }
 
 model Email {
-  id        Int       @id @default(autoincrement())
-  orderId   String    @db.Uuid
-  kind      EmailKind
-  to        String
-  subject   String
-  text      String
-  createdAt DateTime  @default(now())
-  sentAt    DateTime?
+  id            Int       @id @default(autoincrement())
+  orderId       String    @db.Uuid
+  kind          EmailKind
+  to            String
+  subject       String
+  text          String
+  correlationId String?
+  causationId   String?   @db.Uuid
+  createdAt     DateTime  @default(now())
+  sentAt        DateTime?
 
   @@unique([orderId, kind])
   @@index([sentAt, id])
   @@map("emails")
+}
+
+model OutboxEvent {
+  position  BigInt    @id @default(autoincrement())
+  eventId   String    @unique @db.Uuid
+  topic     String
+  key       String
+  event     Json
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@index([sentAt, position])
+  @@map("outbox")
 }
 
 model ProcessedEvent {

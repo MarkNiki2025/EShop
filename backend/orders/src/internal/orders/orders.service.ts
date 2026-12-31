@@ -17,6 +17,13 @@ type StatusChange = {
   status: OrderStatus;
   cancelReason?: CancelReason;
   expiresAt?: Date;
+  stockReservedEventId?: string;
+};
+type ExpiredOrder = Pick<Order, "id" | "stockReservedEventId">;
+type UnpaidOrder = {
+  orderId: string;
+  reason: UnpaidReason;
+  causationId: string | null;
 };
 type UnpaidReason = Exclude<CancelReason, "OUT_OF_STOCK">;
 
@@ -68,7 +75,12 @@ export class OrdersService {
   ): Promise<void> {
     const { orderId } = event.payload;
     const order = await this.changeStatus(
-      { orderId, status: "reserved", expiresAt: calculateExpiry(new Date()) },
+      {
+        orderId,
+        status: "reserved",
+        expiresAt: calculateExpiry(new Date()),
+        stockReservedEventId: event.id,
+      },
       transaction,
     );
     if (!order) return;
@@ -144,18 +156,26 @@ export class OrdersService {
     transaction: Prisma.TransactionClient,
   ): Promise<void> {
     const { orderId } = event.payload;
-    await this.cancelUnpaidOrder(orderId, "PAYMENT_FAILED", transaction);
+    await this.cancelUnpaidOrder(
+      { orderId, reason: "PAYMENT_FAILED", causationId: event.id },
+      transaction,
+    );
   }
 
-  async cancelExpiredOrder(orderId: string): Promise<void> {
+  async cancelExpiredOrder({
+    id: orderId,
+    stockReservedEventId: causationId,
+  }: ExpiredOrder): Promise<void> {
     await this.prisma.$transaction((transaction) =>
-      this.cancelUnpaidOrder(orderId, "PAYMENT_TIMEOUT", transaction),
+      this.cancelUnpaidOrder(
+        { orderId, reason: "PAYMENT_TIMEOUT", causationId },
+        transaction,
+      ),
     );
   }
 
   private async cancelUnpaidOrder(
-    orderId: string,
-    reason: UnpaidReason,
+    { orderId, reason, causationId }: UnpaidOrder,
     transaction: Prisma.TransactionClient,
   ): Promise<void> {
     const order = await this.changeStatus(
@@ -166,7 +186,10 @@ export class OrdersService {
 
     const { customerName: name, email } = order;
     const cancelled = { orderId, reason, customer: { name, email } };
-    const options = { correlationId: order.correlationId ?? randomUUID() };
+    const options = {
+      correlationId: order.correlationId ?? randomUUID(),
+      causationId,
+    };
     await this.outbox.add(
       transaction,
       orderId,
@@ -180,15 +203,15 @@ export class OrdersService {
   }
 
   private async changeStatus(
-    { orderId, status, cancelReason, expiresAt }: StatusChange,
+    { orderId, ...change }: StatusChange,
     transaction: Prisma.TransactionClient,
   ): Promise<Order | null> {
     const order = await transaction.order.findUniqueOrThrow({
       where: { id: orderId },
     });
-    if (!canChangeStatus(order.status, status)) {
+    if (!canChangeStatus(order.status, change.status)) {
       this.logger.warn(
-        { orderId, from: order.status, to: status },
+        { orderId, from: order.status, to: change.status },
         "Status change skipped",
       );
       return null;
@@ -196,7 +219,7 @@ export class OrdersService {
 
     await transaction.order.update({
       where: { id: orderId, status: order.status },
-      data: { status, cancelReason, expiresAt },
+      data: change,
     });
     return order;
   }

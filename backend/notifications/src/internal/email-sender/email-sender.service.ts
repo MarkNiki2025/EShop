@@ -1,10 +1,13 @@
+import { randomUUID } from "node:crypto";
 import { setTimeout } from "node:timers/promises";
+import { createEvent, OutboxService } from "@eshop/shared/kafka";
 import {
   Injectable,
   Logger,
   type OnApplicationBootstrap,
   type OnModuleDestroy,
 } from "@nestjs/common";
+import type { Email } from "@/generated/prisma/client.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { MailService } from "@/internal/mail/mail.service.js";
 
@@ -23,6 +26,7 @@ export class EmailSenderService
   constructor(
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
+    private readonly outbox: OutboxService,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -42,20 +46,42 @@ export class EmailSenderService
     });
 
     let areAllSent = true;
-    for (const { id, orderId, kind, to, subject, text } of emails) {
+    for (const email of emails) {
       if (this.stopping.signal.aborted) break;
       try {
-        await this.mail.send({ to, subject, text });
-        await this.prisma.email.update({
-          where: { id },
-          data: { sentAt: new Date() },
-        });
+        await this.mail.send(email);
+        await this.markAsSent(email);
       } catch (error) {
         areAllSent = false;
+        const { orderId, kind } = email;
         this.logger.error({ err: error, orderId, kind }, "Email was not sent");
       }
     }
     return areAllSent;
+  }
+
+  private async markAsSent({
+    id,
+    orderId,
+    kind,
+    correlationId,
+    causationId,
+  }: Email): Promise<void> {
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.email.update({
+        where: { id },
+        data: { sentAt: new Date() },
+      });
+      await this.outbox.add(
+        transaction,
+        orderId,
+        createEvent(
+          "EmailSent",
+          { orderId, kind },
+          { correlationId: correlationId ?? randomUUID(), causationId },
+        ),
+      );
+    });
   }
 
   private async run(): Promise<void> {

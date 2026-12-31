@@ -23,18 +23,23 @@ export class EmailsService {
   ): Promise<void> {
     const order = event.payload;
     const { orderId, customer } = order;
+    const { correlationId, id: causationId } = event;
 
     await transaction.email.createMany({
       data: [
         {
           orderId,
           kind: "customer",
+          correlationId,
+          causationId,
           to: customer.email,
           ...createCustomerEmail(order),
         },
         {
           orderId,
           kind: "shop",
+          correlationId,
+          causationId,
           to: this.shopEmail,
           ...createShopEmail(order),
         },
@@ -57,6 +62,8 @@ export class EmailsService {
       data: {
         orderId,
         kind: "cancellation",
+        correlationId: event.correlationId,
+        causationId: event.id,
         to: customer.email,
         ...createCancellationEmail({
           orderId,
