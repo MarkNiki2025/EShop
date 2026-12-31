@@ -195,7 +195,7 @@ To check: set failed payments 35%, delay 2000 ms, duplicates 30%, wrong order 20
 
 ## Limits
 
-With wrong order turned on, `PaymentSucceeded` can overtake `PaymentLinkCreated`. `orders` does not confirm an order that has no payment link yet, so after 2 minutes the order is cancelled and the money is returned. If `CancelPayment` overtakes `PaymentRequested`, the payment is not cancelled; this needs `orders` to be stopped for 2 minutes between the two. A scenario product is never refilled: after the last units are sold, orders for them are cancelled with `OUT_OF_STOCK`.
+With wrong order turned on, `PaymentSucceeded` can overtake `PaymentLinkCreated`. `orders` confirms such an order from `reserved` and skips the late link. If `CancelPayment` overtakes `PaymentRequested`, the payment is not cancelled; this needs `orders` to be stopped for 2 minutes between the two. A scenario product is never refilled: after the last units are sold, orders for them are cancelled with `OUT_OF_STOCK`.
 
 A replayed event is processed later than the events that followed it. A finished order does not change its status, so a replay cannot bring back an order that was already cancelled. `PaymentRequested` replayed for such an order opens a Stripe page that `orders` ignores and the customer never sees. Decisions belong to the data in Kafka: if the Kafka volume is deleted, delete the `monitoring` database too.
 

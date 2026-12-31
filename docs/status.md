@@ -47,6 +47,5 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - `/metrics` has no login and `gateway` is open to the internet. Close it from outside in stage 8.
 - Live updates are sent from memory, so they work with one `gateway` instance. Needed for stage 8.
 - Kafka has no login and no access rules. Stage 8 closes it with network rules.
-- With events out of order (chaos), a payment can arrive before its link. The order is then cancelled after 2 minutes and the money is returned, although the customer paid in time.
 - While Kafka does not answer, the pages of the console that read the `monitoring` database can answer 500 for up to a minute. The Kafka metrics of `monitoring` occupy all four threads of the Node.js pool, and a new database connection waits for a free one. With `UV_THREADPOOL_SIZE=32` it did not happen.
 - There is no CI: checks run only on the developer's computer.

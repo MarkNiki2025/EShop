@@ -4,7 +4,7 @@ const PAYMENT_TIMEOUT_MS = 2 * 60_000;
 
 const allowedTransitions: Record<OrderStatus, readonly OrderStatus[]> = {
   created: ["reserved", "cancelled"],
-  reserved: ["payment", "cancelled"],
+  reserved: ["payment", "confirmed", "cancelled"],
   payment: ["confirmed", "cancelled"],
   confirmed: [],
   cancelled: [],
