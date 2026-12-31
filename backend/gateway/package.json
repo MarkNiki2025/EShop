@@ -33,6 +33,7 @@
     "class-transformer": "catalog:",
     "class-validator": "catalog:",
     "cookie-parser": "catalog:",
+    "http-proxy-middleware": "catalog:",
     "prisma": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",

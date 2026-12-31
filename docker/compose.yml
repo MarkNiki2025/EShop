@@ -148,6 +148,7 @@ services:
       KAFKA_BROKERS: kafka:9093
       STOREFRONT_URL: ${STOREFRONT_URL:-http://localhost:4000}
       CONSOLE_URL: ${CONSOLE_URL:-http://localhost:4001}
+      MONITORING_URL: http://monitoring:3005
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-local_development_only_change_me_0123456789}
     ports:
       - "127.0.0.1:3000:3000"

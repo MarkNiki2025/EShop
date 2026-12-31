@@ -3,6 +3,7 @@ import { KafkaHealth, KafkaModule, OutboxModule } from "@eshop/shared/kafka";
 import { type DynamicModule, Module } from "@nestjs/common";
 import { AuthModule } from "@/api/auth/auth.module.js";
 import { LiveUpdatesModule } from "@/api/live-updates/live-updates.module.js";
+import { OpsMonitoringModule } from "@/api/ops-monitoring/ops-monitoring.module.js";
 import { OpsSessionModule } from "@/api/ops-session/ops-session.module.js";
 import { OrdersModule } from "@/api/orders/orders.module.js";
 import { ProductsModule } from "@/api/products/products.module.js";
@@ -38,6 +39,7 @@ export class AppModule {
         ProductsModule,
         AuthModule,
         OpsSessionModule,
+        OpsMonitoringModule.forRoot(env.MONITORING_URL),
         ProfileModule,
         OrdersModule,
         OrderStatusModule,

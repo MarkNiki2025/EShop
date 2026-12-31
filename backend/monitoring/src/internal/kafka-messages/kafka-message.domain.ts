@@ -1,3 +1,4 @@
+import type { KafkaMessage } from "@eshop/shared/contracts";
 import {
   type EventEnvelope,
   eventEnvelopeSchema,
@@ -7,6 +8,7 @@ import {
   type ServiceName,
 } from "@eshop/shared/contracts";
 import { z } from "zod";
+import type { KafkaMessage as KafkaMessageRow } from "@/generated/prisma/client.js";
 
 const LONGEST_INDEXED_TEXT = 200;
 const orderPayloadSchema = z.object({ orderId: z.uuid() });
@@ -78,4 +80,20 @@ function findProducer(type: string): ServiceName | null {
 function describeError(error: unknown): string {
   if (error instanceof z.ZodError) return z.prettifyError(error);
   return toStorableText(String(error));
+}
+
+export function toKafkaMessage(row: KafkaMessageRow): KafkaMessage {
+  return {
+    position: row.position,
+    topic: row.topic,
+    partition: row.partition,
+    offset: row.offset.toString(),
+    key: row.key,
+    event: row.event as KafkaMessage["event"],
+    rawValue: row.rawValue,
+    receivedAt: row.receivedAt.toISOString(),
+    service: row.service as KafkaMessage["service"],
+    isDuplicate: row.isDuplicate,
+    error: row.error,
+  };
 }
