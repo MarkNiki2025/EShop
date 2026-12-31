@@ -57,12 +57,12 @@ Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator onl
 
 ## Console pages (steps 1 to 7)
 
-All pages are built. Login, events, orders and service states use the real API and need a running backend with an operator; topics, dead letters and chaos stay on MSW mocks (`NEXT_PUBLIC_API_MOCKS=true`, development only) until their API exists. Mocks of a page are deleted when the page is connected. Structure and data rules are the same as in the storefront; the language is Ukrainian only, the theme is dark only.
+All pages are built. Login, events, orders, topics and service states use the real API and need a running backend with an operator; dead letters and chaos stay on MSW mocks (`NEXT_PUBLIC_API_MOCKS=true`, development only) until their API exists. Mocks of a page are deleted when the page is connected. Structure and data rules are the same as in the storefront; the language is Ukrainian only, the theme is dark only.
 
 - **Shell:** login, protected pages, navigation, ready services from their own stream, lost-connection state.
 - **Events:** TanStack Table with `@tanstack/react-virtual`, so thousands of rows stay fast. Filters are in the URL (`nuqs`), so a filtered view can be opened from a link.
 - **Order:** timeline by `receivedAt` (after a rebuild positions do not follow time), cause tree by `causationId`, anomalies, logs.
-- **Topics:** table and a Recharts chart of the lag.
+- **Topics:** table and a Recharts chart of the lag. The "Оновити" button loads new data. Without Prometheus the current lag stays visible, the chart is replaced with a message, and message rate and p95 show "немає даних".
 - **Dead letters:** list, message viewer, replay and discard with confirmation.
 - **Chaos:** controls and invariants.
 
@@ -112,7 +112,7 @@ To check: set a wrong `STRIPE_SECRET_KEY` for `payments`, create an order and op
 ## Plan: real data
 
 12. **Trace gaps**: `PaymentSucceeded` comes from the Stripe webhook and has no `causationId`, so the cause tree breaks there. `payments` saves the id of the `PaymentRequested` event and puts it in. `notifications` sends no event today: add `EmailSent` (key `orderId`) in the new topic `notifications.events`, written to the outbox in the same transaction that marks the email as sent.
-13. **Connect the pages**: events and orders with their logs are connected; topics are left, mocks off for them.
+13. **Connect the pages**: done, events, orders with their logs and topics are connected.
 
 ## Plan: dead letters and chaos
 
