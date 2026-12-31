@@ -80,6 +80,6 @@ Per IP address and route in `gateway`: 10 orders a minute, 10 logins and 10 regi
 ## Limits
 
 - The timer starts with the reservation. While `inventory` is down, an order stays in `created` and continues when it is back.
-- Dead letters can be read only with Kafka tools until stage 6.
+- Dead letters are replayed only by an operator in the console, see [stage 6](stage-6.md).
 - Behind a proxy all customers share one limit until `trust proxy` is set.
 - A failed refund goes through the normal retries. From the Stripe webhook it is repeated by Stripe.

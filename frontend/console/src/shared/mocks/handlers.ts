@@ -2,7 +2,6 @@ import {
   type ApiErrorCode,
   chaosRunRequestSchema,
   chaosSettingsSchema,
-  deadLetterSelectionSchema,
   type ServiceName,
   serviceNameSchema,
 } from "@eshop/shared/contracts";
@@ -12,11 +11,6 @@ import {
   getMockChaos,
   startMockRun,
 } from "@/shared/mocks/chaos";
-import {
-  discardMockDeadLetters,
-  getMockDeadLetters,
-  replayMockDeadLetters,
-} from "@/shared/mocks/dead-letters";
 import { startMockService, stopMockService } from "@/shared/mocks/services";
 
 const REQUEST_DELAY_MS = 500;
@@ -35,36 +29,6 @@ const respondWithError = (code: keyof typeof ERROR_STATUSES) =>
   );
 
 const respondWithNothing = () => new HttpResponse(null, { status: 204 });
-
-const readBefore = ({ url }: Request): number | undefined =>
-  Number(new URL(url).searchParams.get("before")) || undefined;
-
-const respondToSelection = async (
-  request: Request,
-  changeSelected: (positions: number[]) => void,
-) => {
-  const selection = deadLetterSelectionSchema.safeParse(await request.json());
-  await delay(REQUEST_DELAY_MS);
-  if (!selection.success) {
-    return respondWithError("VALIDATION_ERROR");
-  }
-
-  changeSelected(selection.data.positions);
-  return respondWithNothing();
-};
-
-const deadLetterHandlers = [
-  http.get(apiUrl("/ops/dead-letters"), async ({ request }) => {
-    await delay(REQUEST_DELAY_MS);
-    return HttpResponse.json(getMockDeadLetters(readBefore(request)));
-  }),
-  http.post(apiUrl("/ops/dead-letters/replay"), ({ request }) =>
-    respondToSelection(request, replayMockDeadLetters),
-  ),
-  http.post(apiUrl("/ops/dead-letters/discard"), ({ request }) =>
-    respondToSelection(request, discardMockDeadLetters),
-  ),
-];
 
 const respondToServiceChange = async (
   name: unknown,
@@ -110,4 +74,4 @@ const chaosHandlers = [
   ),
 ];
 
-export const handlers = [...deadLetterHandlers, ...chaosHandlers];
+export const handlers = [...chaosHandlers];

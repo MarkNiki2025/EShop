@@ -17,14 +17,13 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 
 ## Backend
 
-- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`; step 11, Loki and the logs of an order; step 12, a trace without gaps and `EmailSent`.
-- **Next:** stage 6, step 14: dead letters.
-- **Then:** steps 15 and 16 (chaos, 500 orders).
+- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`; step 11, Loki and the logs of an order; step 12, a trace without gaps and `EmailSent`; step 14, dead letters with replay and discard.
+- **Next:** stage 6, steps 15 and 16 (chaos, 500 orders).
 
 ## Frontend
 
-- **Done:** all storefront pages on the real `gateway`; console login, events, orders with their logs, topics and service states on the real `gateway`; dead letters and chaos still on mocks.
-- **Next:** connect dead letters and chaos when their API exists (stage 6, steps 14 and 15).
+- **Done:** all storefront pages on the real `gateway`; console login, events, orders with their logs, topics, dead letters and service states on the real `gateway`; chaos still on mocks.
+- **Next:** connect chaos when its API exists (stage 6, step 15).
 
 ## Checked by hand
 
@@ -33,6 +32,7 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - Declined card, timeout, late payment and a payment racing the timer in the backend.
 - Retries, dead letters and shutdown against a separate Kafka, including PostgreSQL stopped for a while.
 - Logs, retries, a skipped duplicate and a dead letter of an order on its page in the console; the same page with Loki stopped.
+- A dead letter replayed in the console: the order continued; five parallel replays sent one message; a replay with Kafka stopped and a rebuild kept the right states. On a separate Kafka and PostgreSQL.
 - Causes of every event for a paid order, a declined card and a timeout with late money, on a separate Kafka with a replaced Stripe client.
 
 **Not checked:** a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).
@@ -45,5 +45,6 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - `/metrics` has no login and `gateway` is open to the internet. Close it from outside in stage 8.
 - Live updates are sent from memory, so they work with one `gateway` instance. Needed for stage 8.
 - Kafka has no login and no access rules. Stage 8 closes it with network rules.
-- Mocks work only in `pnpm dev`. A production build of the console hides dead letters and chaos from the menu; opened by address, these pages show an error until their API exists.
+- Mocks work only in `pnpm dev`. A production build of the console hides chaos from the menu; opened by address, the page shows an error until its API exists.
+- While Kafka does not answer, the pages of the console that read the `monitoring` database can answer 500 for up to a minute. The Kafka metrics of `monitoring` occupy all four threads of the Node.js pool, and a new database connection waits for a free one. With `UV_THREADPOOL_SIZE=32` it did not happen.
 - There is no CI: checks run only on the developer's computer.

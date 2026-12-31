@@ -1,5 +1,9 @@
 import { eventTopics } from "@eshop/shared/contracts";
-import { KAFKA_CLIENT, type KafkaClient } from "@eshop/shared/kafka";
+import {
+  getDeadLetterTopic,
+  KAFKA_CLIENT,
+  type KafkaClient,
+} from "@eshop/shared/kafka";
 import {
   Inject,
   Injectable,
@@ -50,7 +54,10 @@ export class KafkaOffsetsService
     const partitions = await Promise.all(
       TOPICS.map(
         async (topic) =>
-          [topic, await this.fetchPartitions(`${topic}.dlq`)] as const,
+          [
+            topic,
+            await this.fetchPartitions(getDeadLetterTopic(topic)),
+          ] as const,
       ),
     );
     return new Map(partitions);

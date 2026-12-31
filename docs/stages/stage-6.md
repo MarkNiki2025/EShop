@@ -57,7 +57,7 @@ Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator onl
 
 ## Console pages (steps 1 to 7)
 
-All pages are built. Login, events, orders, topics and service states use the real API and need a running backend with an operator; dead letters and chaos stay on MSW mocks (`NEXT_PUBLIC_API_MOCKS=true`, development only) until their API exists. Without mocks the menu does not show these two pages. When a page is connected, its mocks are deleted and it moves to `SECTIONS_WITH_API` in `components/Shell/sections.ts`. Structure and data rules are the same as in the storefront; the language is Ukrainian only, the theme is dark only.
+All pages are built. Login, events, orders, topics, dead letters and service states use the real API and need a running backend with an operator; chaos stays on MSW mocks (`NEXT_PUBLIC_API_MOCKS=true`, development only) until its API exists. Without mocks the menu does not show it. When a page is connected, its mocks are deleted and it moves to `SECTIONS_WITH_API` in `components/Shell/sections.ts`. Structure and data rules are the same as in the storefront; the language is Ukrainian only, the theme is dark only.
 
 - **Shell:** login, protected pages, navigation, ready services from their own stream, lost-connection state.
 - **Events:** TanStack Table with `@tanstack/react-virtual`, so thousands of rows stay fast. Filters are in the URL (`nuqs`), so a filtered view can be opened from a link.
@@ -128,13 +128,28 @@ An event gets its `causationId` from the event being processed. Work that starts
 
 To check: open a paid order in the console. The cause tree has one root, `CreateOrder`, and ends with two `EmailSent`.
 
-## Plan: real data
+## Dead letters (step 14)
 
-13. **Connect the pages**: done, events, orders with their logs and topics are connected.
+A message that a service could not process waits in `<topic>.dlq` for the operator, who replays or discards it on `/dead-letters`.
 
-## Plan: dead letters and chaos
+- **Saving:** `kafka-reader` reads `*.dlq` together with the event topics, but saves them to their own table `dead_letters`, so they are not shown in the events as duplicates. The key and the value are stored as bytes, because a replay must send exactly the original message. Where, why and when it failed comes from the [headers](stage-4.md). A missing or broken header gets a fallback (for an empty error, "The error has no description"), so one strange message does not stop the reader.
+- **Replay:** the original key and value go back to the original topic, so the `eventId` is the same. Every service that reads the topic gets the message: those that processed it before skip it, the one that failed tries again. If it fails again, it comes back as a new dead letter that waits for a decision.
+- **Discard** only saves the decision. The message stays in Kafka and in the list.
+- **Decisions** are in `dead_letter_decisions`, by topic and the place in the DLQ. The place in the original topic is not unique: several services can fail on the same message. `events:rebuild` clears `dead_letters` and keeps the decisions. A dead letter without a decision is `pending`.
+- **One decision per dead letter:** the decision is inserted first, then the messages are published, then the transaction commits. A parallel request for the same dead letter waits at the insert, sees the saved decision and does nothing.
 
-14. **Dead letters**: `monitoring` saves messages from `*.dlq`. Replay publishes the original message with the same `eventId` to its original topic: services that already processed it skip it. The headers of a dead letter are in [stage 4](stage-4.md). An empty `error` header needs a fallback text.
+| Failure | What happens |
+|---|---|
+| Kafka does not accept the messages within 10 seconds | 503, the decision is not saved, the dead letter is still `pending` |
+| `monitoring` stops after publishing, before the commit | The dead letter is still `pending`. A second replay sends the same `eventId`, and the services skip it |
+| The selection has unknown or already decided positions | They are ignored, the answer is 204 |
+
+One request takes up to 1000 dead letters.
+
+To check: rename the table `products` in the `inventory` database and create an order. After about 30 seconds `OrderCreated` is in the dead letters with six attempts. Rename the table back and replay the message: the order becomes `reserved`.
+
+## Plan: chaos
+
 15. **Chaos**: simulated payments with failures and delays, duplicate and out-of-order messages, start and stop of a service. Real emails are off during the scenario. Allowed only with `CHAOS_ENABLED=true`.
 16. **Scenario**: 500 orders, invariants: stock never negative, every order in a final state, no double charges.
 
@@ -146,12 +161,15 @@ To check: open a paid order in the console. The cause tree has one root, `Create
 | Filters on the server | A million events cannot be filtered in the browser |
 | The role is checked in the database, not in the token | A token lives 15 minutes, so a removed operator would keep access for that time. The price is one query by id per request |
 | Separate operator session | The same browser can be a customer and an operator |
+| A dead letter is replayed to its original topic, not only to the service that failed | Kafka cannot send to one group. Consumers are idempotent, so the others lose nothing |
 | Services send logs to Loki themselves | A collector such as Alloy reads containers, and with `pnpm dev` the services are not in containers |
 | New event `EmailSent`, not only logs | The end of the order is visible in the trace and survives a rebuild |
 | Simulated payments for the scenario | 500 orders cannot be paid by hand on Stripe pages. Normal orders keep Stripe |
 | Services are stopped through the Docker API behind a limited proxy | Only start and stop of our own services are allowed. Works with `pnpm stack:up` |
 
 ## Limits
+
+A replayed event is processed later than the events that followed it. A finished order does not change its status, so a replay cannot bring back an order that was already cancelled. `PaymentRequested` replayed for such an order opens a Stripe page that `orders` ignores and the customer never sees. Decisions belong to the data in Kafka: if the Kafka volume is deleted, delete the `monitoring` database too.
 
 An order shows its first 1000 log lines, and nothing older than 30 days. A message without a readable event has no `eventId`, so its dead letter is not among the handlings. A message that is not valid JSON is visible in the events, but not in the trace of its order, because its `orderId` cannot be read.
 

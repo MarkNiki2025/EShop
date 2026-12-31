@@ -5,6 +5,7 @@ import {
 import { KafkaClientModule, KafkaHealth } from "@eshop/shared/kafka";
 import { type DynamicModule, Module, ValidationPipe } from "@nestjs/common";
 import { APP_FILTER, APP_PIPE } from "@nestjs/core";
+import { DeadLettersModule } from "@/api/dead-letters/dead-letters.module.js";
 import { EventsModule } from "@/api/events/events.module.js";
 import { OrdersModule } from "@/api/orders/orders.module.js";
 import { ServicesModule } from "@/api/services/services.module.js";
@@ -40,6 +41,7 @@ export class AppModule {
         EventsModule,
         OrdersModule,
         TopicsModule,
+        DeadLettersModule,
         ServicesModule.forRoot({
           gateway: env.GATEWAY_URL,
           orders: env.ORDERS_URL,

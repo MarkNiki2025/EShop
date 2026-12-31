@@ -197,8 +197,10 @@ export const deadLettersPageSchema = z.object({
   hasMore: z.boolean(),
 });
 
+export const MAX_SELECTED_DEAD_LETTERS = 1000;
+
 export const deadLetterSelectionSchema = z.object({
-  positions: z.array(positionSchema).min(1),
+  positions: z.array(positionSchema).min(1).max(MAX_SELECTED_DEAD_LETTERS),
 });
 
 export const chaosSettingsSchema = z.object({
