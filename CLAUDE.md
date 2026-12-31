@@ -113,7 +113,7 @@ Keep: the current task and branch, decisions with their reasons, unfinished work
 
 First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`, `pnpm dev`.
 
-- `pnpm env:init`: creates every missing `.env` in `backend/<service>` and `docker` from its `.env.example`, never overwrites one
+- `pnpm env:init`: creates every missing `.env` in `backend/<service>` and `docker` and `.env.local` in `frontend/<app>` from its `.env.example`, never overwrites one
 - `pnpm infra:up`: starts PostgreSQL and Kafka in Docker and creates the topics; `pnpm infra:down` stops them and keeps the data
 - `pnpm stack:up`: builds and starts the whole project in Docker, no `pnpm dev` needed (stop `pnpm dev` first, the ports are the same); `pnpm stack:down` stops it and keeps the data
 - `pnpm dev`: starts all services and both frontend apps. One service only: `pnpm exec turbo run dev --filter=@eshop/orders`
