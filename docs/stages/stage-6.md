@@ -1,17 +1,18 @@
 # Stage 6: operator console and monitoring
 
-Approved by Mark on 2026-12-30. Before a step with a new concept Mark explains it in his own words.
+In progress: which steps are done is in [status.md](../status.md). Parts not built yet are described as a plan.
 
-**Goal:** `frontend/console` shows what happens inside Kafka and the services, and lets the operator repair and break things on purpose.
+## Problem
 
-## Changes to agreed rules (approved)
+Kafka hides what happens to an order: which service got the message, what was repeated, what failed. `frontend/console` (port 4001) shows it and lets the operator repair and break things on purpose.
+
+## Rules of this stage
 
 - New topic `notifications.events` (key `orderId`) with `EmailSent`.
-- New user role `operator` in `gateway`.
-- `console` talks only to `gateway`, which passes `/ops` requests and the event stream to `monitoring`. This is not order logic, so HTTP between these two is allowed.
-- The operator session is separate from the customer one: login, refresh and logout live under `/ops/auth/...` in `gateway` and use their own cookies (for example `opsAccessToken`, `opsRefreshToken`). Cookies ignore the port, so shared names would replace the storefront session in the same browser.
-- Command and `*.dlq` topics are kept without a time limit too, like `*.events`. Otherwise the `monitoring` tables cannot be fully rebuilt.
-- The first commit on `feat/console` also brings `docs/plan.md` in line: link to this file, the new topic, and the closed open item about `console` access.
+- New role `operator` in the `gateway` users table.
+- `console` talks only to `gateway`, which passes `/ops` requests and streams to `monitoring`. This is not order logic, so HTTP between the two is allowed.
+- The operator session has its own routes (`/ops/auth/...`) and cookies (`opsAccessToken`, `opsRefreshToken`). Cookies ignore the port, so shared names would replace the storefront session in the same browser.
+- Command and `*.dlq` topics are kept without a time limit, like `*.events`. Otherwise the `monitoring` tables cannot be rebuilt.
 
 ## Pages
 
@@ -33,7 +34,7 @@ The header of every page except `/login` shows how many services are ready. Dark
 - Lag comes from the Kafka admin API and is exported as a metric. Charts come from Prometheus, logs from Loki. The browser never calls either of them, only our API.
 - A million unread events: `monitoring` saves in batches, the browser gets only the newest page and asks for older ones by position. Pause remembers the last position and continues from it.
 
-## Contract (step 1, approved)
+## Contract
 
 Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator only except login and refresh.
 
@@ -49,52 +50,48 @@ Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator onl
 | `GET /ops/chaos`, `PUT /ops/chaos/settings`, `POST /ops/chaos/runs`, `POST /ops/chaos/services/:name/stop` and `/start` | `chaosStateSchema`; 204 |
 
 - `position` is the row number in the `monitoring` database. Pages are always newest first. `before` returns the 50 closest older messages, `after` the 50 closest newer ones; `hasMore` is about the same direction. Page numbers would repeat rows, because new events shift the list.
-- Filters run on the server (choice H).
+- Filters run on the server.
 - Two streams, because every page shows the ready services, but only `/events` needs all Kafka messages.
 - A message that cannot be read has `event: null`, `rawValue` and `error`.
 - After a rebuild from Kafka positions change, so operator decisions are stored by topic, partition and offset.
 
-## Part 1: pages on mocks (`feat/console`)
+## Console pages (steps 1 to 7)
 
-As in stage 5: contract first, then MSW, then the pages. The structure, axios, TanStack Query and SCSS rules are the same as in the storefront.
+All pages are built and work on MSW mocks. Structure and data rules are the same as in the storefront; the language is Ukrainian only, the theme is dark only.
 
-1. **Contract** in `shared/src/contracts/monitoring.ts`: HTTP responses and SSE messages for all pages, the operator login and profile, and the producer service of each event type (the envelope does not have it).
-   Before step 2 (`refactor/shared-frontend`): code needed by both apps moved from the storefront to `@eshop/shared/frontend` and `shared/src/styles`. Texts and color values stay in each app.
-2. **Shell**: `/login` (React Hook Form + Zod) and logout, page protection, navigation, dark colors, ready services, mocks, loading, error and lost-connection states.
-3. **Events**: TanStack Table, `@tanstack/react-virtual` for long lists, filters kept in the URL (`nuqs`), so a filtered view can be reopened from a link.
-4. **Order trace**: timeline, cause tree by `causationId`, anomalies, logs.
-5. **Topics and lag**: table and Recharts line chart.
-6. **Dead letters**: list, message viewer, replay and discard with confirmation.
-7. **Chaos**: controls and invariants.
+- **Shell:** login, protected pages, navigation, ready services from their own stream, lost-connection state.
+- **Events:** TanStack Table with `@tanstack/react-virtual`, so thousands of rows stay fast. Filters are in the URL (`nuqs`), so a filtered view can be opened from a link.
+- **Order:** timeline, cause tree by `causationId`, anomalies, logs.
+- **Topics:** table and a Recharts chart of the lag.
+- **Dead letters:** list, message viewer, replay and discard with confirmation.
+- **Chaos:** controls and invariants.
 
-## Part 2: real data (`feat/monitoring`)
+## Plan: real data
 
-8. **Read Kafka**: `retention.ms=-1` for command and `*.dlq` topics in `docker/kafka/create-topics.sh`, Prisma, consumer for all topics, event tables, rebuild command.
+8. **Read Kafka.** `kafka-reader` in `monitoring` reads every topic from the beginning in batches of up to 500. A batch is saved to `kafka_messages` before its offset is committed; if saving fails, it is read again after 2 seconds. The unique topic, partition and offset make a second read harmless. A repeated `eventId` is saved and marked `isDuplicate`; a broken message is saved with `rawValue` and `error`. Rebuild: stop `monitoring`, run `pnpm --filter @eshop/monitoring events:rebuild`, start it again.
 9. **API**: events, trace, SSE stream. In `gateway`: `/ops/auth` with its own cookies, only `operator` may call `/ops`, a way to create the first operator, and the console address (new env variable) allowed in CORS next to `STOREFRONT_URL`.
 10. **Metrics**: processing time, retries, DLQ size and lag in every service through `shared`; Prometheus in Compose; `/topics` data.
 11. **Logs**: Loki in Compose, logs of one order in the trace. Retries and skipped duplicates are already logged by the shared consumer, so the trace takes them from there.
 12. **Trace gaps**: `PaymentSucceeded` comes from the Stripe webhook and has no `causationId`, so the cause tree breaks there. `payments` saves the id of the `PaymentRequested` event and puts it in. `notifications` sends no event today: add `EmailSent` (key `orderId`) in the new topic `notifications.events`, written to the outbox in the same transaction that marks the email as sent.
 13. **Connect the pages** for events, orders and topics, mocks off for them.
 
-## Part 3: after stage 4 (`feat/dead-letters`, `feat/chaos`)
+## Plan: dead letters and chaos
 
-14. **Dead letters**: `monitoring` saves messages from `*.dlq`. Replay publishes the original message with the same `eventId` to its original topic: services that already processed it skip it. Stage 4 must keep in the DLQ message: original topic, partition, offset, consumer group, error, attempts.
+14. **Dead letters**: `monitoring` saves messages from `*.dlq`. Replay publishes the original message with the same `eventId` to its original topic: services that already processed it skip it. The headers of a dead letter are in [stage 4](stage-4.md). An empty `error` header needs a fallback text.
 15. **Chaos**: simulated payments with failures and delays, duplicate and out-of-order messages, start and stop of a service. Real emails are off during the scenario. Allowed only with `CHAOS_ENABLED=true`.
 16. **Scenario**: 500 orders, invariants: stock never negative, every order in a final state, no double charges.
 
-## Choices for Mark
+## Reasons
 
-| | Question | Needed before | Suggestion |
-|---|---|---|---|
-| A | Console talks to `gateway`, which passes requests to `monitoring`, or directly to `monitoring` | step 1 | chosen: `gateway` |
-| B | Console language: Ukrainian only, or uk and en as in the storefront | step 2 | chosen: Ukrainian only |
-| C | Who may open it: `operator` role in the `gateway` users table, or no login | step 9 | chosen: `operator` role |
-| G | Operator session: own cookies and `/ops/auth`, or shared with the storefront | step 1 | chosen: own cookies |
-| H | Event filters on the server or in the browser | step 1 | chosen: server |
-| D | Email in the trace: new event `EmailSent` in `notifications.events`, or only from logs | step 12 | chosen: new event `EmailSent` |
-| E | 500 orders cannot be paid by hand on Stripe pages: add simulated payments next to Stripe, or run the scenario without payment | step 15 | chosen: simulated payments, switched on for the scenario; Stripe stays for normal orders |
-| F | Stop a service: through the Docker API behind a limited proxy, or the service kills its own process | step 15 | chosen: Docker API, only start and stop of our own services; works with `pnpm stack:up` |
+| Decision | Why |
+|---|---|
+| `console` goes through `gateway` | One entrance with one login; `monitoring` stays closed to the browser |
+| Filters on the server | A million events cannot be filtered in the browser |
+| Separate operator session | The same browser can be a customer and an operator |
+| New event `EmailSent`, not only logs | The end of the order is visible in the trace and survives a rebuild |
+| Simulated payments for the scenario | 500 orders cannot be paid by hand on Stripe pages. Normal orders keep Stripe |
+| Services are stopped through the Docker API behind a limited proxy | Only start and stop of our own services are allowed. Works with `pnpm stack:up` |
 
-## Checked on 2026-12-30
+## Limits
 
-`@confluentinc/kafka-javascript` 1.11.1 has the admin methods needed for lag: `fetchTopicOffsets`, `fetchOffsets`, `listGroups`, `describeGroups`. Read in its source, not run against Kafka yet. On npm: TanStack Table 9.3.8, react-virtual 3.15.5, Recharts 3.11.3, nuqs 2.10.3, dockerode 5.0.1.
+The admin methods for lag (`fetchTopicOffsets`, `fetchOffsets`, `listGroups`, `describeGroups`) exist in the Kafka client, but their use for lag was not tried against a running Kafka.

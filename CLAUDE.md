@@ -10,7 +10,7 @@ Before working read `docs/status.md` (what is done, what is next, known problems
 - `frontend/storefront` (port 4000), `frontend/console` (port 4001)
 - `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), `@eshop/shared/backend-infra` (logs, `/health`, `/metrics`, env parsing, app start for every backend service), `@eshop/shared/kafka` (`KafkaModule`, `@OnEvent`, `createEvent`, `EventPublisher`). `@eshop/shared/frontend` (HTTP client with token refresh, query client, SSE connection, form controls) is only for the two Next.js apps. The frontend never imports `backend-infra` or `kafka`. SCSS sizes, breakpoints, color names and mixins: `shared/src/styles`
 - `docker/`: Compose and infrastructure configs
-- `docs/`: architecture (`plan.md`), current state (`status.md`), one document per stage. In English
+- `docs/`: architecture (`plan.md`), current state (`status.md`), one document per stage (`stages/`). In English
 
 ### Inside a backend service
 
