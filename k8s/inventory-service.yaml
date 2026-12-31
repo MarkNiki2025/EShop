@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    io.kompose.service: inventory
+  name: inventory
+spec:
+  selector:
+    io.kompose.service: inventory
+  ports:
+    - name: http
+      port: 3002
+      targetPort: http
+      protocol: TCP

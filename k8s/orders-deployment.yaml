@@ -1,0 +1,84 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    io.kompose.service: orders
+  name: orders
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: orders
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        io.kompose.service: orders
+    spec:
+      enableServiceLinks: false
+      initContainers:
+        - name: migrate
+          image: ghcr.io/markniki2025/orders:demo
+          imagePullPolicy: Always
+          command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+          env:
+            - name: SERVICES_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: SERVICES_DB_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql://orders:$(SERVICES_DB_PASSWORD)@postgres:5432/orders
+      containers:
+        - name: orders
+          image: ghcr.io/markniki2025/orders:demo
+          imagePullPolicy: Always
+          env:
+            - name: PORT
+              value: "3001"
+            - name: SERVICES_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: SERVICES_DB_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql://orders:$(SERVICES_DB_PASSWORD)@postgres:5432/orders
+            - name: KAFKA_BROKERS
+              value: kafka:9093
+            - name: LOKI_URL
+              value: http://loki:3100
+            - name: CHAOS_ENABLED
+              value: "false"
+            - name: MONITORING_URL
+              value: http://monitoring:3005
+          ports:
+            - name: http
+              containerPort: 3001
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            failureThreshold: 30
+            periodSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 4
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 4
+      restartPolicy: Always
