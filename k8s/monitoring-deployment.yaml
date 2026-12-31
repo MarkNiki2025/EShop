@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    io.kompose.service: monitoring
+  name: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: monitoring
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        io.kompose.service: monitoring
+    spec:
+      enableServiceLinks: false
+      initContainers:
+        - name: migrate
+          image: ghcr.io/markniki2025/monitoring:demo
+          imagePullPolicy: Always
+          command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+          env:
+            - name: SERVICES_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: SERVICES_DB_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql://monitoring:$(SERVICES_DB_PASSWORD)@postgres:5432/monitoring
+      containers:
+        - name: monitoring
+          image: ghcr.io/markniki2025/monitoring:demo
+          imagePullPolicy: Always
+          env:
+            - name: PORT
+              value: "3005"
+            - name: SERVICES_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: SERVICES_DB_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql://monitoring:$(SERVICES_DB_PASSWORD)@postgres:5432/monitoring
+            - name: KAFKA_BROKERS
+              value: kafka:9093
+            - name: LOKI_URL
+              value: http://loki:3100
+            - name: CHAOS_ENABLED
+              value: "false"
+            - name: GATEWAY_URL
+              value: http://gateway:3000
+            - name: ORDERS_URL
+              value: http://orders:3001
+            - name: INVENTORY_URL
+              value: http://inventory:3002
+            - name: PAYMENTS_URL
+              value: http://payments:3003
+            - name: NOTIFICATIONS_URL
+              value: http://notifications:3004
+            - name: PROMETHEUS_URL
+              value: http://prometheus:9090
+          ports:
+            - name: http
+              containerPort: 3005
+              protocol: TCP
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            failureThreshold: 30
+            periodSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 4
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 4
+      restartPolicy: Always

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    io.kompose.service: notifications
+  name: notifications
+spec:
+  selector:
+    io.kompose.service: notifications
+  ports:
+    - name: http
+      port: 3004
+      targetPort: http
+      protocol: TCP
