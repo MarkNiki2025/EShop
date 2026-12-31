@@ -11,7 +11,6 @@ import {
 } from "./kafka-message.domain.js";
 
 export interface ReceivedMessage {
-  topic: string;
   partition: number;
   offset: string;
   key: Buffer | null;
@@ -35,8 +34,11 @@ export class KafkaMessagesService implements OnModuleDestroy {
     return this.saved.pipe(ignoreElements(), endWith(true as const));
   }
 
-  async saveMessages(messages: ReceivedMessage[]): Promise<void> {
-    const rows = messages.map((message) => this.toRow(message));
+  async saveMessages(
+    topic: string,
+    messages: ReceivedMessage[],
+  ): Promise<void> {
+    const rows = messages.map((message) => this.toRow(topic, message));
     const savedEventIds = await this.findSavedEventIds(rows);
     const created = await this.prisma.kafkaMessage.createManyAndReturn({
       data: this.markDuplicates(rows, savedEventIds),
@@ -53,8 +55,8 @@ export class KafkaMessagesService implements OnModuleDestroy {
     for (const message of messages) this.saved.next(message);
   }
 
-  private toRow(message: ReceivedMessage): MessageRow {
-    const { topic, partition, offset, key, value, timestamp } = message;
+  private toRow(topic: string, message: ReceivedMessage): MessageRow {
+    const { partition, offset, key, value, timestamp } = message;
     const { event, rawValue, error } = readMessageContent(value);
     return {
       topic,

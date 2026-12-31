@@ -32,3 +32,37 @@ model KafkaMessage {
   @@index([service, position])
   @@map("kafka_messages")
 }
+
+model DeadLetter {
+  position       Int      @id @default(autoincrement())
+  topic          String
+  queuePartition Int
+  queueOffset    BigInt
+  partition      Int
+  offset         BigInt
+  key            Bytes?
+  value          Bytes?
+  consumerGroup  String
+  error          String
+  attempts       Int
+  failedAt       DateTime
+
+  @@unique([topic, queuePartition, queueOffset])
+  @@map("dead_letters")
+}
+
+enum DeadLetterDecisionStatus {
+  replayed
+  discarded
+}
+
+model DeadLetterDecision {
+  topic          String
+  queuePartition Int
+  queueOffset    BigInt
+  status         DeadLetterDecisionStatus
+  decidedAt      DateTime                 @default(now())
+
+  @@id([topic, queuePartition, queueOffset])
+  @@map("dead_letter_decisions")
+}

@@ -17,7 +17,7 @@ const admin = createKafkaClient(
 await admin.connect();
 try {
   await forgetReadPosition();
-  await prisma.$executeRaw`TRUNCATE "kafka_messages" RESTART IDENTITY`;
+  await prisma.$executeRaw`TRUNCATE "kafka_messages", "dead_letters" RESTART IDENTITY`;
 } finally {
   await admin.disconnect();
   await prisma.$disconnect();

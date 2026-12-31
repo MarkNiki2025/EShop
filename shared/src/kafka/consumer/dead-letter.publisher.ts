@@ -5,6 +5,7 @@ import {
   type OnModuleInit,
 } from "@nestjs/common";
 import { KAFKA_CLIENT, type KafkaClient } from "@/kafka/client/kafka-client.js";
+import { getDeadLetterTopic } from "./dead-letter-topic.js";
 
 export interface DeadLetter {
   topic: string;
@@ -39,7 +40,7 @@ export class DeadLetterPublisher
 
   async publish({ key, value, ...origin }: DeadLetter): Promise<void> {
     await this.producer.send({
-      topic: `${origin.topic}.dlq`,
+      topic: getDeadLetterTopic(origin.topic),
       messages: [
         {
           key,

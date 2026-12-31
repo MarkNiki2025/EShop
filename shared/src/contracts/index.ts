@@ -63,6 +63,7 @@ export {
   kafkaMessagesPageSchema,
   type LogLine,
   logLineSchema,
+  MAX_SELECTED_DEAD_LETTERS,
   type Operator,
   type OrderSummariesPage,
   type OrderSummary,

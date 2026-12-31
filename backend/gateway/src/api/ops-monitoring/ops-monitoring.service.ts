@@ -4,6 +4,7 @@ import { HttpStatus, Logger } from "@nestjs/common";
 import type { NextFunction, Request, Response } from "express";
 import {
   createProxyMiddleware,
+  fixRequestBody,
   type RequestHandler,
 } from "http-proxy-middleware";
 
@@ -19,6 +20,7 @@ export class OpsMonitoringService {
         proxyReq: (proxyRequest, request) => {
           proxyRequest.removeHeader("cookie");
           proxyRequest.setHeader("x-correlation-id", readRequestId(request));
+          fixRequestBody(proxyRequest, request);
         },
         error: (error, request, response) => {
           this.logger.error({ err: error }, "Monitoring did not answer");
