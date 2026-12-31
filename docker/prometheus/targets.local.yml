@@ -1,0 +1,18 @@
+- targets: ["localhost:3000"]
+  labels:
+    service: gateway
+- targets: ["localhost:3001"]
+  labels:
+    service: orders
+- targets: ["localhost:3002"]
+  labels:
+    service: inventory
+- targets: ["localhost:3003"]
+  labels:
+    service: payments
+- targets: ["localhost:3004"]
+  labels:
+    service: notifications
+- targets: ["localhost:3005"]
+  labels:
+    service: monitoring

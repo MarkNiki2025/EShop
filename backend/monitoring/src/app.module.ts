@@ -8,10 +8,13 @@ import { APP_FILTER, APP_PIPE } from "@nestjs/core";
 import { EventsModule } from "@/api/events/events.module.js";
 import { OrdersModule } from "@/api/orders/orders.module.js";
 import { ServicesModule } from "@/api/services/services.module.js";
+import { TopicsModule } from "@/api/topics/topics.module.js";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { KafkaMetricsModule } from "@/internal/kafka-metrics/kafka-metrics.module.js";
 import { KafkaReaderModule } from "@/internal/kafka-reader/kafka-reader.module.js";
+import { PrometheusModule } from "@/internal/prometheus/prometheus.module.js";
 
 @Module({})
 export class AppModule {
@@ -28,9 +31,12 @@ export class AppModule {
           service: "monitoring",
           brokers: env.KAFKA_BROKERS,
         }),
+        PrometheusModule.forRoot(env.PROMETHEUS_URL),
         KafkaReaderModule,
+        KafkaMetricsModule,
         EventsModule,
         OrdersModule,
+        TopicsModule,
         ServicesModule.forRoot({
           gateway: env.GATEWAY_URL,
           orders: env.ORDERS_URL,

@@ -17,14 +17,14 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 
 ## Backend
 
-- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services.
-- **Next:** stage 6, step 10: metrics and `/topics` data.
-- **Then:** steps 11 and 12 (logs, gaps in the trace), 14 to 16 (dead letters, chaos, 500 orders).
+- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`.
+- **Next:** stage 6, step 11: Loki and the logs of an order.
+- **Then:** step 12 (gaps in the trace), 14 to 16 (dead letters, chaos, 500 orders).
 
 ## Frontend
 
 - **Done:** all storefront pages on the real `gateway`; console login, events, orders and service states on the real `gateway`; topics, dead letters and chaos still on mocks.
-- **Next:** stage 6, step 13: connect topics and order logs. Waits for steps 10 to 12.
+- **Next:** stage 6, step 13: connect topics (ready to start), then order logs, which wait for steps 11 and 12.
 
 ## Checked by hand
 
@@ -33,13 +33,14 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - Declined card, timeout, late payment and a payment racing the timer in the backend.
 - Retries, dead letters and shutdown against a separate Kafka, including PostgreSQL stopped for a while.
 
-**Not checked:** a refund made by real Stripe and shown in the storefront.
+**Not checked:** a refund made by real Stripe and shown in the storefront; Prometheus inside `pnpm stack:up` (only its config was validated).
 
 ## Known problems
 
 - During `pnpm dev`, a rebuild of `shared` can leave an unresolved `@/` import in `backend/payments/dist`, and `payments` stops. Rebuilding `payments` fixes it. Probably `tsc --watch` and `tsc-alias --watch` race.
 - `turbo run build test` in one command can fail the tests of `shared`: `test` in `turbo.json` does not wait for the package's own `build`. Run them one after the other.
 - Behind a proxy `gateway` needs `trust proxy`, otherwise all customers share one IP address and one request limit. Needed for stage 8.
+- `/metrics` has no login and `gateway` is open to the internet. Close it from outside in stage 8.
 - Live updates are sent from memory, so they work with one `gateway` instance. Needed for stage 8.
 - Kafka has no login and no access rules. To decide in stage 8.
 - Mocks work only in `pnpm dev`. In a production build of the console the topics, dead letters and chaos pages show an error until their API exists.

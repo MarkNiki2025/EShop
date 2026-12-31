@@ -14,6 +14,7 @@ export const envSchema = z.object({
   INVENTORY_URL: z.url(),
   PAYMENTS_URL: z.url(),
   NOTIFICATIONS_URL: z.url(),
+  PROMETHEUS_URL: z.url(),
 });
 
 export type Env = z.infer<typeof envSchema>;

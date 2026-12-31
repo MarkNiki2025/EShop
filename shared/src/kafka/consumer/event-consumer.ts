@@ -16,6 +16,11 @@ import { KAFKA_CLIENT, type KafkaClient } from "@/kafka/client/kafka-client.js";
 import { runWithEvent } from "@/kafka/event/event-context.js";
 import { parseMessage } from "@/kafka/event/parse-event.js";
 import { commitThenRunActions } from "./after-commit.js";
+import {
+  countDeadLetter,
+  countMessageRetry,
+  recordMessageDuration,
+} from "./consumer-metrics.js";
 import { shouldDeadLetter } from "./dead-letter.decision.js";
 import { DeadLetterPublisher } from "./dead-letter.publisher.js";
 import { EventHandlerMetadata } from "./on-event.decorator.js";
@@ -80,7 +85,7 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
       eachMessage: async ({ topic, partition, message }) => {
         const messageId = `${topic}:${partition}:${message.offset}`;
         try {
-          await this.handleMessage(message.value);
+          await this.handleMessage(topic, message.value);
         } catch (error) {
           await this.retryOrDeadLetter({ topic, partition, message }, error);
         }
@@ -111,6 +116,7 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
     const failure = { error, attempts, database: this.database };
 
     if (this.shutdown.signal.aborted || !(await shouldDeadLetter(failure))) {
+      countMessageRetry({ consumerGroup: this.groupId, topic });
       await this.waitBeforeRetry(messageId, error);
       throw error;
     }
@@ -137,6 +143,7 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
       error: error instanceof Error ? error.message : String(error),
       attempts,
     });
+    countDeadLetter({ consumerGroup: this.groupId, topic });
     this.logger.error(
       { err: error, topic, partition, offset: message.offset, attempts },
       "Message moved to the dead letter queue",
@@ -167,11 +174,19 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
     return [...new Set(types.map((type) => eventTopics[type]))];
   }
 
-  private async handleMessage(value: Buffer | null): Promise<void> {
+  private async handleMessage(
+    topic: string,
+    value: Buffer | null,
+  ): Promise<void> {
     const event = parseMessage(value);
     const handler = this.handlers.get(event.type);
     if (!handler) return;
 
+    const attempt = {
+      consumerGroup: this.groupId,
+      topic,
+      startedAt: performance.now(),
+    };
     await runWithEvent(event, async () => {
       try {
         const isNew = await commitThenRunActions(() =>
@@ -181,8 +196,13 @@ export class EventConsumer implements OnApplicationBootstrap, OnModuleDestroy {
             return true;
           }),
         );
+        recordMessageDuration({
+          ...attempt,
+          outcome: isNew ? "processed" : "duplicate",
+        });
         this.logger.log(isNew ? "Event processed" : "Duplicate event skipped");
       } catch (error) {
+        recordMessageDuration({ ...attempt, outcome: "failed" });
         this.logger.error({ err: error }, "Event handler failed");
         throw error;
       }

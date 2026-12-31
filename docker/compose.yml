@@ -13,6 +13,14 @@ x-service: &service
     timeout: 4s
     retries: 12
 
+x-prometheus: &prometheus
+  image: prom/prometheus:v3.17.0
+  healthcheck:
+    test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9090/-/ready"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
 services:
   postgres:
     image: postgres:18.7
@@ -73,6 +81,29 @@ services:
     depends_on:
       kafka:
         condition: service_healthy
+
+  prometheus-local:
+    <<: *prometheus
+    profiles: [local]
+    network_mode: host
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.listen-address=127.0.0.1:9090
+    volumes:
+      - prometheus-data:/prometheus
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/targets.local.yml:/etc/prometheus/targets.yml:ro
+
+  prometheus:
+    <<: *prometheus
+    profiles: [full]
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - prometheus-data:/prometheus
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/targets.docker.yml:/etc/prometheus/targets.yml:ro
 
   orders-migrate:
     profiles: [full]
@@ -257,6 +288,7 @@ services:
       INVENTORY_URL: http://inventory:3002
       PAYMENTS_URL: http://payments:3003
       NOTIFICATIONS_URL: http://notifications:3004
+      PROMETHEUS_URL: http://prometheus:9090
     depends_on:
       monitoring-migrate:
         condition: service_completed_successfully
@@ -300,4 +332,5 @@ services:
 volumes:
   postgres-data:
   kafka-data:
+  prometheus-data:
   gateway-photos:

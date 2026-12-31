@@ -1,0 +1,18 @@
+- targets: ["gateway:3000"]
+  labels:
+    service: gateway
+- targets: ["orders:3001"]
+  labels:
+    service: orders
+- targets: ["inventory:3002"]
+  labels:
+    service: inventory
+- targets: ["payments:3003"]
+  labels:
+    service: payments
+- targets: ["notifications:3004"]
+  labels:
+    service: notifications
+- targets: ["monitoring:3005"]
+  labels:
+    service: monitoring

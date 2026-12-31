@@ -33,7 +33,7 @@ function TopicRows({ topic }: { topic: Topic }) {
         {name}
       </th>
       <td rowSpan={rowSpan} className={styles.number}>
-        {messagesPerMinute}
+        {messagesPerMinute ?? "немає даних"}
       </td>
       <td rowSpan={rowSpan} className={styles.number}>
         {partitions.length}

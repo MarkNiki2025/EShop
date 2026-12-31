@@ -169,7 +169,7 @@ export const consumerGroupSchema = z.object({
 
 export const topicSchema = z.object({
   name: z.string().min(1),
-  messagesPerMinute: z.number().nonnegative(),
+  messagesPerMinute: z.number().nonnegative().nullable(),
   partitions: z.array(
     z.object({ partition: countSchema, endOffset: offsetSchema }),
   ),
