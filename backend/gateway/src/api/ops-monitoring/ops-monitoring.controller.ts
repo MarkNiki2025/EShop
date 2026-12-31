@@ -1,14 +1,16 @@
 import { Controller, Get, Next, Req, Res, UseGuards } from "@nestjs/common";
+import { SkipThrottle } from "@nestjs/throttler";
 import type { NextFunction, Request, Response } from "express";
 import { OperatorGuard } from "@/common/guards/operator.guard.js";
 import { OpsMonitoringService } from "./ops-monitoring.service.js";
 
 @Controller("ops")
+@SkipThrottle()
 @UseGuards(OperatorGuard)
 export class OpsMonitoringController {
   constructor(private readonly monitoring: OpsMonitoringService) {}
 
-  @Get("events")
+  @Get(["events", "events/stream"])
   async forward(
     @Req() request: Request,
     @Res() response: Response,

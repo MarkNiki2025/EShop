@@ -1,4 +1,8 @@
-import type { KafkaMessageFilters, PageCursor } from "@eshop/shared/contracts";
+import type {
+  KafkaMessage,
+  KafkaMessageFilters,
+  PageCursor,
+} from "@eshop/shared/contracts";
 
 export const PAGE_SIZE = 50;
 
@@ -41,4 +45,16 @@ export function toNewestFirstPage<Row>(
     rows: after === undefined ? page : page.toReversed(),
     hasMore: rows.length > PAGE_SIZE,
   };
+}
+
+export function matchesFilters(
+  message: KafkaMessage,
+  { service, type, correlationId, errorsOnly }: KafkaMessageFilters,
+): boolean {
+  return (
+    (!service || message.service === service) &&
+    (!type || message.event?.type === type) &&
+    (!correlationId || message.event?.correlationId === correlationId) &&
+    (!errorsOnly || message.error !== null)
+  );
 }

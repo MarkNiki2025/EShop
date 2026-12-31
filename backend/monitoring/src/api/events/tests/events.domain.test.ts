@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildPageQuery,
+  matchesFilters,
   PAGE_SIZE,
   toNewestFirstPage,
 } from "@/api/events/events.domain.js";
@@ -45,5 +46,29 @@ describe("toNewestFirstPage", () => {
     const page = toNewestFirstPage([101, 102, 103], { after: 100 });
 
     expect(page).toEqual({ rows: [103, 102, 101], hasMore: false });
+  });
+});
+
+describe("matchesFilters", () => {
+  const broken = {
+    position: 1,
+    topic: "orders.events",
+    partition: 0,
+    offset: "0",
+    key: null,
+    event: null,
+    rawValue: "{",
+    receivedAt: "2026-01-01T00:00:00.000Z",
+    service: null,
+    isDuplicate: false,
+    error: "Invalid JSON",
+  };
+
+  it("lets a broken message through the errors filter", () => {
+    expect(matchesFilters(broken, { errorsOnly: true })).toBe(true);
+  });
+
+  it("hides a message without a type from the type filter", () => {
+    expect(matchesFilters(broken, { type: "OrderCreated" })).toBe(false);
   });
 });
