@@ -13,20 +13,29 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 | 5. Storefront | done |
 | 6. Operator console and monitoring | done |
 | 7. Tests with real Kafka, 500 orders, README | not started: no automated tests with real Kafka, no automated 500-order test, no README, no screen recording; 500 orders are run from the console |
-| 8. Kubernetes on AWS | planned, not started |
+| 8. Kubernetes on AWS | the shop runs on k3s, set up by hand; hardening and Terraform are not done |
 
 ## Backend
 
 - **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`; step 11, Loki and the logs of an order; step 12, a trace without gaps and `EmailSent`; step 14, dead letters with replay and discard; step 15, chaos; step 16, the scenario of 500 orders with three invariants.
-- **Next:** stage 8 (deployment), then stage 7.
+- **Next:** finish stage 8: `trust proxy`, network policies, Terraform. Then stage 7.
 
 ## Frontend
 
 - **Done:** all storefront pages on the real `gateway`; console login, events, orders with their logs, topics, dead letters, chaos and service states on the real `gateway`.
 - **Next:** nothing planned.
 
+## Deployment
+
+- One EC2 server with k3s at `16.192.59.180`, manifests in `k8s/`, applied by hand with `kubectl apply -f k8s/`. The server has a clone of the repository in `~/EShop`.
+- Addresses: `https://shop.16.192.59.180.nip.io`, `https://admin.16.192.59.180.nip.io`, `https://api.16.192.59.180.nip.io`. Traefik gets the certificates from Let's Encrypt. HTTPS is required: checkout uses browser functions that work only on secure pages.
+- Images are built and pushed by hand to `ghcr.io/markniki2025/<service>:demo`. The API address is built into both frontend images. After a push: `kubectl rollout restart deploy/<service>`.
+- Secrets `postgres-secret` and `eshop-secrets` exist only in the cluster.
+- **Differs from the plan in stage 8:** plain manifests without Kustomize overlays, migrations in init containers, no network policies yet, SSH and the web ports are open to every address.
+
 ## Checked by hand
 
+- On the server, from outside: all pods run, the certificates are valid, the API and product photos answer, `/metrics`, `/health` and `/ready` answer 404, the ports of Kafka, PostgreSQL, Prometheus, Loki and Kubernetes are closed.
 - A paid order with a Stripe test card, from checkout to `confirmed`, and both emails through Gmail.
 - An unpaid order is cancelled after 2 minutes; the open order page shows it and the returned stock without a reload.
 - Declined card, timeout, late payment and a payment racing the timer in the backend.
@@ -37,16 +46,15 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - 500 orders twice, with 35% failed payments, 30% duplicates and 20% events out of order: once with `payments` killed and `orders` restarted, once with `inventory` killed. Every order finished, no violations, no dead letters. On a separate Kafka and PostgreSQL, services outside Docker.
 - `docker-proxy` with test containers: allowed services stop and start, every other request is refused.
 
-**Not checked:** the stop buttons of the console inside the full `pnpm stack:up`; a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).
+**Not checked:** login, a paid order, emails and the console on the server; the stop buttons of the console inside the full `pnpm stack:up`; a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).
 
 ## Known problems
 
 - During `pnpm dev`, a rebuild of `shared` can leave an unresolved `@/` import in `backend/payments/dist`, and `payments` stops. Rebuilding `payments` fixes it. Probably `tsc --watch` and `tsc-alias --watch` race.
 - `turbo run build test` in one command can fail the tests of `shared`: `test` in `turbo.json` does not wait for the package's own `build`. Run them one after the other.
-- Behind a proxy `gateway` needs `trust proxy`, otherwise all customers share one IP address and one request limit. Needed for stage 8.
-- `/metrics` has no login and `gateway` is open to the internet. Close it from outside in stage 8.
+- Behind a proxy `gateway` needs `trust proxy`, otherwise all customers share one IP address and one request limit. Not done on the server yet.
 - Live updates are sent from memory, so they work with one `gateway` instance. Needed for stage 8.
-- Kafka has no login and no access rules. Stage 8 closes it with network rules.
+- Kafka has no login and no access rules. It has no public port on the server, but every pod can reach it until network policies are added.
 - While Kafka does not answer, the pages of the console that read the `monitoring` database can answer 500 for up to a minute. The Kafka metrics of `monitoring` occupy all four threads of the Node.js pool, and a new database connection waits for a free one. With `UV_THREADPOOL_SIZE=32` it did not happen.
 - There is no README.
 - No test uses a real Kafka: all tests are unit tests.

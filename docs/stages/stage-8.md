@@ -1,6 +1,6 @@
 # Stage 8: Kubernetes on AWS
 
-This is a plan: nothing described here exists yet.
+The shop already runs on a server set up by hand, but not every part of this plan is done. What exists and what differs is in `docs/status.md`.
 
 ## Problem
 
