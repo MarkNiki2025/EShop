@@ -1,9 +1,12 @@
-import { Injectable } from "@nestjs/common";
+import type { KafkaMessage } from "@eshop/shared/contracts";
+import { Injectable, type OnModuleDestroy } from "@nestjs/common";
+import { endWith, ignoreElements, type Observable, Subject } from "rxjs";
 import { Prisma } from "@/generated/prisma/client.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import {
   readEventDetails,
   readMessageContent,
+  toKafkaMessage,
   toStorableText,
 } from "./kafka-message.domain.js";
 
@@ -19,16 +22,35 @@ export interface ReceivedMessage {
 type MessageRow = Prisma.KafkaMessageCreateManyInput;
 
 @Injectable()
-export class KafkaMessagesService {
+export class KafkaMessagesService implements OnModuleDestroy {
+  private readonly saved = new Subject<KafkaMessage>();
+
   constructor(private readonly prisma: PrismaService) {}
+
+  watchSaved(): Observable<KafkaMessage> {
+    return this.saved.asObservable();
+  }
+
+  watchStop(): Observable<true> {
+    return this.saved.pipe(ignoreElements(), endWith(true as const));
+  }
 
   async saveMessages(messages: ReceivedMessage[]): Promise<void> {
     const rows = messages.map((message) => this.toRow(message));
     const savedEventIds = await this.findSavedEventIds(rows);
-    await this.prisma.kafkaMessage.createMany({
+    const created = await this.prisma.kafkaMessage.createManyAndReturn({
       data: this.markDuplicates(rows, savedEventIds),
       skipDuplicates: true,
     });
+    this.announce(created.map(toKafkaMessage));
+  }
+
+  onModuleDestroy(): void {
+    this.saved.complete();
+  }
+
+  private announce(messages: KafkaMessage[]): void {
+    for (const message of messages) this.saved.next(message);
   }
 
   private toRow(message: ReceivedMessage): MessageRow {

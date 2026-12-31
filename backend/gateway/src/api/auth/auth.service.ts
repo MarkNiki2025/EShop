@@ -1,18 +1,17 @@
-import { randomUUID } from "node:crypto";
+import { ApiException } from "@eshop/shared/backend-infra";
 import type {
   Customer,
   LoginRequest,
   RegisterRequest,
 } from "@eshop/shared/contracts";
 import { Injectable } from "@nestjs/common";
-import { JwtService } from "@nestjs/jwt";
-import { hash, verify } from "argon2";
+import { hash } from "argon2";
 import type { AuthTokens } from "@/common/auth-cookies.js";
-import { ApiException } from "@/common/filters/api.exception.js";
 import type { Prisma, User } from "@/generated/prisma/client.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { isUniqueViolation } from "@/infra/prisma/unique-violation.js";
-import { RefreshTokensService } from "@/internal/refresh-tokens/refresh-tokens.service.js";
+import { CredentialsService } from "@/internal/credentials/credentials.service.js";
+import { SessionsService } from "@/internal/sessions/sessions.service.js";
 
 export interface SignIn {
   customer: Customer;
@@ -21,12 +20,10 @@ export interface SignIn {
 
 @Injectable()
 export class AuthService {
-  private readonly unknownUserHash = hash(randomUUID());
-
   constructor(
     private readonly prisma: PrismaService,
-    private readonly jwt: JwtService,
-    private readonly refreshTokens: RefreshTokensService,
+    private readonly credentials: CredentialsService,
+    private readonly sessions: SessionsService,
   ) {}
 
   async register({ password, ...customer }: RegisterRequest): Promise<SignIn> {
@@ -36,26 +33,19 @@ export class AuthService {
   }
 
   async login({ email, password }: LoginRequest): Promise<SignIn> {
-    const user = await this.prisma.user.findUnique({ where: { email } });
-    const passwordHash = user?.passwordHash ?? (await this.unknownUserHash);
-    const isPasswordValid = await verify(passwordHash, password);
-    if (!user || !isPasswordValid) {
+    const user = await this.credentials.findUser({ email, password });
+    if (!user) {
       throw new ApiException("INVALID_CREDENTIALS", "Wrong email or password");
     }
     return this.signIn(user);
   }
 
   async refresh(refreshToken: string): Promise<AuthTokens | null> {
-    const renewed = await this.refreshTokens.renew(refreshToken);
-    if (!renewed) return null;
-    return {
-      accessToken: await this.createAccessToken(renewed.userId),
-      refreshToken: renewed.refreshToken,
-    };
+    return this.sessions.renew(refreshToken);
   }
 
   async logout(refreshToken: string): Promise<void> {
-    await this.refreshTokens.endSession(refreshToken);
+    await this.sessions.end(refreshToken);
   }
 
   private async createUser(data: Prisma.UserCreateInput): Promise<User> {
@@ -73,14 +63,7 @@ export class AuthService {
     const { id, name, email, phone, address } = user;
     return {
       customer: { name, email, phone, address },
-      tokens: {
-        accessToken: await this.createAccessToken(id),
-        refreshToken: await this.refreshTokens.startSession(id),
-      },
+      tokens: await this.sessions.start(id),
     };
-  }
-
-  private async createAccessToken(userId: string): Promise<string> {
-    return this.jwt.signAsync({}, { subject: userId });
   }
 }

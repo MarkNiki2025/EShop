@@ -66,6 +66,7 @@
   },
   "devDependencies": {
     "@tanstack/react-query": "catalog:",
+    "@types/express": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "axios": "catalog:",

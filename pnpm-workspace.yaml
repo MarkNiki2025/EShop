@@ -60,6 +60,7 @@ catalog:
   zod: ^4.6.7
   zustand: ^5.1.1
   "@confluentinc/kafka-javascript": ^1.11.1
+  http-proxy-middleware: ^4.2.2
 
 allowBuilds:
   argon2: false

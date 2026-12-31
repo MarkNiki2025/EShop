@@ -10,7 +10,9 @@ const env = parseEnv(envSchema, process.env);
 const app = await createApp(AppModule.forRoot(env));
 app.use(cookieParser());
 app.enableCors({
-  origin: new URL(env.STOREFRONT_URL).origin,
+  origin: [env.STOREFRONT_URL, env.CONSOLE_URL].map(
+    (url) => new URL(url).origin,
+  ),
   credentials: true,
 });
 app.useStaticAssets(photosFolder, {

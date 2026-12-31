@@ -1,6 +1,13 @@
-import { BackendInfraModule } from "@eshop/shared/backend-infra";
+import {
+  ApiExceptionFilter,
+  BackendInfraModule,
+} from "@eshop/shared/backend-infra";
 import { KafkaClientModule, KafkaHealth } from "@eshop/shared/kafka";
-import { type DynamicModule, Module } from "@nestjs/common";
+import { type DynamicModule, Module, ValidationPipe } from "@nestjs/common";
+import { APP_FILTER, APP_PIPE } from "@nestjs/core";
+import { EventsModule } from "@/api/events/events.module.js";
+import { OrdersModule } from "@/api/orders/orders.module.js";
+import { ServicesModule } from "@/api/services/services.module.js";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
@@ -22,6 +29,24 @@ export class AppModule {
           brokers: env.KAFKA_BROKERS,
         }),
         KafkaReaderModule,
+        EventsModule,
+        OrdersModule,
+        ServicesModule.forRoot({
+          gateway: env.GATEWAY_URL,
+          orders: env.ORDERS_URL,
+          inventory: env.INVENTORY_URL,
+          payments: env.PAYMENTS_URL,
+          notifications: env.NOTIFICATIONS_URL,
+          monitoring: `http://localhost:${env.PORT}`,
+        }),
+      ],
+      providers: [
+        { provide: APP_FILTER, useClass: ApiExceptionFilter },
+        {
+          provide: APP_PIPE,
+          useFactory: () =>
+            new ValidationPipe({ whitelist: true, transform: true }),
+        },
       ],
     };
   }

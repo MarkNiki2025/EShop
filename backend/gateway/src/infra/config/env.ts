@@ -10,6 +10,8 @@ export const envSchema = z.object({
   DATABASE_URL: databaseUrlSchema,
   KAFKA_BROKERS: kafkaBrokersSchema,
   STOREFRONT_URL: z.url(),
+  CONSOLE_URL: z.url(),
+  MONITORING_URL: z.url(),
   JWT_ACCESS_SECRET: z.string().min(32),
 });
 

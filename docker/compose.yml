@@ -147,6 +147,8 @@ services:
       DATABASE_URL: postgresql://gateway:${SERVICES_DB_PASSWORD}@postgres:5432/gateway
       KAFKA_BROKERS: kafka:9093
       STOREFRONT_URL: ${STOREFRONT_URL:-http://localhost:4000}
+      CONSOLE_URL: ${CONSOLE_URL:-http://localhost:4001}
+      MONITORING_URL: http://monitoring:3005
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-local_development_only_change_me_0123456789}
     ports:
       - "127.0.0.1:3000:3000"
@@ -250,6 +252,11 @@ services:
       PORT: 3005
       DATABASE_URL: postgresql://monitoring:${SERVICES_DB_PASSWORD}@postgres:5432/monitoring
       KAFKA_BROKERS: kafka:9093
+      GATEWAY_URL: http://gateway:3000
+      ORDERS_URL: http://orders:3001
+      INVENTORY_URL: http://inventory:3002
+      PAYMENTS_URL: http://payments:3003
+      NOTIFICATIONS_URL: http://notifications:3004
     depends_on:
       monitoring-migrate:
         condition: service_completed_successfully
