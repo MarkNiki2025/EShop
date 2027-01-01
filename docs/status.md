@@ -19,11 +19,12 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 ## Backend
 
 - **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`, live over SSE; step 11, Loki and the logs of an order; step 12, a trace without gaps and `EmailSent`; step 14, dead letters with replay and discard; step 15, chaos; step 16, the scenario of 500 orders with three invariants.
-- **Done in stage 9:** the operator adds products and changes the stock through `products.commands`; products have categories.
+- **Done in stage 9:** the operator adds products, with an own photo or a ready picture, and changes the stock through `products.commands`; products have categories.
+- **Next:** photos move from PostgreSQL to AWS S3.
 
 ## Frontend
 
-- **Done:** all storefront pages on the real `gateway`; console login, events, orders with their logs, topics, dead letters, chaos, products and service states on the real `gateway`; search, filters and sorting in the catalog.
+- **Done:** all storefront pages on the real `gateway`, including a page for each product; console login, events, orders with their logs, topics, dead letters, chaos, products and service states on the real `gateway`; search, filters and sorting in the catalog.
 - **Next:** nothing planned.
 
 ## Deployment

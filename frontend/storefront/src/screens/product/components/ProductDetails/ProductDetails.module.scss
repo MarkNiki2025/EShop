@@ -1,0 +1,64 @@
+@use "@eshop/shared/styles" as *;
+
+.product {
+  display: grid;
+  gap: $space-lg;
+  align-items: start;
+  margin-bottom: calc(2 * #{$space-lg});
+
+  @include tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.photo {
+  @include card;
+
+  overflow: hidden;
+}
+
+.info {
+  display: grid;
+  gap: $space-md;
+  min-width: 0;
+
+  p {
+    margin: 0;
+  }
+}
+
+.category {
+  color: $muted;
+}
+
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.price {
+  font-size: 1.75rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.product {
+  &[data-stock="inStock"] .stock {
+    color: $success;
+  }
+
+  &[data-stock="fewLeft"] .stock {
+    color: $warning;
+  }
+
+  &[data-stock="soldOut"] {
+    .photo {
+      filter: grayscale(1);
+      opacity: 0.45;
+    }
+
+    .stock {
+      color: $muted;
+    }
+  }
+}

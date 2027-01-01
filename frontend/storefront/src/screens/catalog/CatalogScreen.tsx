@@ -11,8 +11,8 @@ import {
   selectProducts,
 } from "@/features/catalog-filters/model/select-products";
 import { useCatalogFilters } from "@/features/catalog-filters/model/useCatalogFilters";
+import { ProductCard } from "@/features/product-card/ProductCard";
 import { CatalogSkeleton } from "@/screens/catalog/components/CatalogSkeleton/CatalogSkeleton";
-import { ProductCard } from "@/screens/catalog/components/ProductCard/ProductCard";
 import styles from "./CatalogScreen.module.scss";
 
 export function CatalogScreen() {
@@ -67,7 +67,7 @@ export function CatalogScreen() {
       <ul className={styles.grid} aria-busy={isPending}>
         {isPending && <CatalogSkeleton />}
         {found.map((product) => (
-          <ProductCard key={product.id} product={product} />
+          <ProductCard key={product.id} product={product} nameTag="h2" />
         ))}
       </ul>
     </main>

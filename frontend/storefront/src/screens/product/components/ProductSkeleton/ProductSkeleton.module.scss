@@ -1,0 +1,13 @@
+@use "@eshop/shared/styles" as *;
+
+.skeleton {
+  display: grid;
+  place-items: center;
+  min-height: 420px;
+  border-radius: $card-radius;
+  background: $surface;
+}
+
+.label {
+  color: $muted;
+}
