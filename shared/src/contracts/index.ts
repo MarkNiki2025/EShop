@@ -85,6 +85,7 @@ export {
   stoppableServices,
   type Topic,
   topicSchema,
+  topicStreamSchemas,
   topicsSchema,
 } from "./monitoring.js";
 export {

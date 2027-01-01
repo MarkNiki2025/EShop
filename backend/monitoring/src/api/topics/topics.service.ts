@@ -1,5 +1,12 @@
 import type { Topic } from "@eshop/shared/contracts";
-import { Injectable, Logger } from "@nestjs/common";
+import {
+  Injectable,
+  Logger,
+  type MessageEvent,
+  type OnModuleDestroy,
+} from "@nestjs/common";
+import { map, type Observable, Subject } from "rxjs";
+import { repeatWhileWatched } from "@/common/repeat-while-watched.js";
 import { KafkaOffsetsService } from "@/internal/kafka-offsets/kafka-offsets.service.js";
 import { PrometheusService } from "@/internal/prometheus/prometheus.service.js";
 import {
@@ -8,6 +15,7 @@ import {
   type TopicMetrics,
 } from "./topics.domain.js";
 
+const REFRESH_INTERVAL_MS = 5_000;
 const LAG_HISTORY_SECONDS = 15 * 60;
 const LAG_HISTORY_STEP_SECONDS = 30;
 const MESSAGES_PER_MINUTE_QUERY =
@@ -17,8 +25,16 @@ const P95_PROCESSING_QUERY =
 const LAG_QUERY = "max by (consumer_group, topic) (kafka_consumer_group_lag)";
 
 @Injectable()
-export class TopicsService {
+export class TopicsService implements OnModuleDestroy {
   private readonly logger = new Logger(TopicsService.name);
+  private readonly stopped = new Subject<void>();
+  private readonly updates = repeatWhileWatched({
+    load: () => this.getTopics(),
+    intervalMs: REFRESH_INTERVAL_MS,
+    until: this.stopped,
+    onError: (error) =>
+      this.logger.warn({ err: error }, "Topics could not be read from Kafka"),
+  });
 
   constructor(
     private readonly offsets: KafkaOffsetsService,
@@ -31,6 +47,16 @@ export class TopicsService {
       this.fetchMetricsOrEmpty(),
     ]);
     return topics.map((topic) => buildTopic(topic, metrics));
+  }
+
+  watch(): Observable<MessageEvent> {
+    return this.updates.pipe(
+      map((topics) => ({ type: "topics.state", data: topics })),
+    );
+  }
+
+  onModuleDestroy(): void {
+    this.stopped.next();
   }
 
   private async fetchMetricsOrEmpty(): Promise<TopicMetrics> {
