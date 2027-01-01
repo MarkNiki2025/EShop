@@ -7,12 +7,24 @@ datasource db {
   provider = "postgresql"
 }
 
+enum ProductCategory {
+  computers
+  peripherals
+  audio
+  mobile
+  storage
+  video
+  home
+  other
+}
+
 model Product {
-  id       String  @id @default(uuid()) @db.Uuid
+  id       String          @id @default(uuid()) @db.Uuid
   name     String
   price    Int
   stock    Int
   imageUrl String?
+  category ProductCategory @default(other)
 
   @@map("products")
 }

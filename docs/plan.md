@@ -36,7 +36,7 @@ Event-driven shop on Kafka (trainee test task). Correctness under duplicates, de
 
 ## Events
 
-Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. One Zod schema per type+version. All are at v1 except `OrderCancelled`, which is at v2. Unknown version goes to DLQ. Message key: `orderId`, except `products.events` (`productId`). Event topics are kept without a time limit, so read copies can be rebuilt.
+Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. One Zod schema per type+version. All are at v1 except `OrderCancelled`, `PaymentRequested` and `ProductChanged`, which are at v2. Unknown version goes to DLQ. Message key: `orderId`, except `products.commands` and `products.events` (`productId`). Event topics are kept without a time limit, so read copies can be rebuilt.
 
 | Topic | Events |
 |---|---|
@@ -45,7 +45,8 @@ Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. 
 | payments.commands | PaymentRequested, CancelPayment |
 | payments.events | PaymentLinkCreated, PaymentSucceeded, PaymentFailed, PaymentRefunded |
 | orders.commands | CreateOrder |
-| products.events | ProductChanged |
+| products.commands | CreateProduct, ChangeStock |
+| products.events | ProductChanged, StockChangeRejected |
 | notifications.events | EmailSent |
 | DLQ | messages that could not be processed |
 
@@ -65,3 +66,4 @@ Happy path: CreateOrder, OrderCreated, StockReserved, PaymentRequested, PaymentL
 6. Console + monitoring + Prometheus/Loki: see [stage-6.md](stages/stage-6.md)
 7. Tests with a real Kafka, 500-order chaos test, GitHub Actions: see [stage-7.md](stages/stage-7.md)
 8. Kubernetes (k3s) on AWS EC2, then Terraform: see [stage-8.md](stages/stage-8.md)
+9. Products managed by the operator, categories, search and filters: see [stage-9.md](stages/stage-9.md)

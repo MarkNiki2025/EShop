@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "@confluentinc/kafka-javascript": "catalog:",
+    "@eshop/gateway": "workspace:*",
     "@eshop/inventory": "workspace:*",
     "@eshop/monitoring": "workspace:*",
     "@eshop/notifications": "workspace:*",

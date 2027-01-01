@@ -1,6 +1,7 @@
 import type { AppEvent } from "@eshop/shared/contracts";
 import { createEvent, OnEvent, OutboxService } from "@eshop/shared/kafka";
 import { Injectable } from "@nestjs/common";
+import { createProductChanged } from "@/common/create-product-changed.js";
 import type { Prisma } from "@/generated/prisma/client.js";
 import { mergeAndSortItems, type StockItem } from "./stock.domain.js";
 
@@ -89,18 +90,14 @@ export class StockService {
     transaction: Prisma.TransactionClient,
   ): Promise<void> {
     for (const { productId } of items) {
-      const { id, name, imageUrl, price, stock } =
-        await transaction.product.findUniqueOrThrow({
-          where: { id: productId },
-        });
-      const changed = createEvent("ProductChanged", {
-        id,
-        name,
-        imageUrl,
-        price,
-        available: stock,
+      const product = await transaction.product.findUniqueOrThrow({
+        where: { id: productId },
       });
-      await this.outbox.add(transaction, id, changed);
+      await this.outbox.add(
+        transaction,
+        productId,
+        createProductChanged(product),
+      );
     }
   }
 }

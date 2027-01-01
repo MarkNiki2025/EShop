@@ -82,6 +82,7 @@ flowchart LR
   gateway --> oc[[orders.commands]] --> orders
   orders --> oe[[orders.events]] --> inventory & notifications & gateway
   inventory --> ie[[inventory.events]] --> orders & gateway
+  gateway --> pd[[products.commands]] --> inventory
   inventory --> pr[[products.events]] --> orders & gateway
   orders --> pc[[payments.commands]] --> payments
   payments --> pe[[payments.events]] --> orders & gateway
@@ -107,7 +108,8 @@ Each service has its own PostgreSQL database. Every topic has 6 partitions and a
 | `orders.commands` | `CreateOrder` |
 | `orders.events` | `OrderCreated`, `OrderConfirmed`, `OrderCancelled` |
 | `inventory.events` | `StockReserved`, `StockReservationFailed`, `StockReleased` |
-| `products.events` | `ProductChanged` |
+| `products.commands` | `CreateProduct`, `ChangeStock` |
+| `products.events` | `ProductChanged`, `StockChangeRejected` |
 | `payments.commands` | `PaymentRequested`, `CancelPayment` |
 | `payments.events` | `PaymentLinkCreated`, `PaymentSucceeded`, `PaymentFailed`, `PaymentRefunded` |
 | `notifications.events` | `EmailSent` |
@@ -125,7 +127,7 @@ Nothing is lost. The order and its event are written in one database transaction
 Every event has an `id` that stays the same when it is sent again. The consumer inserts it into the `processed_events` table of its own database, in the same transaction as the business change. If the `id` is already there, the event is skipped.
 
 **3. Why is order guaranteed only inside a partition, and which key did you choose?**
-A partition is one log read from start to end by one consumer of a group. Different partitions are read in parallel, so nothing orders them against each other. The key is `orderId`, so all events of an order in one topic stay in one partition. Only `products.events` uses `productId`, because there the stock changes of one product must stay in order. Events from different topics can still overtake each other, so `orders` also checks that each status change is allowed.
+A partition is one log read from start to end by one consumer of a group. Different partitions are read in parallel, so nothing orders them against each other. The key is `orderId`, so all events of an order in one topic stay in one partition. Only `products.commands` and `products.events` use `productId`, because there the stock changes of one product must stay in order. Events from different topics can still overtake each other, so `orders` also checks that each status change is allowed.
 
 **4. What makes a message poisonous, and why must one failure not stop the queue?**
 A poison message fails every time: it is not JSON, does not match its schema, or has an unknown type or version. It goes to the dead letter queue at once. Other errors are retried after 1, 2, 4, 8 and 16 seconds and then go there too. Otherwise one message would block every order behind it in the partition. A database that does not answer is different: the message is healthy, so the consumer keeps waiting.
@@ -174,15 +176,9 @@ What was checked by hand, what was not and the known problems are in [docs/statu
 
 ## Possible improvements
 
-The catalog is one list of all products, and a new product needs a code change. Next steps for the shop:
-
-- **Product categories:** each product belongs to a category, and the catalog can be opened by category.
-- **Search:** find a product by name.
-- **Filters:** by category, price range and availability.
-- **Sorting:** by price, name and newest first.
-- **Products managed by the operator:** a page in the console where the operator adds products and changes the stock, without a new release.
-
-Categories come first, because the filter and the operator's product form both need them. With more products, search, filters and sorting should run on the server together with pagination, because `GET /products` returns everything at once.
+- **Editing a product:** the operator can add products and change the stock, but not the name, price or picture.
+- **Own pictures:** uploads need file storage, now a picture is chosen from the existing ones.
+- **Search on the server:** now the browser filters the full list, which is fine for hundreds of products. With thousands it has to move to `gateway` together with pagination.
 
 ## Development
 

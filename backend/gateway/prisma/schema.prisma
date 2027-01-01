@@ -7,14 +7,47 @@ datasource db {
   provider = "postgresql"
 }
 
+enum ProductCategory {
+  computers
+  peripherals
+  audio
+  mobile
+  storage
+  video
+  home
+  other
+}
+
+enum StockChangeStatus {
+  pending
+  applied
+  rejected
+}
+
 model Product {
-  id        String  @id @db.Uuid
-  name      String
-  imageUrl  String?
-  price     Int
-  available Int
+  id           String          @id @db.Uuid
+  name         String
+  imageUrl     String?
+  price        Int
+  available    Int
+  category     ProductCategory @default(other)
+  createdAt    DateTime        @default(now())
+  stockChanges StockChange[]
 
   @@map("products")
+}
+
+model StockChange {
+  eventId        String            @id @db.Uuid
+  idempotencyKey String            @unique
+  productId      String            @db.Uuid
+  change         Int
+  status         StockChangeStatus @default(pending)
+  createdAt      DateTime          @default(now())
+  product        Product           @relation(fields: [productId], references: [id])
+
+  @@index([productId, createdAt])
+  @@map("stock_changes")
 }
 
 enum UserRole {

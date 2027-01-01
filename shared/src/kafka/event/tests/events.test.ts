@@ -130,3 +130,26 @@ describe("PaymentRequested versions", () => {
     });
   });
 });
+
+describe("ProductChanged versions", () => {
+  it("reads version 1 as a product without a known category", () => {
+    const { payload, ...envelope } = createEvent(
+      "ProductChanged",
+      {
+        id: randomUUID(),
+        name: "Keyboard",
+        imageUrl: null,
+        price: 100,
+        available: 1,
+        category: "peripherals",
+      },
+      { correlationId: "test" },
+    );
+    const { category: _, ...oldPayload } = payload;
+    const old = { ...envelope, version: 1, payload: oldPayload };
+    expect(parseMessage(Buffer.from(JSON.stringify(old)))).toMatchObject({
+      version: 2,
+      payload: { ...oldPayload, category: "other" },
+    });
+  });
+});

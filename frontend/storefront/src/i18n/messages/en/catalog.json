@@ -5,5 +5,34 @@
     "inStock": "In stock: {count}",
     "fewLeft": "Only {count} left",
     "soldOut": "Sold out"
+  },
+  "found": "{count, plural, one {# product found} other {# products found}}",
+  "nothingFound": "Nothing matches. Change the search or reset the filters.",
+  "categories": {
+    "computers": "Computers",
+    "peripherals": "Peripherals",
+    "audio": "Audio",
+    "mobile": "Phones and gadgets",
+    "storage": "Storage",
+    "video": "Photo and video",
+    "home": "Home and desk",
+    "other": "Other"
+  },
+  "sorts": {
+    "newest": "Newest first",
+    "priceAsc": "Cheapest first",
+    "priceDesc": "Most expensive first",
+    "name": "By name"
+  },
+  "filters": {
+    "search": "Search",
+    "searchHint": "Name or category",
+    "category": "Category",
+    "allCategories": "All",
+    "priceFrom": "Price from, ₴",
+    "priceTo": "Price to, ₴",
+    "sort": "Sort",
+    "inStockOnly": "In stock only",
+    "reset": "Reset filters"
   }
 }

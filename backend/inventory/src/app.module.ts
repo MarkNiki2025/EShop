@@ -9,6 +9,7 @@ import { type DynamicModule, Module } from "@nestjs/common";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { ProductsModule } from "@/internal/products/products.module.js";
 import { ScenarioProductsModule } from "@/internal/scenario-products/scenario-products.module.js";
 import { StockModule } from "@/internal/stock/stock.module.js";
 
@@ -35,6 +36,7 @@ export class AppModule {
         }),
         OutboxModule.forRoot(PrismaService),
         StockModule,
+        ProductsModule,
         ScenarioProductsModule,
       ],
     };

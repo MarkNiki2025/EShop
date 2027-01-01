@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { createEvent, type OutboxService } from "@eshop/shared/kafka";
+import type { OutboxService } from "@eshop/shared/kafka";
+import { createProductChanged } from "@/common/create-product-changed.js";
 import type { Product } from "@/generated/prisma/client.js";
 import type { PrismaService } from "./prisma.service.js";
 
-interface ProductStore {
+export interface ProductStore {
   prisma: PrismaService;
   outbox: OutboxService;
 }
@@ -19,12 +20,9 @@ export async function createMissingProduct(
     });
     if (count === 0) return;
 
-    const { id, name, imageUrl, price, stock } = product;
-    const event = createEvent(
-      "ProductChanged",
-      { id, name, imageUrl, price, available: stock },
-      { correlationId: randomUUID() },
-    );
-    await outbox.add(transaction, id, event);
+    const event = createProductChanged(product, {
+      correlationId: randomUUID(),
+    });
+    await outbox.add(transaction, product.id, event);
   });
 }

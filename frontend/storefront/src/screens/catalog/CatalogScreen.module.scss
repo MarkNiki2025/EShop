@@ -16,3 +16,20 @@
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   }
 }
+
+.count {
+  min-height: 1.5em;
+  margin: 0 0 $space-md;
+  color: $muted;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-md;
+
+  p {
+    margin: 0;
+  }
+}

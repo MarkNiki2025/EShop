@@ -1,5 +1,6 @@
 import type {
   OrderStatusUpdate,
+  Product,
   ProductStockUpdate,
 } from "@eshop/shared/contracts";
 import {
@@ -26,6 +27,11 @@ interface LiveUpdate {
 export class LiveUpdatesService implements OnModuleDestroy {
   private readonly updates = new Subject<LiveUpdate>();
   private readonly stopped = new Subject<void>();
+
+  sendProduct(product: Product): void {
+    this.updates.next({ message: { type: "product.added", data: product } });
+  }
+
   sendStock(update: ProductStockUpdate): void {
     this.updates.next({
       message: { type: "product.stock", data: update },

@@ -104,10 +104,27 @@ export {
   ordersSchema,
 } from "./order.js";
 export {
+  type ChangeStockRequest,
+  type CreateProductRequest,
+  type CreateProductResponse,
+  changeStockRequestSchema,
+  createProductRequestSchema,
+  createProductResponseSchema,
+  type ManagedProduct,
+  managedProductSchema,
+  managedProductsSchema,
+  PRODUCT_NAME_MAX_LENGTH,
+  PRODUCT_PRICE_MAX,
   type Product,
+  type ProductCategory,
   priceSchema,
+  productCategories,
+  productCategorySchema,
+  productImageUrls,
   productSchema,
   productsSchema,
+  STOCK_CHANGE_MAX,
+  type StockChangeStatus,
 } from "./product.js";
 export {
   type EventSchemas,

@@ -1,7 +1,12 @@
-import type { Order, OrderStatusUpdate } from "@eshop/shared/contracts";
+import type {
+  Order,
+  OrderStatusUpdate,
+  Product,
+} from "@eshop/shared/contracts";
 import { QueryClient } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
 import { orderKeys } from "@/entities/order/order.queries";
+import { productKeys } from "@/entities/product/product.queries";
 import { createCacheHandlers } from "@/features/live-updates/model/live-updates.cache";
 
 const order: Order = {
@@ -61,5 +66,28 @@ describe("order.status in the cache", () => {
     ]);
 
     expect(saved).toMatchObject({ isStockReturned: true, isRefunded: true });
+  });
+});
+
+describe("product.added in the cache", () => {
+  const product: Product = {
+    id: "0b0f3a5e-6a0b-4f0c-9d5e-1f2a3b4c5d01",
+    name: "Keyboard",
+    imageUrl: null,
+    price: 100,
+    available: 1,
+    category: "peripherals",
+    createdAt: "2026-12-30T12:00:00.000Z",
+  };
+
+  it("adds the product once when the message comes twice", () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(productKeys.all, []);
+    const handlers = createCacheHandlers(queryClient);
+
+    handlers["product.added"](product);
+    handlers["product.added"](product);
+
+    expect(queryClient.getQueryData(productKeys.all)).toEqual([product]);
   });
 });

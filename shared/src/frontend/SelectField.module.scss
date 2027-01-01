@@ -1,4 +1,4 @@
-@use "@eshop/shared/styles" as *;
+@use "../styles" as *;
 
 .field {
   display: flex;
@@ -20,4 +20,10 @@
   background: $surface;
   color: $text;
   font: inherit;
+}
+
+.error {
+  margin: 0;
+  color: $danger;
+  font-size: 0.875rem;
 }

@@ -14,15 +14,17 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 | 6. Operator console and monitoring | done |
 | 7. Tests with real Kafka, 500 orders, README | done except the screen recording |
 | 8. Kubernetes on AWS | the shop runs on k3s, set up by hand; hardening and Terraform are not done |
+| 9. Product management, categories, search | done |
 
 ## Backend
 
 - **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`; step 11, Loki and the logs of an order; step 12, a trace without gaps and `EmailSent`; step 14, dead letters with replay and discard; step 15, chaos; step 16, the scenario of 500 orders with three invariants.
-- **Next:** products managed by the operator, categories and search. Stage 8 stops here: no Terraform, no further work on the server.
+- **Done in stage 9:** the operator adds products and changes the stock through `products.commands`; products have categories.
+- **Next:** nothing planned. Stage 8 stops here: no Terraform, no further work on the server.
 
 ## Frontend
 
-- **Done:** all storefront pages on the real `gateway`; console login, events, orders with their logs, topics, dead letters, chaos and service states on the real `gateway`.
+- **Done:** all storefront pages on the real `gateway`; console login, events, orders with their logs, topics, dead letters, chaos, products and service states on the real `gateway`; search, filters and sorting in the catalog.
 - **Next:** nothing planned.
 
 ## Deployment

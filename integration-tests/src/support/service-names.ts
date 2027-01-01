@@ -1,4 +1,5 @@
 export const serviceNames = [
+  "gateway",
   "orders",
   "inventory",
   "payments",
