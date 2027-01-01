@@ -18,9 +18,10 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 
 ## Backend
 
-- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`, live over SSE; step 11, Loki and the logs of an order; step 12, a trace without gaps and `EmailSent`; step 14, dead letters with replay and discard; orders and dead letters update live over SSE; step 15, chaos; step 16, the scenario of 500 orders with three invariants.
-- **Done in stage 9:** the operator adds products, with an own photo or a ready picture, and changes the stock through `products.commands`; products have categories.
-- **Next:** photos move from PostgreSQL to AWS S3.
+
+- **Done in stage 6:** step 8, `monitoring` saves every Kafka message; step 9, operator login and the console API for events, orders and services; step 10, metrics, Prometheus and `/ops/topics`, live over SSE; step 11, Loki and the logs of an order; step 12, a trace without gaps and `EmailSent`; step 14, dead letters with replay and discard; step 15, chaos; step 16, the scenario of 500 orders with three invariants.
+- **Done in stage 9:** the operator adds products, with an own photo (stored in S3) or a ready picture, and changes the stock through `products.commands`; products have categories.
+- **Next:** nothing planned
 
 ## Frontend
 
@@ -32,7 +33,7 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - One EC2 server with k3s at `16.192.59.180`, manifests in `k8s/`, applied by hand with `kubectl apply -f k8s/`. The server has a clone of the repository in `~/EShop`.
 - Addresses: `https://shop.16.192.59.180.nip.io`, `https://admin.16.192.59.180.nip.io`, `https://api.16.192.59.180.nip.io`. Traefik gets the certificates from Let's Encrypt. HTTPS is required: checkout uses browser functions that work only on secure pages.
 - Images are built and pushed by hand to `ghcr.io/markniki2025/<service>:demo`. The API address is built into both frontend images. After a push: `kubectl rollout restart deploy/<service>`.
-- Secrets `postgres-secret` and `eshop-secrets` exist only in the cluster.
+- Secrets `postgres-secret`, `eshop-secrets` and `s3-secret` (`S3_BUCKET`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) exist only in the cluster. `s3-secret` has to be created before the `gateway` with S3 is deployed, otherwise its pod does not start. The server is in `eu-north-1`.
 - **Differs from the plan in stage 8:** plain manifests without Kustomize overlays, migrations in init containers, no network policies yet, SSH and the web ports are open to every address.
 
 ## Checked by hand
@@ -46,6 +47,7 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - A dead letter replayed in the console: the order continued; five parallel replays sent one message; a replay with Kafka stopped and a rebuild kept the right states. On a separate Kafka and PostgreSQL.
 - Causes of every event for a paid order, a declined card and a timeout with late money, on a separate Kafka with a replaced Stripe client.
 - 500 orders twice, with 35% failed payments, 30% duplicates and 20% events out of order: once with `payments` killed and `orders` restarted, once with `inventory` killed. Every order finished, no violations, no dead letters. On a separate Kafka and PostgreSQL, services outside Docker.
+- A photo saved, saved again and read in the real AWS bucket with the key from `backend/gateway/.env`; the same photo without a key answers 403. Not through the console yet.
 - `docker-proxy` with test containers: allowed services stop and start, every other request is refused.
 
 **Not checked:** login, a paid order, emails and the console on the server; the stop buttons of the console inside the full `pnpm stack:up`; a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).

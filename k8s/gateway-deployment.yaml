@@ -62,6 +62,9 @@ spec:
                 secretKeyRef:
                   name: eshop-secrets
                   key: JWT_ACCESS_SECRET
+          envFrom:
+            - secretRef:
+                name: s3-secret
           ports:
             - name: http
               containerPort: 3000

@@ -7,32 +7,40 @@ import type { TestProject } from "vitest/node";
 import { findFreePort } from "./free-port.js";
 import { createKafka } from "./kafka.js";
 import { createDatabaseUrl, serviceNames } from "./service-names.js";
+import { PHOTOS_BUCKET } from "./services.js";
 
 const run = promisify(execFile);
 const repositoryRoot = resolve(import.meta.dirname, "../../..");
 const KAFKA_PORT = 9092;
 const POSTGRES_PORT = 5432;
+const S3_PORT = 9090;
 const PARTITION_COUNT = 6;
 
 declare module "vitest" {
   export interface ProvidedContext {
     kafkaBroker: string;
     postgresPort: number;
+    s3Port: number;
   }
 }
 
 export default async function startInfrastructure({
   provide,
 }: TestProject): Promise<() => Promise<void>> {
-  const [postgres, kafka] = await Promise.all([startPostgres(), startKafka()]);
+  const [postgres, kafka, s3] = await Promise.all([
+    startPostgres(),
+    startKafka(),
+    startS3(),
+  ]);
   const postgresPort = postgres.getMappedPort(POSTGRES_PORT);
   const kafkaBroker = `localhost:${kafka.getMappedPort(KAFKA_PORT)}`;
   await Promise.all([applyMigrations(postgresPort), createTopics(kafkaBroker)]);
 
   provide("kafkaBroker", kafkaBroker);
   provide("postgresPort", postgresPort);
+  provide("s3Port", s3.getMappedPort(S3_PORT));
   return async () => {
-    await Promise.all([postgres.stop(), kafka.stop()]);
+    await Promise.all([postgres.stop(), kafka.stop(), s3.stop()]);
   };
 }
 
@@ -81,6 +89,16 @@ async function startKafka() {
     })
     .withExposedPorts({ container: KAFKA_PORT, host: port })
     .withWaitStrategy(Wait.forLogMessage("Kafka Server started"))
+    .start();
+}
+
+async function startS3() {
+  return new GenericContainer("adobe/s3mock:5.2.3")
+    .withEnvironment({
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: PHOTOS_BUCKET,
+    })
+    .withExposedPorts(S3_PORT)
+    .withWaitStrategy(Wait.forHttp("/favicon.ico", S3_PORT))
     .start();
 }
 

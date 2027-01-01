@@ -19,6 +19,7 @@ Event-driven shop on Kafka (trainee test task). Correctness under duplicates, de
 - **Service code:** NestJS modules; saga rules are pure functions in `*.domain.ts` (no Nest, Kafka or DB imports).
 - **Boundaries:** Kafka is the only channel between services for order logic. One PostgreSQL database per service, no shared tables.
 - **DB:** Prisma + Prisma Migrate. Stock changes only by an update with the condition `stock >= quantity`, never by reading and then writing.
+- **Product photos:** a private AWS S3 bucket, served through `gateway`, so addresses do not depend on the storage. Not PostgreSQL, because photos make the database and its backups grow. S3Mock replaces S3 in development and tests.
 - **Kafka:** thin own `KafkaModule` over `@confluentinc/kafka-javascript`: manual offset commit after success only, retries with growing backoff, DLQ.
 - **Idempotency keys (mandatory):** `POST /orders` takes an `Idempotency-Key` header; the same key returns the same order. Payment is protected by a unique `paymentId` created by `orders`, so one order is never charged twice.
 - **Validation:** Zod for events and frontend forms, class-validator for backend HTTP DTOs.

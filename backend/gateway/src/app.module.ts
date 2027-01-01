@@ -18,6 +18,7 @@ import { CommonModule } from "@/common/common.module.js";
 import type { Env } from "@/infra/config/env.js";
 import { PrismaModule } from "@/infra/prisma/prisma.module.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { S3Module } from "@/infra/s3/s3.module.js";
 import { OrderStatusModule } from "@/internal/order-status/order-status.module.js";
 
 @Module({})
@@ -32,6 +33,13 @@ export class AppModule {
           kafka: KafkaHealth,
         }),
         PrismaModule.forRoot(env.DATABASE_URL),
+        S3Module.forRoot({
+          bucket: env.S3_BUCKET,
+          region: env.AWS_REGION,
+          accessKeyId: env.AWS_ACCESS_KEY_ID,
+          secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+          endpoint: env.S3_ENDPOINT,
+        }),
         KafkaModule.forRoot({
           service: "gateway",
           brokers: env.KAFKA_BROKERS,
