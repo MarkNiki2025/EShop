@@ -46,9 +46,10 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - A dead letter replayed in the console: the order continued; five parallel replays sent one message; a replay with Kafka stopped and a rebuild kept the right states. On a separate Kafka and PostgreSQL.
 - Causes of every event for a paid order, a declined card and a timeout with late money, on a separate Kafka with a replaced Stripe client.
 - 500 orders twice, with 35% failed payments, 30% duplicates and 20% events out of order: once with `payments` killed and `orders` restarted, once with `inventory` killed. Every order finished, no violations, no dead letters. On a separate Kafka and PostgreSQL, services outside Docker.
+- A photo saved, saved again and read in the real AWS bucket with the key from `backend/gateway/.env`; the same photo without a key answers 403. Not through the console yet.
 - `docker-proxy` with test containers: allowed services stop and start, every other request is refused.
 
-**Not checked:** photos in a real AWS bucket (only S3Mock); login, a paid order, emails and the console on the server; the stop buttons of the console inside the full `pnpm stack:up`; a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).
+**Not checked:** login, a paid order, emails and the console on the server; the stop buttons of the console inside the full `pnpm stack:up`; a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).
 
 ## Known problems
 
