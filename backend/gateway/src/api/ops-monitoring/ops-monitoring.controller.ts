@@ -29,6 +29,7 @@ export class OpsMonitoringController {
     "services",
     "services/stream",
     "topics",
+    "topics/stream",
   ])
   async forwardRead(
     @Req() request: Request,

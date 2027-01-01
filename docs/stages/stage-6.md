@@ -45,13 +45,13 @@ Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator onl
 | `GET /ops/events` with `kafkaMessageFiltersSchema` and `pageCursorSchema` | `kafkaMessagesPageSchema`, 50 per page |
 | `GET /ops/events/stream` with the same filters (SSE) | `kafkaMessageStreamSchemas` |
 | `GET /ops/orders` with `before`, `GET /ops/orders/:id` | `orderSummariesPageSchema`; `orderTraceSchema` |
-| `GET /ops/topics` | `topicsSchema`, lag history for 15 minutes |
+| `GET /ops/topics`; live changes in `GET /ops/topics/stream` (SSE) | `topicsSchema`, lag history for 15 minutes; `topicStreamSchemas` |
 | `GET /ops/dead-letters` with `before`, `POST .../replay`, `POST .../discard` with `deadLetterSelectionSchema` | `deadLettersPageSchema`; 204 |
 | `GET /ops/chaos`, `PUT /ops/chaos/settings`, `POST /ops/chaos/runs`, `POST /ops/chaos/services/:name/stop` and `/start` | `chaosStateSchema`; 204 |
 
 - `position` is the row number in the `monitoring` database. Pages are always newest first. `before` returns the 50 closest older messages, `after` the 50 closest newer ones; `hasMore` is about the same direction. Page numbers would repeat rows, because new events shift the list.
 - Filters run on the server.
-- Two streams, because every page shows the ready services, but only `/events` needs all Kafka messages.
+- Separate streams, because every page shows the ready services, but only `/events` needs all Kafka messages and only `/topics` needs the metrics.
 - A message that cannot be read has `event: null`, `rawValue` and `error`.
 - After a rebuild from Kafka positions change, so operator decisions are stored by topic, partition and offset.
 
@@ -62,7 +62,7 @@ All pages are built. Login, events, orders, topics, dead letters, chaos and serv
 - **Shell:** login, protected pages, navigation, ready services from their own stream, lost-connection state.
 - **Events:** TanStack Table with `@tanstack/react-virtual`, so thousands of rows stay fast. Filters are in the URL (`nuqs`), so a filtered view can be opened from a link.
 - **Order:** timeline by `receivedAt` (after a rebuild positions do not follow time), cause tree by `causationId`, anomalies, logs.
-- **Topics:** table and a Recharts chart of the lag. The "Оновити" button loads new data. Without Prometheus the current lag stays visible, the chart is replaced with a message, and message rate and p95 show "немає даних".
+- **Topics:** table and a Recharts chart of the lag. The numbers come over SSE every 5 seconds, next to the time of the last ones. When the connection is lost, the last numbers stay and the page says so. Without Prometheus the current lag stays visible, the chart is replaced with a message, and message rate and p95 show "немає даних".
 - **Dead letters:** list, message viewer, replay and discard with confirmation.
 - **Chaos:** controls and invariants.
 
@@ -94,8 +94,9 @@ All pages are built. Login, events, orders, topics, dead letters, chaos and serv
 - **Lag:** end offset minus committed offset. A group that reads a topic but has committed nothing has the whole topic as lag, so a consumer stuck on its first message is visible. `monitoring` updates the numbers every 10 seconds; when Kafka does not answer, it removes them instead of showing old ones.
 - **Prometheus** asks every service each 10 seconds. With `pnpm infra:up` it uses the network of the host (`prometheus-local`), because services run outside Docker and a firewall can block containers from reaching the host. With `pnpm stack:up` it uses the Compose network. Only one of the two runs, on `localhost:9090`, with the same data. On Docker Desktop host networking has to be enabled in its settings.
 - **`GET /ops/topics`:** offsets and lag now come straight from Kafka; messages per minute, p95 for 15 minutes and lag history come from Prometheus. Without Prometheus the answer still has the current lag, `messagesPerMinute` and `p95ProcessingMs` are `null` and the history is empty. `*.dlq` topics are not listed: they belong to `/dead-letters`.
+- **`GET /ops/topics/stream`:** sends the same list every 5 seconds. `monitoring` reads Kafka and Prometheus once for all open pages, and not at all when nobody watches (`repeat-while-watched.ts`). When Kafka does not answer, nothing is sent and the stream stays open, so the time on the page shows that the numbers are old. Prometheus collects its data every 10 seconds, so message rate and p95 change less often than the lag.
 
-To check: stop `inventory`, create orders and see its lag grow in `/ops/topics`; start it again and the lag returns to zero.
+To check: open `/topics` in the console, stop `inventory`, create orders and see its lag grow without a reload; start it again and the lag returns to zero.
 
 ## Logs of an order (step 11)
 

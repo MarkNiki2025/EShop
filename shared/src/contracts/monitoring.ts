@@ -191,6 +191,10 @@ export const topicSchema = z.object({
 
 export const topicsSchema = z.array(topicSchema);
 
+export const topicStreamSchemas = {
+  "topics.state": topicsSchema,
+};
+
 export const deadLetterSchema = z
   .object({
     position: positionSchema,

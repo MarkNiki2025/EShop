@@ -1,14 +1,23 @@
 "use client";
 
-import type { ServiceState } from "@eshop/shared/contracts";
+import {
+  type ServiceState,
+  serviceStateStreamSchemas,
+} from "@eshop/shared/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { servicesQueryOptions } from "@/entities/service/service.queries";
-import { useServicesStream } from "@/features/services-status/model/useServicesStream";
+import { useLiveQuery } from "@/features/live-query/useLiveQuery";
 import styles from "./ServicesStatus.module.scss";
 
 type StatusView = {
   state: "loading" | "ready" | "partial" | "lost";
   text: string;
+};
+
+const LIVE_SERVICES = {
+  path: "/ops/services/stream",
+  schemas: serviceStateStreamSchemas,
+  queryKey: servicesQueryOptions.queryKey,
 };
 
 const LOST_VIEW: StatusView = {
@@ -38,7 +47,7 @@ function describeServices(services: ServiceState[]): StatusView {
 
 export function ServicesStatus() {
   const { data: services, isError } = useQuery(servicesQueryOptions);
-  const { isLost } = useServicesStream();
+  const { isLost } = useLiveQuery(LIVE_SERVICES);
 
   const getView = (): StatusView => {
     if (isLost || isError) {
