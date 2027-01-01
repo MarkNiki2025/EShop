@@ -32,6 +32,17 @@ class FakeEventSource extends EventTarget {
   }
 }
 
+class FakeDocument extends EventTarget {
+  hidden = false;
+
+  setHidden(hidden: boolean) {
+    this.hidden = hidden;
+    this.dispatchEvent(new Event("visibilitychange"));
+  }
+}
+
+let page: FakeDocument;
+
 function start() {
   const callbacks = {
     onStock: vi.fn(),
@@ -68,6 +79,8 @@ describe("connectEventStream", () => {
     vi.useFakeTimers();
     vi.stubGlobal("EventSource", FakeEventSource);
     FakeEventSource.instances = [];
+    page = new FakeDocument();
+    vi.stubGlobal("document", page);
   });
 
   afterEach(() => {
@@ -133,6 +146,44 @@ describe("connectEventStream", () => {
     await vi.advanceTimersByTimeAsync(60_000);
 
     expect(beforeReconnect).toHaveBeenCalledTimes(1);
+    expect(FakeEventSource.instances).toHaveLength(1);
+  });
+
+  it("frees the connection while the tab is hidden and opens it again", async () => {
+    const { beforeReconnect, onLost } = start();
+    latestSource().open();
+
+    page.setHidden(true);
+    expect(latestSource().readyState).toBe(FakeEventSource.CLOSED);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(FakeEventSource.instances).toHaveLength(1);
+
+    page.setHidden(false);
+    page.setHidden(true);
+    page.setHidden(false);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(FakeEventSource.instances).toHaveLength(2);
+    expect(beforeReconnect).toHaveBeenCalled();
+    expect(onLost).not.toHaveBeenCalled();
+  });
+
+  it("does not retry a failed connection in a hidden tab", async () => {
+    start();
+    latestSource().fail(FakeEventSource.CLOSED);
+
+    page.setHidden(true);
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(FakeEventSource.instances).toHaveLength(1);
+  });
+
+  it("waits for a tab opened in the background to become visible", async () => {
+    page.hidden = true;
+    start();
+    expect(FakeEventSource.instances).toHaveLength(0);
+
+    page.setHidden(false);
+    await vi.advanceTimersByTimeAsync(0);
     expect(FakeEventSource.instances).toHaveLength(1);
   });
 

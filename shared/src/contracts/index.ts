@@ -39,6 +39,7 @@ export {
   type ChaosState,
   type ConsumerGroup,
   calmChaosSettings,
+  changeStreamSchemas,
   chaosRunRequestSchema,
   chaosRunSchema,
   chaosSettingsSchema,
