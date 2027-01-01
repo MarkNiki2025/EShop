@@ -1,11 +1,12 @@
 # EShop
 
-An online shop where every order travels through independent services that talk only through Kafka. The goal is correctness: an order always ends as confirmed or cancelled, even when messages are repeated, arrive late or a service crashes.
+An online shop where every order travels through independent services that exchange order events only through Kafka. The goal is correctness: an order always ends as confirmed or cancelled, even when messages are repeated, arrive late or a service crashes.
 
-- **Storefront** (`localhost:4000`): catalog with live stock, cart, checkout with Stripe test payments, order status without reloading the page.
-- **Operator console** (`localhost:4001`): live event stream, trace and logs of an order, consumer lag, dead letters with replay, and a chaos page that breaks the system on purpose.
+- **Storefront** (`localhost:4000`): catalog with live stock, search, filters and a page for each product, cart, checkout with Stripe test payments, order status without reloading the page.
+- **Operator console** (`localhost:4001`): live events, orders, consumer lag and dead letters with replay, trace and logs of an order, adding products with photos and changing the stock, and a chaos page that breaks the system on purpose.
+- **Online:** [shop.16.192.59.180.nip.io](https://shop.16.192.59.180.nip.io) and [admin.16.192.59.180.nip.io](https://admin.16.192.59.180.nip.io), see [Deployment](#deployment).
 
-**Stack:** Node.js, TypeScript, NestJS, Next.js, Apache Kafka, PostgreSQL, Prisma, Zod, TanStack Query and Table, React Hook Form, SCSS, Prometheus, Loki, Docker Compose, Turborepo.
+**Stack:** Node.js, TypeScript, NestJS, Next.js, Apache Kafka, PostgreSQL, Prisma, Zod, AWS S3, Stripe, Server-Sent Events, TanStack Query and Table, React Hook Form, Recharts, SCSS, Prometheus, Loki, Vitest, Testcontainers, Docker Compose, Kubernetes (k3s), GitHub Actions, Turborepo.
 
 ## Contents
 
@@ -14,6 +15,8 @@ An online shop where every order travels through independent services that talk 
 - [Services and topics](#services-and-topics)
 - [Questions from the brief](#questions-from-the-brief)
 - [Trade-offs](#trade-offs)
+- [Tests](#tests)
+- [Deployment](#deployment)
 - [Not done](#not-done)
 - [Possible improvements](#possible-improvements)
 - [Development](#development)
@@ -35,7 +38,7 @@ Start everything with one command:
 pnpm stack:up
 ```
 
-It builds the images, starts PostgreSQL, Kafka, Prometheus and Loki, creates the topics, applies the migrations and starts all services and both sites. The first build takes several minutes. `pnpm stack:down` stops everything and keeps the data.
+It builds the images, starts PostgreSQL, Kafka, a local S3, Prometheus and Loki, creates the topics, applies the migrations and starts all services and both sites. The first build takes several minutes. `pnpm stack:down` stops everything and keeps the data.
 
 The catalog is empty until the starting products are added:
 
@@ -94,18 +97,18 @@ flowchart LR
   stripe([Stripe]) -->|webhook| payments
 ```
 
-`monitoring` also reads every other topic and every dead letter queue; those arrows are left out.
+`monitoring` also reads every other topic and every dead letter queue; those arrows are left out. Outside the order process it also uses HTTP: it checks the state of every service, and the services except `monitoring` ask it for the chaos settings.
 
 | Service | Responsibility |
 |---|---|
-| `gateway` | the only entrance for both sites: login, request limits, live updates |
+| `gateway` | the only entrance for both sites: login, request limits, live updates, product photos in S3 |
 | `orders` | order status and the rules of the order process |
 | `inventory` | products, stock, reservations |
 | `payments` | Stripe payments and refunds, simulated payments for the chaos scenario |
 | `notifications` | emails |
 | `monitoring` | saves every Kafka message and serves the console |
 
-Each service has its own PostgreSQL database. Every topic has 6 partitions and a `<topic>.dlq` for messages that could not be processed.
+Each service has its own PostgreSQL database. Every topic has 6 partitions and a `<topic>.dlq` with one partition for messages that could not be processed.
 
 | Topic | Messages |
 |---|---|
@@ -169,19 +172,38 @@ Kafka, PostgreSQL, Stripe and the mail server have no common transaction. A cras
 
 More reasons are in the [stage documents](docs/stages).
 
+## Tests
+
+- **Unit tests** cover the rules: the order process, event schemas, retries, chaos, catalog filters. Run `pnpm test`.
+- **Integration tests** start the built services as processes with a real Kafka, PostgreSQL and a local S3 in Docker, and kill some of them on purpose. They check orders, repeated and broken messages, a crash before sending, products and photos, and the live console. One test sends 500 orders with 35% failed payments, 30% duplicates and 20% events out of order. Run `pnpm test:integration`; it needs only Docker and does not touch the data of `pnpm dev`.
+- **GitHub Actions** runs lint, build, types and both kinds of tests on every pull request and on `main`.
+
+What exactly is checked is in [stage 7](docs/stages/stage-7.md).
+
+## Deployment
+
+The shop runs on one AWS EC2 server with k3s, from the manifests in `k8s/`. Traefik gives HTTPS and passes only the two sites, the API and the Stripe webhook.
+
+- [Storefront](https://shop.16.192.59.180.nip.io): anyone can register.
+- [Console](https://admin.16.192.59.180.nip.io): needs an account with the `operator` role.
+
+Images are built and applied by hand. Terraform, network policies and the real client address behind the proxy are not done. How it is set up and what differs from the design: [docs/status.md](docs/status.md) and [stage 8](docs/stages/stage-8.md).
+
 ## Not done
 
 - **Screen recording** of the chaos scenario.
 - **Several instances of one service.** The outbox loop does not lock its rows, so two instances would publish the same events twice and could mix their order.
 - **Bonus items:** OpenTelemetry traces, a schema registry, a Grafana dashboard. Prometheus metrics exist and are shown in the console.
 - **Kafka** is one node without a login, enough for a demo and not for production.
+- **Request limits on the server:** `gateway` does not read the client address from the proxy yet, so all visitors share one limit.
 
 What was checked by hand, what was not and the known problems are in [docs/status.md](docs/status.md).
 
 ## Possible improvements
 
-- **Editing a product:** the operator can add products and change the stock, but not the name, price or picture.
+- **Editing a product:** the operator can add products and change the stock but not edit the name, price, category or picture, and cannot remove a product.
 - **Search on the server:** now the browser filters the full list, which is fine for hundreds of products. With thousands it has to move to `gateway` together with pagination.
+- **Unused photos:** a photo uploaded for a product that was never added stays in S3.
 
 ## Development
 
@@ -217,7 +239,7 @@ frontend/   storefront, console
 integration-tests/  tests of all services with a real Kafka
 shared/     event schemas, Kafka code, common backend and frontend code
 docker/     Compose and infrastructure configs
-k8s/        Kubernetes manifests
+k8s/        Kubernetes manifests of the server
 docs/       plan, current state, one document per stage
 ```
 

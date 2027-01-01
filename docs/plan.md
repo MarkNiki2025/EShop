@@ -37,7 +37,7 @@ Event-driven shop on Kafka (trainee test task). Correctness under duplicates, de
 
 ## Events
 
-Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. One Zod schema per type+version. All are at v1 except `OrderCancelled`, `PaymentRequested` and `ProductChanged`, which are at v2. Unknown version goes to DLQ. Message key: `orderId`, except `products.commands` and `products.events` (`productId`). Event topics are kept without a time limit, so read copies can be rebuilt.
+Envelope: `id, type, version, occurredAt, correlationId, causationId, payload`. One Zod schema per type+version. All are at v1 except `OrderCancelled`, `PaymentRequested`, `CreateProduct` and `ProductChanged`, which are at v2. Unknown version goes to DLQ. Message key: `orderId`, except `products.commands` and `products.events` (`productId`). Event topics are kept without a time limit, so read copies can be rebuilt.
 
 | Topic | Events |
 |---|---|
