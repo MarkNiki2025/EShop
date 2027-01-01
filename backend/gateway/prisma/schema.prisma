@@ -50,6 +50,14 @@ model StockChange {
   @@map("stock_changes")
 }
 
+model ProductPhoto {
+  id        String   @id @db.Uuid
+  content   Bytes
+  createdAt DateTime @default(now())
+
+  @@map("product_photos")
+}
+
 enum UserRole {
   customer
   operator

@@ -5,10 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { QueryError } from "@/components/QueryError/QueryError";
 import { productsQueryOptions } from "@/entities/product/product.queries";
-import {
-  CreateProductForm,
-  type SentProduct,
-} from "@/features/product-management/components/CreateProductForm/CreateProductForm";
+import { CreateProductForm } from "@/features/product-management/components/CreateProductForm/CreateProductForm";
+import type { SentProduct } from "@/features/product-management/model/useCreateProduct";
 import { ProductsTable } from "@/screens/products/components/ProductsTable/ProductsTable";
 import styles from "./ProductsScreen.module.scss";
 

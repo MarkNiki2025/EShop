@@ -15,8 +15,24 @@ console → POST /ops/products → gateway: outbox
 
 - **The answer is `202`**, not `201`: `gateway` accepts the command, `inventory` owns the product. The page asks for the list every 2 seconds and says when the product has appeared.
 - **The `Idempotency-Key` is the id of the new product.** When the answer is lost and the form is sent again, `inventory` finds the same id and adds nothing.
-- **Pictures** are chosen from the files of `gateway` (`productImageUrls`). Uploads would need file storage.
+- **Pictures** are uploaded by the operator or chosen from the files of `gateway` (`productImageUrls`).
 - Only the `operator` role has access (`OperatorGuard`).
+
+## Uploading a photo
+
+```text
+console → POST /ops/products/photos → gateway: check, compress, save
+        ← imageUrl
+console → POST /ops/products with this imageUrl
+```
+
+- **The photo is sent first, in its own request**, when the operator submits the form. Kafka carries only the address of the photo, never its bytes: messages stay small.
+- **Storage:** the table `product_photos` in the database of `gateway`. It needs no new infrastructure and is in the same backup as the rest. Only `ProductPhotosService` knows about it, so another storage changes one file.
+- **Check:** `gateway` opens the file with `sharp` and does not trust its name or type. JPG, PNG and WebP up to 10 MB and 50 megapixels are accepted. SVG is refused, because it can contain scripts.
+- **Compression:** WebP, at most 1200 px on the longer side, turned the right way up. Metadata is removed, including the place where the photo was taken.
+- **Repeats:** the `Idempotency-Key` is the id of the photo, so a repeated upload saves nothing new.
+- `GET /products/photos/:id` is public and cached for a year, because a saved photo never changes. It has no request limit: one catalog page asks for many photos.
+- A product with the address of a photo that was not uploaded gets `400`.
 
 ## Changing the stock
 
@@ -38,12 +54,14 @@ A write-off larger than the known stock gets `400` at once. `rejected` covers th
 
 | Event | Topic | Payload |
 |---|---|---|
-| `CreateProduct` v1 | `products.commands` | `productId, name, category, price, stock, imageUrl` |
+| `CreateProduct` v2 | `products.commands` | `productId, name, category, price, stock, imageUrl` |
 | `ChangeStock` v1 | `products.commands` | `productId, change` |
 | `ProductChanged` v2 | `products.events` | v1 and `category` |
 | `StockChangeRejected` v1 | `products.events` | `productId, change` |
 
 Both topics use `productId` as the key, so the changes of one product stay in order. `ProductChanged` v1 is read as v2 with the category `other`.
+
+`CreateProduct` v1 accepts only ready pictures, v2 also uploaded photos. `inventory` must be updated before `gateway`: an old `inventory` sends v2 to the dead letters.
 
 Categories are a fixed list in `productCategories`. A new one needs a migration in `inventory` and `gateway` and a name in both sites. The seed gives a category to starting products that were saved before categories existed.
 
@@ -57,11 +75,14 @@ All of it runs in the browser in one pure function, `select-products.ts`. The st
 
 ## How to check it
 
-- `integration-tests/src/tests/products.test.ts`: a new product that can be ordered, repeated requests and commands, adding and writing off, a rejected write-off, wrong requests. It goes through `gateway` as the console does.
+- `integration-tests/src/tests/products.test.ts`: a new product that can be ordered, repeated requests and commands, adding and writing off, a rejected write-off, an uploaded photo, wrong photos and requests. It goes through `gateway` as the console does.
 - By hand: open the catalog and the console next to each other, add a product and see it appear without a reload.
 
 ## Limits
 
+- A photo stays in the database when its product was not created after the upload. Nothing deletes such photos.
+- HEIC photos from iPhones are not accepted.
+- Photos make the database grow. With thousands of products they have to move to object storage such as S3.
 - The name, price, category and picture of a product cannot be edited, and a product cannot be removed.
 - With thousands of products the search has to move to the server together with pagination.
 - The category names are translated, product names are not.

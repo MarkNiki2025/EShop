@@ -1,0 +1,44 @@
+@use "@eshop/shared/styles" as *;
+
+.field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-md;
+  align-items: center;
+}
+
+.preview {
+  border-radius: $control-radius;
+  background: $border;
+  object-fit: cover;
+}
+
+.details {
+  display: grid;
+  flex: 1 1 200px;
+  gap: $space-sm;
+  min-width: 0;
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  color: $muted;
+}
+
+.error {
+  color: $danger;
+}

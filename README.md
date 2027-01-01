@@ -177,7 +177,7 @@ What was checked by hand, what was not and the known problems are in [docs/statu
 ## Possible improvements
 
 - **Editing a product:** the operator can add products and change the stock, but not the name, price or picture.
-- **Own pictures:** uploads need file storage, now a picture is chosen from the existing ones.
+- **Object storage for photos:** uploaded photos are in PostgreSQL, which is fine for hundreds of products. With thousands they have to move to S3.
 - **Search on the server:** now the browser filters the full list, which is fine for hundreds of products. With thousands it has to move to `gateway` together with pagination.
 
 ## Development

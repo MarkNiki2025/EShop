@@ -234,6 +234,9 @@ catalogs:
     '@types/express':
       specifier: ^5.0.6
       version: 5.0.6
+    '@types/multer':
+      specifier: ^2.3.0
+      version: 2.3.0
     '@types/node':
       specifier: ^26.6.12
       version: 26.6.12
@@ -330,6 +333,9 @@ catalogs:
     sass:
       specifier: ^1.109.0
       version: 1.109.0
+    sharp:
+      specifier: ^0.35.6
+      version: 0.35.6
     stripe:
       specifier: ^23.4.0
       version: 23.4.0
@@ -422,6 +428,9 @@ importers:
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
+      sharp:
+        specifier: 'catalog:'
+        version: 0.35.6(@types/node@26.6.12)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -432,6 +441,9 @@ importers:
       '@types/express':
         specifier: 'catalog:'
         version: 5.0.6
+      '@types/multer':
+        specifier: 'catalog:'
+        version: 2.3.0
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -2306,6 +2318,9 @@ packages:
 
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
+
+  '@types/multer@2.3.0':
+    resolution: {integrity: sha512-i7STIm9V4K2MPH4ZYMtrZAwNxs3kglk2LgleaTuB9pUXgADBcQYQuYMd7+6xgTIxfoggIkFA/DkkvycdZpIARA==}
 
   '@types/node@18.19.130':
     resolution: {integrity: sha512-GRaXQx6jGfL8sKfaIDD6OupbIHBr9jv7Jnaml9tB7l4v068PAOXqfcujMMo5PhbIs6ggR1XODELqahT2R8v0fg==}
@@ -4584,8 +4599,7 @@ snapshots:
       valibot: 1.4.2(typescript@6.0.3)
       zod: 4.6.7
 
-  '@img/colour@1.1.0':
-    optional: true
+  '@img/colour@1.1.0': {}
 
   '@img/sharp-darwin-arm64@0.35.6':
     optionalDependencies:
@@ -5471,6 +5485,10 @@ snapshots:
   '@types/lodash@4.17.28': {}
 
   '@types/ms@2.1.0': {}
+
+  '@types/multer@2.3.0':
+    dependencies:
+      '@types/express': 5.0.6
 
   '@types/node@18.19.130':
     dependencies:
@@ -7128,7 +7146,6 @@ snapshots:
       '@img/sharp-win32-ia32': 0.35.6
       '@img/sharp-win32-x64': 0.35.6
       '@types/node': 26.6.12
-    optional: true
 
   shebang-command@2.0.0:
     dependencies:

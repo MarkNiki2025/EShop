@@ -3,6 +3,14 @@ import { z } from "zod";
 export const PRODUCT_NAME_MAX_LENGTH = 100;
 export const PRODUCT_PRICE_MAX = 100_000_000;
 export const STOCK_CHANGE_MAX = 100_000;
+export const PRODUCT_PHOTO_MAX_BYTES = 10 * 1024 * 1024;
+export const PRODUCT_PHOTO_FIELD = "photo";
+
+export const productPhotoTypes = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+] as const;
 
 export const productCategories = [
   "computers",
@@ -48,6 +56,18 @@ export const productImageUrls = [
 
 export const productCategorySchema = z.enum(productCategories);
 
+const PRODUCT_PHOTO_FOLDER = "/products/photos/";
+
+export const uploadedPhotoUrlSchema = z
+  .string()
+  .startsWith(PRODUCT_PHOTO_FOLDER)
+  .refine((url) => z.uuid().safeParse(getProductPhotoId(url)).success);
+
+export const productImageUrlSchema = z.union([
+  z.enum(productImageUrls),
+  uploadedPhotoUrlSchema,
+]);
+
 export const priceSchema = z.int().nonnegative();
 
 export const productStateSchema = z.object({
@@ -70,7 +90,11 @@ export const createProductRequestSchema = z.object({
   category: productCategorySchema,
   price: z.int().positive().max(PRODUCT_PRICE_MAX),
   stock: z.int().nonnegative().max(STOCK_CHANGE_MAX),
-  imageUrl: z.enum(productImageUrls).nullable(),
+  imageUrl: productImageUrlSchema.nullable(),
+});
+
+export const uploadProductPhotoResponseSchema = z.object({
+  imageUrl: uploadedPhotoUrlSchema,
 });
 
 export const createProductResponseSchema = z.object({ productId: z.uuid() });
@@ -101,6 +125,17 @@ export type ProductCategory = z.infer<typeof productCategorySchema>;
 export type Product = z.infer<typeof productSchema>;
 export type CreateProductRequest = z.infer<typeof createProductRequestSchema>;
 export type CreateProductResponse = z.infer<typeof createProductResponseSchema>;
+export type UploadProductPhotoResponse = z.infer<
+  typeof uploadProductPhotoResponseSchema
+>;
 export type ChangeStockRequest = z.infer<typeof changeStockRequestSchema>;
 export type StockChangeStatus = z.infer<typeof stockChangeStatusSchema>;
 export type ManagedProduct = z.infer<typeof managedProductSchema>;
+
+export function createProductPhotoUrl(photoId: string): string {
+  return `${PRODUCT_PHOTO_FOLDER}${photoId}`;
+}
+
+export function getProductPhotoId(url: string): string {
+  return url.slice(PRODUCT_PHOTO_FOLDER.length);
+}

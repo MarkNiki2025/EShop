@@ -1,8 +1,10 @@
 import {
   type CreateProductRequest,
   createProductRequestSchema,
+  PRODUCT_PHOTO_MAX_BYTES,
   PRODUCT_PRICE_MAX,
   productImageUrls,
+  productPhotoTypes,
   STOCK_CHANGE_MAX,
 } from "@eshop/shared/contracts";
 import { z } from "zod";
@@ -21,6 +23,11 @@ export const productFormSchema = z.object({
     .min(1 / KOPIYKAS_IN_HRYVNIA)
     .max(PRODUCT_PRICE_MAX / KOPIYKAS_IN_HRYVNIA),
   imageUrl: z.enum([NO_IMAGE, ...productImageUrls]),
+  photo: z
+    .file()
+    .mime([...productPhotoTypes], "Підходять лише JPG, PNG і WebP")
+    .max(PRODUCT_PHOTO_MAX_BYTES, "Фото більше за 10 МБ")
+    .nullable(),
 });
 
 export const stockChangeFormSchema = z.object({
@@ -28,13 +35,16 @@ export const stockChangeFormSchema = z.object({
 });
 
 export type ProductFormValues = z.infer<typeof productFormSchema>;
+type ProductDetails = Omit<ProductFormValues, "photo" | "imageUrl"> & {
+  imageUrl: string;
+};
 export type StockChangeFormValues = z.infer<typeof stockChangeFormSchema>;
 
 export function toCreateProductRequest({
   priceInHryvnias,
   imageUrl,
   ...values
-}: ProductFormValues): CreateProductRequest {
+}: ProductDetails): CreateProductRequest {
   return {
     ...values,
     price: Math.round(priceInHryvnias * KOPIYKAS_IN_HRYVNIA),
