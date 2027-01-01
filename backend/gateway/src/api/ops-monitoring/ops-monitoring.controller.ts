@@ -22,10 +22,13 @@ export class OpsMonitoringController {
   @Get([
     "chaos",
     "dead-letters",
+    "dead-letters/stream",
     "events",
     "events/stream",
     "orders",
+    "orders/stream",
     "orders/:id",
+    "orders/:id/stream",
     "services",
     "services/stream",
     "topics",

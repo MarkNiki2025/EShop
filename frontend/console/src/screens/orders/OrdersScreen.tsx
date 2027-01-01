@@ -2,14 +2,23 @@
 
 import { Button } from "@eshop/shared/frontend";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { LiveStatus } from "@/components/LiveStatus/LiveStatus";
 import { QueryError } from "@/components/QueryError/QueryError";
 import { ordersQueryOptions } from "@/entities/order/order.queries";
+import { useLiveRefresh } from "@/features/live-query/useLiveRefresh";
 import { OrdersTable } from "@/screens/orders/OrdersTable";
 import styles from "./OrdersScreen.module.scss";
 
+const LIVE_ORDERS = {
+  path: "/ops/orders/stream",
+  queryKey: ordersQueryOptions.queryKey,
+};
+
 export function OrdersScreen() {
+  const { isLost } = useLiveRefresh(LIVE_ORDERS);
   const {
     data,
+    dataUpdatedAt,
     error,
     isFetching,
     isFetchingNextPage,
@@ -23,9 +32,7 @@ export function OrdersScreen() {
     <>
       <div className={styles.heading}>
         <h1>Замовлення</h1>
-        <Button variant="soft" disabled={isFetching} onClick={() => refetch()}>
-          Оновити
-        </Button>
+        {data && <LiveStatus isLost={isLost} updatedAt={dataUpdatedAt} />}
       </div>
       {error && (
         <QueryError error={error} isRetrying={isFetching} onRetry={refetch} />
@@ -36,7 +43,7 @@ export function OrdersScreen() {
       {hasNextPage && (
         <Button
           variant="soft"
-          disabled={isFetching}
+          disabled={isFetchingNextPage}
           onClick={() => fetchNextPage()}
         >
           {isFetchingNextPage ? "Завантажуємо…" : "Показати старіші"}

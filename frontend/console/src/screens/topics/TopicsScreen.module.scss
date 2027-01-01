@@ -13,18 +13,6 @@
   }
 }
 
-.state {
-  margin: 0;
-
-  &[data-state="live"] {
-    color: $success;
-  }
-
-  &[data-state="lost"] {
-    color: $danger;
-  }
-}
-
 .viewport {
   overflow-x: auto;
   border: 1px solid $border;

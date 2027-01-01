@@ -4,10 +4,16 @@ import type {
   OrderSummariesPage,
   OrderTrace,
 } from "@eshop/shared/contracts";
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, type MessageEvent } from "@nestjs/common";
+import { debounceTime, filter, map, merge, type Observable } from "rxjs";
+import { signalChanges } from "@/common/live-stream.js";
 import { PAGE_SIZE, toNewestFirstPage } from "@/common/pagination.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
-import { toKafkaMessage } from "@/internal/kafka-messages/kafka-message.domain.js";
+import {
+  readOrderId,
+  toKafkaMessage,
+} from "@/internal/kafka-messages/kafka-message.domain.js";
+import { KafkaMessagesService } from "@/internal/kafka-messages/kafka-messages.service.js";
 import { LokiService } from "@/internal/loki/loki.service.js";
 import {
   buildOrderLogsQuery,
@@ -18,6 +24,8 @@ import {
 } from "./order-logs.domain.js";
 import { summarizeOrder } from "./orders.domain.js";
 
+const LOGS_DELAY_MS = 5_000;
+
 @Injectable()
 export class OrdersService {
   private readonly logger = new Logger(OrdersService.name);
@@ -25,7 +33,23 @@ export class OrdersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly loki: LokiService,
+    private readonly messages: KafkaMessagesService,
   ) {}
+
+  watchList(): Observable<MessageEvent> {
+    return signalChanges(
+      this.watchOrderIds().pipe(filter((orderId) => orderId !== null)),
+    );
+  }
+
+  watchOrder(orderId: string): Observable<MessageEvent> {
+    const changes = this.watchOrderIds().pipe(
+      filter((changedId) => changedId === orderId),
+    );
+    return signalChanges(
+      merge(changes, changes.pipe(debounceTime(LOGS_DELAY_MS))),
+    );
+  }
 
   async getPage(before: number | undefined): Promise<OrderSummariesPage> {
     const { rows: orderIds, hasMore } = toNewestFirstPage(
@@ -56,6 +80,14 @@ export class OrdersService {
       handlings: listEventHandlings(records),
       logs: records.map(toLogLine),
     };
+  }
+
+  private watchOrderIds(): Observable<string | null> {
+    return this.messages
+      .watchSaved()
+      .pipe(
+        map(({ event }) => readOrderId(event?.payload)?.toLowerCase() ?? null),
+      );
   }
 
   private async fetchLogRecordsOrEmpty(

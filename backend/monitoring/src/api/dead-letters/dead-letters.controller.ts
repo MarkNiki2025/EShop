@@ -5,9 +5,12 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  type MessageEvent,
   Post,
   Query,
+  Sse,
 } from "@nestjs/common";
+import type { Observable } from "rxjs";
 import { DeadLettersService } from "./dead-letters.service.js";
 import { DeadLetterSelectionDto } from "./dto/dead-letter-selection.dto.js";
 import { DeadLettersQueryDto } from "./dto/dead-letters-query.dto.js";
@@ -15,6 +18,11 @@ import { DeadLettersQueryDto } from "./dto/dead-letters-query.dto.js";
 @Controller("dead-letters")
 export class DeadLettersController {
   constructor(private readonly deadLetters: DeadLettersService) {}
+
+  @Sse("stream")
+  watch(): Observable<MessageEvent> {
+    return this.deadLetters.watch();
+  }
 
   @Get()
   async getPage(

@@ -3,16 +3,25 @@
 import { Button } from "@eshop/shared/frontend";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { LiveStatus } from "@/components/LiveStatus/LiveStatus";
 import { QueryError } from "@/components/QueryError/QueryError";
 import { deadLettersQueryOptions } from "@/entities/dead-letter/dead-letter.queries";
 import { DeadLetterActions } from "@/features/dead-letter-actions/components/DeadLetterActions/DeadLetterActions";
+import { useLiveRefresh } from "@/features/live-query/useLiveRefresh";
 import { DeadLettersTable } from "@/screens/dead-letters/components/DeadLettersTable/DeadLettersTable";
 import styles from "./DeadLettersScreen.module.scss";
 
+const LIVE_DEAD_LETTERS = {
+  path: "/ops/dead-letters/stream",
+  queryKey: deadLettersQueryOptions.queryKey,
+};
+
 export function DeadLettersScreen() {
+  const { isLost } = useLiveRefresh(LIVE_DEAD_LETTERS);
   const [checked, setChecked] = useState<number[]>([]);
   const {
     data,
+    dataUpdatedAt,
     error,
     isFetching,
     isFetchingNextPage,
@@ -32,9 +41,7 @@ export function DeadLettersScreen() {
     <>
       <div className={styles.heading}>
         <h1>Зламані повідомлення</h1>
-        <Button variant="soft" disabled={isFetching} onClick={() => refetch()}>
-          Оновити
-        </Button>
+        {data && <LiveStatus isLost={isLost} updatedAt={dataUpdatedAt} />}
       </div>
       {error && (
         <QueryError error={error} isRetrying={isFetching} onRetry={refetch} />
@@ -59,7 +66,7 @@ export function DeadLettersScreen() {
       {hasNextPage && (
         <Button
           variant="soft"
-          disabled={isFetching}
+          disabled={isFetchingNextPage}
           onClick={() => fetchNextPage()}
         >
           {isFetchingNextPage ? "Завантажуємо…" : "Показати старіші"}

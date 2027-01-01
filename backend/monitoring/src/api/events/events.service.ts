@@ -4,14 +4,13 @@ import type {
   PageCursor,
 } from "@eshop/shared/contracts";
 import { Injectable, type MessageEvent } from "@nestjs/common";
-import { filter, interval, map, merge, type Observable, takeUntil } from "rxjs";
+import { filter, map, type Observable } from "rxjs";
+import { keepAlive } from "@/common/live-stream.js";
 import { toNewestFirstPage } from "@/common/pagination.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import { toKafkaMessage } from "@/internal/kafka-messages/kafka-message.domain.js";
 import { KafkaMessagesService } from "@/internal/kafka-messages/kafka-messages.service.js";
 import { buildPageQuery, matchesFilters } from "./events.domain.js";
-
-const HEARTBEAT_MS = 25_000;
 
 @Injectable()
 export class EventsService {
@@ -25,12 +24,7 @@ export class EventsService {
       filter((message) => matchesFilters(message, filters)),
       map((message) => ({ type: "kafka.message", data: message })),
     );
-    const heartbeat = interval(HEARTBEAT_MS).pipe(
-      map(() => ({ comment: "heartbeat" })),
-    );
-    return merge(matching, heartbeat).pipe(
-      takeUntil(this.messages.watchStop()),
-    );
+    return keepAlive(matching);
   }
 
   async getPage(
