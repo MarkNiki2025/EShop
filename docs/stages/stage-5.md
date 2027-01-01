@@ -11,6 +11,7 @@ A customer has to see real stock, order without a double charge and watch the or
 | Route | Shows |
 |---|---|
 | `/` | catalog: in stock, few left (5 or fewer), sold out |
+| `/products/[id]` | one product: large photo, category, price, live stock, "add to cart", up to 4 products of the same category; an unknown id shows a link to the catalog |
 | `/cart` | items, quantities, total |
 | `/login`, `/register` | sign-in, contact data for delivery |
 | `/checkout` | form filled from the profile; needs sign-in |

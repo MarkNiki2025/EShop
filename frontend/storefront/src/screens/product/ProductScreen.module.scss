@@ -1,0 +1,14 @@
+@use "@eshop/shared/styles" as *;
+
+.page {
+  @include page;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: $space-md;
+}
+
+.similar {
+  @include product-grid;
+}

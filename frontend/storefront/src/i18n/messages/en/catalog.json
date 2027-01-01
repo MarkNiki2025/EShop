@@ -8,6 +8,8 @@
   },
   "found": "{count, plural, one {# product found} other {# products found}}",
   "nothingFound": "Nothing matches. Change the search or reset the filters.",
+  "notFound": "There is no such product",
+  "similar": "Similar products",
   "categories": {
     "computers": "Computers",
     "peripherals": "Peripherals",

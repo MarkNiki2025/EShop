@@ -3,6 +3,7 @@
 .card {
   @include card;
 
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -15,6 +16,7 @@
   padding: $space-md;
 
   button {
+    position: relative;
     margin-top: auto;
     padding-inline: $space-sm;
   }
@@ -28,6 +30,32 @@
 .name {
   font-size: 1rem;
   font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: $card-radius;
+    content: "";
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid $primary;
+      outline-offset: -2px;
+    }
+  }
 }
 
 .price {

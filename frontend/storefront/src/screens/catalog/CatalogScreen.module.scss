@@ -5,16 +5,7 @@
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: $space-md;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  @include tablet {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  }
+  @include product-grid;
 }
 
 .count {
