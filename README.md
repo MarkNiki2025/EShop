@@ -165,8 +165,6 @@ More reasons are in the [stage documents](docs/stages).
 
 ## Not done
 
-- **Integration tests with a real Kafka.** All automated tests are unit tests. Behaviour with a real Kafka was checked by hand.
-- **An automated test of 500 orders.** The scenario is started from the console. By hand it passed twice with failed payments, duplicates, wrong order and killed services: every order finished and no invariant was violated.
 - **Screen recording** of the chaos scenario.
 - **Several instances of one service.** The outbox loop does not lock its rows, so two instances would publish the same events twice and could mix their order.
 - **Bonus items:** OpenTelemetry traces, a schema registry, a Grafana dashboard. Prometheus metrics exist and are shown in the console.
@@ -210,12 +208,14 @@ In this mode the Stripe keys go into `backend/payments/.env`, and the operator r
 | `pnpm lint` | lint and formatting |
 | `pnpm typecheck` | types in every package |
 | `pnpm test` | unit tests |
+| `pnpm test:integration` | tests with a real Kafka and PostgreSQL in Docker, including 500 orders with failures; takes a few minutes |
 | `pnpm build` | build of every package |
 | `pnpm infra:down` | stops the infrastructure, keeps the data |
 
 ```
 backend/    gateway, orders, inventory, payments, notifications, monitoring
 frontend/   storefront, console
+integration-tests/  tests of all services with a real Kafka
 shared/     event schemas, Kafka code, common backend and frontend code
 docker/     Compose and infrastructure configs
 k8s/        Kubernetes manifests

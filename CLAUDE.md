@@ -9,6 +9,7 @@ Before working read `docs/status.md` (what is done, what is next, known problems
 - `backend/<service>`: gateway, orders, inventory, payments, notifications, monitoring
 - `frontend/storefront` (port 4000), `frontend/console` (port 4001)
 - `shared/`: one package `@eshop/shared`. Each topic is a folder in `shared/src` with its own import path: `@eshop/shared/contracts` (event envelope, Zod schemas), `@eshop/shared/backend-infra` (logs, `/health`, `/metrics`, API errors, env parsing, app start for every backend service), `@eshop/shared/kafka` (`KafkaModule`, `@OnEvent`, `createEvent`, `EventPublisher`, `ChaosModule`). `@eshop/shared/frontend` (HTTP client with token refresh, query client, SSE connection, form controls) is only for the two Next.js apps. The frontend never imports `backend-infra` or `kafka`. SCSS sizes, breakpoints, color names and mixins: `shared/src/styles`
+- `integration-tests/`: tests of all services together with a real Kafka and PostgreSQL. They start the built services as processes and never import their code
 - `docker/`: Compose and infrastructure configs
 - `docs/`: architecture (`plan.md`), current state (`status.md`), one document per stage (`stages/`). In English
 
@@ -118,6 +119,7 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 - `pnpm stack:up`: builds and starts the whole project in Docker, no `pnpm dev` needed (stop `pnpm dev` first, the ports are the same); `pnpm stack:down` stops it and keeps the data
 - `pnpm dev`: starts all services and both frontend apps. One service only: `pnpm exec turbo run dev --filter=@eshop/orders`
 - `pnpm build`, `pnpm typecheck`, `pnpm test`: run in every package through Turborepo
+- `pnpm test:integration`: starts its own Kafka and PostgreSQL in Docker and runs the integration tests, including 500 orders with failures; takes a few minutes
 - `pnpm db:migrate`: applies the existing migrations of every service; run it before the services start
 - `pnpm --filter @eshop/orders migrate:dev --name <name>`: creates and applies a migration after a change in `prisma/schema.prisma`
 - `pnpm --filter @eshop/inventory seed`: adds the starting products and their `ProductChanged` events; needs a build, safe to run twice

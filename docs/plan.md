@@ -63,5 +63,5 @@ Happy path: CreateOrder, OrderCreated, StockReserved, PaymentRequested, PaymentL
 4. Reliability: retries, DLQ, 2 min payment timeout, returned stock and money: see [stage-4.md](stages/stage-4.md)
 5. Storefront: see [stage-5.md](stages/stage-5.md)
 6. Console + monitoring + Prometheus/Loki: see [stage-6.md](stages/stage-6.md)
-7. Tests (real Kafka, 500-order chaos test) and README
+7. Tests with a real Kafka, 500-order chaos test, GitHub Actions: see [stage-7.md](stages/stage-7.md)
 8. Kubernetes (k3s) on AWS EC2, then Terraform: see [stage-8.md](stages/stage-8.md)
