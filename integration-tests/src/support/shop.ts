@@ -48,6 +48,7 @@ export class Shop {
     const infrastructure = {
       kafkaBroker: inject("kafkaBroker"),
       postgresPort: inject("postgresPort"),
+      s3Port: inject("s3Port"),
     };
     const kafka = createKafka(infrastructure.kafkaBroker);
     const shop = new Shop(

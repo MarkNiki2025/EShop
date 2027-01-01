@@ -21,18 +21,32 @@ console → POST /ops/products → gateway: outbox
 ## Uploading a photo
 
 ```text
-console → POST /ops/products/photos → gateway: check, compress, save
+console → POST /ops/products/photos → gateway: check, compress, save in S3
         ← imageUrl
 console → POST /ops/products with this imageUrl
 ```
 
 - **The photo is sent first, in its own request**, when the operator submits the form. Kafka carries only the address of the photo, never its bytes: messages stay small.
-- **Storage:** the table `product_photos` in the database of `gateway`. It needs no new infrastructure and is in the same backup as the rest. Only `ProductPhotosService` knows about it, so another storage changes one file.
+- **Storage:** a private AWS S3 bucket, one object per photo: `product-photos/<id>.webp`. The database stays small, and S3 keeps several copies of every object. `S3Service` is the only code that talks to S3.
+- **The bucket is private and `gateway` serves the photos.** The address of a photo does not depend on the storage, so products saved in `inventory`, events and both sites know nothing about S3. The price is that the bytes pass through `gateway`; browsers ask for each photo once a year.
 - **Check:** `gateway` opens the file with `sharp` and does not trust its name or type. JPG, PNG and WebP up to 10 MB and 50 megapixels are accepted. SVG is refused, because it can contain scripts.
 - **Compression:** WebP, at most 1200 px on the longer side, turned the right way up. Metadata is removed, including the place where the photo was taken.
-- **Repeats:** the `Idempotency-Key` is the id of the photo, so a repeated upload saves nothing new.
+- **Repeats:** the `Idempotency-Key` is the id of the photo, so a repeated upload saves nothing new: the object is written with `If-None-Match: *`, and S3 refuses to replace an existing one.
 - `GET /products/photos/:id` is public and cached for a year, because a saved photo never changes. It has no request limit: one catalog page asks for many photos.
 - A product with the address of a photo that was not uploaded gets `400`.
+- **S3 does not answer:** an upload, a product with an uploaded photo and the photo itself get `500`; ready pictures, the catalog and orders keep working. `/ready` does not check S3 for this reason.
+
+### S3 settings
+
+| Variable | Value |
+|---|---|
+| `S3_BUCKET`, `AWS_REGION` | the bucket and its region; use the region of the server |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | key of an IAM user that can use only this bucket |
+| `S3_ENDPOINT` | address of a local replacement for S3; empty or absent for AWS |
+
+Development, Compose and the integration tests use [S3Mock](https://github.com/adobe/s3mock) in Docker, so the project starts without an AWS account. The code is the same, only the address differs. To use AWS, set the first four variables to real values and empty `S3_ENDPOINT`. On the server the first four are in the Kubernetes secret `s3-secret`.
+
+The IAM user needs `s3:GetObject` and `s3:PutObject` on `arn:aws:s3:::<bucket>/*` and `s3:ListBucket` on `arn:aws:s3:::<bucket>`. Without `ListBucket` S3 answers `403` instead of `404` for a missing photo, and `gateway` cannot tell it from a wrong key.
 
 ## Changing the stock
 
@@ -80,9 +94,10 @@ All of it runs in the browser in one pure function, `select-products.ts`. The st
 
 ## Limits
 
-- A photo stays in the database when its product was not created after the upload. Nothing deletes such photos.
+- A photo stays in S3 when its product was not created after the upload. Nothing deletes such photos.
 - HEIC photos from iPhones are not accepted.
-- Photos make the database grow. With thousands of products they have to move to object storage such as S3.
+- There is no CDN: the first view of a photo in each browser goes through `gateway` to S3.
+- S3Mock does not check keys or permissions, so a wrong IAM policy is seen only with the real bucket.
 - The name, price, category and picture of a product cannot be edited, and a product cannot be removed.
 - With thousands of products the search has to move to the server together with pagination.
 - The category names are translated, product names are not.

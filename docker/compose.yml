@@ -82,6 +82,23 @@ services:
       kafka:
         condition: service_healthy
 
+  s3:
+    image: adobe/s3mock:5.2.3
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: eshop-photos
+      COM_ADOBE_TESTING_S3MOCK_STORE_ROOT: /s3mockroot
+      COM_ADOBE_TESTING_S3MOCK_STORE_RETAIN_FILES_ON_EXIT: "true"
+    ports:
+      - "127.0.0.1:9000:9090"
+    volumes:
+      - s3-data:/s3mockroot
+    healthcheck:
+      test:
+        ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9090/favicon.ico"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
   prometheus-local:
     <<: *prometheus
     profiles: [local]
@@ -192,11 +209,18 @@ services:
       CONSOLE_URL: ${CONSOLE_URL:-http://localhost:4001}
       MONITORING_URL: http://monitoring:3005
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-local_development_only_change_me_0123456789}
+      S3_BUCKET: ${S3_BUCKET:-eshop-photos}
+      AWS_REGION: ${AWS_REGION:-eu-north-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-local}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-local}
+      S3_ENDPOINT: ${S3_ENDPOINT-http://s3:9090}
     ports:
       - "127.0.0.1:3000:3000"
     volumes:
       - gateway-photos:/app/photos
     depends_on:
+      s3:
+        condition: service_healthy
       gateway-migrate:
         condition: service_completed_successfully
       kafka-topics:
@@ -380,6 +404,7 @@ volumes:
   prometheus-data:
   loki-data:
   gateway-photos:
+  s3-data:
 
 networks:
   docker-control:

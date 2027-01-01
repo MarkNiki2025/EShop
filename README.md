@@ -58,6 +58,10 @@ Checkout needs your own Stripe **test** keys. Without them the shop opens, but a
 
 Emails are only logged until `SMTP_USER` and `SMTP_PASS` are set.
 
+### Product photos
+
+Uploaded photos are kept in S3. By default it is a local replacement in Docker, so no AWS account is needed. To use a real bucket, set `S3_BUCKET`, `AWS_REGION`, `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in `docker/.env` and leave `S3_ENDPOINT=` empty. The needed permissions are in [stage 9](docs/stages/stage-9.md).
+
 ## Test data
 
 - **Products:** the seed adds 28 products with different stock, including one that is sold out and one with a single unit left. It is safe to run twice.
@@ -177,7 +181,6 @@ What was checked by hand, what was not and the known problems are in [docs/statu
 ## Possible improvements
 
 - **Editing a product:** the operator can add products and change the stock, but not the name, price or picture.
-- **Object storage for photos:** uploaded photos are in PostgreSQL, which is fine for hundreds of products. With thousands they have to move to S3.
 - **Search on the server:** now the browser filters the full list, which is fine for hundreds of products. With thousands it has to move to `gateway` together with pagination.
 
 ## Development
@@ -204,7 +207,7 @@ In this mode the Stripe keys go into `backend/payments/.env`, and the operator r
 | `pnpm lint` | lint and formatting |
 | `pnpm typecheck` | types in every package |
 | `pnpm test` | unit tests |
-| `pnpm test:integration` | tests with a real Kafka and PostgreSQL in Docker, including 500 orders with failures; takes a few minutes |
+| `pnpm test:integration` | tests with a real Kafka, PostgreSQL and a local S3 in Docker, including 500 orders with failures; takes a few minutes |
 | `pnpm build` | build of every package |
 | `pnpm infra:down` | stops the infrastructure, keeps the data |
 

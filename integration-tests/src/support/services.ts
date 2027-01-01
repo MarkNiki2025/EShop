@@ -15,11 +15,13 @@ const logsFolder = resolve(packageRoot, "logs");
 const START_TIMEOUT_MS = 60_000;
 const UNUSED_URL = "http://localhost:9";
 
+export const PHOTOS_BUCKET = "integration-tests-photos";
 export const STRIPE_WEBHOOK_SECRET = "whsec_integration_tests";
 
 export interface Infrastructure {
   kafkaBroker: string;
   postgresPort: number;
+  s3Port: number;
 }
 
 export class Services {
@@ -98,7 +100,7 @@ export class Services {
   }
 
   private createEnvironment(name: ServiceName): Record<string, string> {
-    const { kafkaBroker, postgresPort } = this.infrastructure;
+    const { kafkaBroker, postgresPort, s3Port } = this.infrastructure;
     return {
       PORT: String(this.ports[name]),
       DATABASE_URL: createDatabaseUrl(name, postgresPort),
@@ -117,6 +119,11 @@ export class Services {
       STOREFRONT_URL: "http://localhost:4000",
       CONSOLE_URL: "http://localhost:4001",
       JWT_ACCESS_SECRET: "integration-tests-secret-32-characters",
+      S3_BUCKET: PHOTOS_BUCKET,
+      AWS_REGION: "eu-north-1",
+      AWS_ACCESS_KEY_ID: "integration-tests",
+      AWS_SECRET_ACCESS_KEY: "integration-tests",
+      S3_ENDPOINT: `http://localhost:${s3Port}`,
       SHOP_EMAIL: "shop@scenario.invalid",
     };
   }

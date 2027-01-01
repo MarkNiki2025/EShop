@@ -8,7 +8,7 @@ Services need Kafka and their own databases, the same on every computer, and the
 
 `docker/compose.yml` has two modes:
 
-- `pnpm infra:up`: only PostgreSQL, Kafka, Prometheus and topic creation. Services run on the host with `pnpm dev`.
+- `pnpm infra:up`: only PostgreSQL, Kafka, S3Mock (local S3 for product photos), Prometheus, Loki and topic creation. Services run on the host with `pnpm dev`.
 - `pnpm stack:up`: everything. The rest of the containers have `profiles: [full]`. Order: healthy PostgreSQL and Kafka, then topics and migrations, then services.
 
 **PostgreSQL:** one container, a database and a user per service, created by `docker/postgres/create-service-databases.sh`. A user can open only its own database. Users have `CREATEDB`, because `prisma migrate dev` needs a temporary database.
