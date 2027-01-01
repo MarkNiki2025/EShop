@@ -37,11 +37,13 @@
     "prisma": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",
+    "sharp": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@types/cookie-parser": "catalog:",
     "@types/express": "catalog:",
+    "@types/multer": "catalog:",
     "@types/node": "catalog:",
     "concurrently": "catalog:",
     "tsc-alias": "catalog:",

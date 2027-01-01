@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { CreateProductRequest } from "@eshop/shared/contracts";
+import {
+  type CreateProductRequest,
+  PRODUCT_PHOTO_MAX_BYTES,
+  uploadProductPhotoResponseSchema,
+} from "@eshop/shared/contracts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Operator } from "@/support/operator.js";
 import { Shop } from "@/support/shop.js";
@@ -124,5 +128,56 @@ describe("product management", () => {
     ]);
 
     expect(responses.map(({ status }) => status)).toEqual([400, 400, 404, 400]);
+  });
+
+  it("adds a product with an uploaded photo", async () => {
+    const gatewayUrl = shop.services.getUrl("gateway");
+    const source = await fetch(`${gatewayUrl}/photos/keyboard.jpg`);
+    const content = await source.arrayBuffer();
+    const key = randomUUID();
+    const uploads = [
+      await operator.uploadPhoto(content, key),
+      await operator.uploadPhoto(content, key),
+    ];
+    expect(uploads.map(({ status }) => status)).toEqual([201, 201]);
+    const { imageUrl } = uploadProductPhotoResponseSchema.parse(
+      await uploads[0]?.json(),
+    );
+
+    const productId = await operator.createProduct({ ...newProduct, imageUrl });
+    expect(await operator.waitForProduct(productId)).toMatchObject({
+      imageUrl,
+    });
+    const photo = await fetch(`${gatewayUrl}${imageUrl}`);
+    expect(photo.status).toBe(200);
+    expect(photo.headers.get("content-type")).toBe("image/webp");
+    expect(photo.headers.get("cache-control")).toContain("immutable");
+    expect((await photo.arrayBuffer()).byteLength).toBeGreaterThan(0);
+  });
+
+  it("refuses wrong photos", async () => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>';
+    const responses = [
+      await operator.uploadPhoto("not a photo"),
+      await operator.uploadPhoto(svg),
+      await operator.uploadPhoto(new Uint8Array(PRODUCT_PHOTO_MAX_BYTES + 1)),
+      await operator.requestProduct(
+        { ...newProduct, imageUrl: `/products/photos/${randomUUID()}` },
+        randomUUID(),
+      ),
+    ];
+
+    expect(responses.map(({ status }) => status)).toEqual([400, 400, 413, 400]);
+  });
+
+  it("does not let browsers cache a missing photo", async () => {
+    const gatewayUrl = shop.services.getUrl("gateway");
+    const missing = await fetch(
+      `${gatewayUrl}/products/photos/${randomUUID()}`,
+    );
+
+    expect(missing.status).toBe(404);
+    expect(missing.headers.get("cache-control")).toBeNull();
   });
 });

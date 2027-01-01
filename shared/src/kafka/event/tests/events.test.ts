@@ -131,6 +131,38 @@ describe("PaymentRequested versions", () => {
   });
 });
 
+describe("CreateProduct versions", () => {
+  const command = createEvent(
+    "CreateProduct",
+    {
+      productId: randomUUID(),
+      name: "Keyboard",
+      category: "peripherals",
+      price: 100,
+      stock: 1,
+      imageUrl: `/products/photos/${randomUUID()}`,
+    },
+    { correlationId: "test" },
+  );
+
+  it("reads an uploaded photo in version 2", () => {
+    expect(parseEvent(command)).toEqual(command);
+  });
+
+  it("reads version 1 as version 2", () => {
+    const payload = { ...command.payload, imageUrl: "/photos/keyboard.jpg" };
+    const old = { ...command, version: 1, payload };
+    expect(parseMessage(Buffer.from(JSON.stringify(old)))).toMatchObject({
+      version: 2,
+      payload,
+    });
+  });
+
+  it("does not accept an uploaded photo in version 1", () => {
+    expect(() => parseEvent({ ...command, version: 1 })).toThrow();
+  });
+});
+
 describe("ProductChanged versions", () => {
   it("reads version 1 as a product without a known category", () => {
     const { payload, ...envelope } = createEvent(

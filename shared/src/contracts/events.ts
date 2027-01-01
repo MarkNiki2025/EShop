@@ -9,6 +9,7 @@ import {
 import {
   createProductRequestSchema,
   priceSchema,
+  productImageUrls,
   productStateSchema,
   stockChangeSchema,
 } from "@/contracts/product.js";
@@ -72,7 +73,13 @@ export const eventSchemas = {
     }),
   },
   EmailSent: { 1: z.object({ orderId, kind: emailKindSchema }) },
-  CreateProduct: { 1: createProductRequestSchema.extend({ productId }) },
+  CreateProduct: {
+    1: createProductRequestSchema.extend({
+      productId,
+      imageUrl: z.enum(productImageUrls).nullable(),
+    }),
+    2: createProductRequestSchema.extend({ productId }),
+  },
   ChangeStock: { 1: z.object({ productId, change: stockChangeSchema }) },
   ProductChanged: {
     1: productStateSchema.omit({ category: true }),
@@ -100,7 +107,7 @@ export const currentVersions = {
   PaymentRefunded: 1,
   CancelPayment: 1,
   EmailSent: 1,
-  CreateProduct: 1,
+  CreateProduct: 2,
   ChangeStock: 1,
   ProductChanged: 2,
   StockChangeRejected: 1,

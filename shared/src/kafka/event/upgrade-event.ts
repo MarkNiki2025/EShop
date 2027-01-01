@@ -17,6 +17,9 @@ const payloadUpgrades: Partial<
   PaymentRequested: {
     1: (payload) => ({ ...payload, isSimulated: false }),
   },
+  CreateProduct: {
+    1: (payload) => payload,
+  },
   ProductChanged: {
     1: (payload) => ({ ...payload, category: "other" }),
   },

@@ -6,21 +6,20 @@ import {
 } from "@eshop/shared/contracts";
 import { Button, Form, SelectField, TextField } from "@eshop/shared/frontend";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
-import { createProduct } from "@/entities/product/product.api";
+import { useController, useForm } from "react-hook-form";
 import { CATEGORY_NAMES } from "@/entities/product/product-names";
 import { ImagePicker } from "@/features/product-management/components/ImagePicker/ImagePicker";
+import { PhotoField } from "@/features/product-management/components/PhotoField/PhotoField";
 import {
   type ProductFormValues,
   productFormSchema,
-  toCreateProductRequest,
 } from "@/features/product-management/model/product-form";
-import { useRequestKey } from "@/features/product-management/model/useRequestKey";
+import {
+  type SentProduct,
+  useCreateProduct,
+} from "@/features/product-management/model/useCreateProduct";
 import { getErrorMessage } from "@/shared/api/error-message";
 import styles from "./CreateProductForm.module.scss";
-
-export type SentProduct = { id: string; name: string };
 
 type CreateProductFormProps = {
   onSent: (product: SentProduct) => void;
@@ -28,25 +27,26 @@ type CreateProductFormProps = {
 };
 
 export function CreateProductForm({ onSent, onClose }: CreateProductFormProps) {
-  const { getKey } = useRequestKey();
-  const { mutateAsync: create, error } = useMutation({
-    mutationFn: createProduct,
-  });
+  const { mutateAsync: createProduct, error } = useCreateProduct();
   const {
+    control,
     register,
     handleSubmit,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
-    defaultValues: { name: "", category: "other", imageUrl: "" },
+    defaultValues: { name: "", category: "other", imageUrl: "", photo: null },
   });
+  const { field: photoField } = useController({ control, name: "photo" });
+
+  const changePhoto = (photo: File | null): void => {
+    photoField.onChange(photo);
+    void trigger("photo");
+  };
 
   const submit = async (values: ProductFormValues): Promise<void> => {
-    const request = toCreateProductRequest(values);
-    await create({ request, idempotencyKey: getKey(request) }).then(
-      ({ productId }) => onSent({ id: productId, name: request.name }),
-      () => undefined,
-    );
+    await createProduct(values).then(onSent, () => undefined);
   };
 
   return (
@@ -89,7 +89,12 @@ export function CreateProductForm({ onSent, onClose }: CreateProductFormProps) {
             {...register("stock", { valueAsNumber: true })}
           />
         </div>
-        <ImagePicker {...register("imageUrl")} />
+        <PhotoField
+          photo={photoField.value}
+          error={errors.photo?.message}
+          onChange={changePhoto}
+        />
+        {!photoField.value && <ImagePicker {...register("imageUrl")} />}
         <div className={styles.actions}>
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Надсилаємо…" : "Додати товар"}

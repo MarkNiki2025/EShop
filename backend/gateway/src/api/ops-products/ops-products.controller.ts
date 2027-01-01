@@ -1,6 +1,9 @@
-import type {
-  CreateProductResponse,
-  ManagedProduct,
+import {
+  type CreateProductResponse,
+  type ManagedProduct,
+  PRODUCT_PHOTO_FIELD,
+  PRODUCT_PHOTO_MAX_BYTES,
+  type UploadProductPhotoResponse,
 } from "@eshop/shared/contracts";
 import {
   Body,
@@ -9,10 +12,14 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseFilePipe,
   ParseUUIDPipe,
   Post,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import { SkipThrottle } from "@nestjs/throttler";
 import { IdempotencyKey } from "@/common/decorators/idempotency-key.decorator.js";
 import {
@@ -44,6 +51,19 @@ export class OpsProductsController {
   ): Promise<CreateProductResponse> {
     await this.products.createProduct({ productId, correlationId, request });
     return { productId };
+  }
+
+  @Post("photos")
+  @UseInterceptors(
+    FileInterceptor(PRODUCT_PHOTO_FIELD, {
+      limits: { fileSize: PRODUCT_PHOTO_MAX_BYTES, files: 1 },
+    }),
+  )
+  async uploadPhoto(
+    @IdempotencyKey(ParseUUIDPipe) photoId: string,
+    @UploadedFile(new ParseFilePipe()) { buffer }: Express.Multer.File,
+  ): Promise<UploadProductPhotoResponse> {
+    return this.products.uploadPhoto(photoId, buffer);
   }
 
   @Post(":id/stock-changes")

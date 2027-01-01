@@ -6,6 +6,7 @@ import {
   IDEMPOTENCY_KEY_HEADER,
   type ManagedProduct,
   managedProductsSchema,
+  PRODUCT_PHOTO_FIELD,
 } from "@eshop/shared/contracts";
 import type { Shop } from "./shop.js";
 import { waitUntil } from "./wait-until.js";
@@ -77,6 +78,22 @@ export class Operator {
       path: "/ops/products",
       body: request,
       headers: { [IDEMPOTENCY_KEY_HEADER]: idempotencyKey },
+    });
+  }
+
+  async uploadPhoto(
+    content: BlobPart,
+    idempotencyKey: string = randomUUID(),
+  ): Promise<Response> {
+    const body = new FormData();
+    body.append(PRODUCT_PHOTO_FIELD, new Blob([content]), "photo");
+    return fetch(`${this.gatewayUrl}/ops/products/photos`, {
+      method: "POST",
+      headers: {
+        cookie: this.cookies,
+        [IDEMPOTENCY_KEY_HEADER]: idempotencyKey,
+      },
+      body,
     });
   }
 

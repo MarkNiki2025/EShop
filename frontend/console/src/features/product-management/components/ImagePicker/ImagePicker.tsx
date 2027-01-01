@@ -12,7 +12,7 @@ type ImagePickerProps = Omit<
 export function ImagePicker(props: ImagePickerProps) {
   return (
     <fieldset className={styles.picker}>
-      <legend className={styles.legend}>Картинка</legend>
+      <legend className={styles.legend}>Або виберіть готову картинку</legend>
       <label className={styles.option}>
         <input type="radio" value="" {...props} />
         <ProductImage path={null} alt="" />
