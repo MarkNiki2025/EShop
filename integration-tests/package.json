@@ -1,0 +1,25 @@
+{
+  "name": "@eshop/integration-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:integration": "vitest run"
+  },
+  "devDependencies": {
+    "@confluentinc/kafka-javascript": "catalog:",
+    "@eshop/inventory": "workspace:*",
+    "@eshop/monitoring": "workspace:*",
+    "@eshop/notifications": "workspace:*",
+    "@eshop/orders": "workspace:*",
+    "@eshop/payments": "workspace:*",
+    "@eshop/shared": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "pg": "catalog:",
+    "stripe": "catalog:",
+    "testcontainers": "catalog:",
+    "vitest": "catalog:"
+  }
+}
