@@ -11,6 +11,8 @@ import {
 import type { Shop } from "./shop.js";
 import { waitUntil } from "./wait-until.js";
 
+const STREAM_TIMEOUT_MS = 30_000;
+
 interface GatewayRequest {
   path: string;
   body: unknown;
@@ -122,6 +124,28 @@ export class Operator {
     );
   }
 
+  async readStream(path: string, messageCount: number): Promise<string[]> {
+    const response = await fetch(`${this.gatewayUrl}${path}`, {
+      headers: { cookie: this.cookies },
+      signal: AbortSignal.timeout(STREAM_TIMEOUT_MS),
+    });
+    if (!response.ok || !response.body) {
+      throw new Error(`${path} answered ${response.status}`);
+    }
+    const messages: string[] = [];
+    let text = "";
+    for await (const chunk of response.body.pipeThrough(
+      new TextDecoderStream(),
+    )) {
+      text += chunk;
+      const blocks = text.split("\n\n");
+      text = blocks.pop() ?? "";
+      messages.push(...blocks.flatMap((block) => readData(block) ?? []));
+      if (messages.length >= messageCount) break;
+    }
+    return messages;
+  }
+
   private async readProducts(): Promise<ManagedProduct[]> {
     const response = await fetch(`${this.gatewayUrl}/ops/products`, {
       headers: { cookie: this.cookies },
@@ -144,4 +168,11 @@ export class Operator {
       body: JSON.stringify(body),
     });
   }
+}
+
+function readData(block: string): string | undefined {
+  return block
+    .split("\n")
+    .find((line) => line.startsWith("data: "))
+    ?.slice("data: ".length);
 }
