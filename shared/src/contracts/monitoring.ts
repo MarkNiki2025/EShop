@@ -120,6 +120,8 @@ export const pageCursorSchema = z
     message: "Use either before or after, not both",
   });
 
+export const changeStreamSchemas = { changed: z.object({}) };
+
 export const kafkaMessageStreamSchemas = {
   "kafka.message": kafkaMessageSchema,
 };

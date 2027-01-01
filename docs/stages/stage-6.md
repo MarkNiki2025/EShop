@@ -44,9 +44,9 @@ Schemas: `shared/src/contracts/monitoring.ts`. All under `gateway`, operator onl
 | `GET /ops/services`; live changes in `GET /ops/services/stream` (SSE) | `serviceStatesSchema`; `serviceStateStreamSchemas` |
 | `GET /ops/events` with `kafkaMessageFiltersSchema` and `pageCursorSchema` | `kafkaMessagesPageSchema`, 50 per page |
 | `GET /ops/events/stream` with the same filters (SSE) | `kafkaMessageStreamSchemas` |
-| `GET /ops/orders` with `before`, `GET /ops/orders/:id` | `orderSummariesPageSchema`; `orderTraceSchema` |
+| `GET /ops/orders` with `before`, `GET /ops/orders/:id`; signals in `GET /ops/orders/stream` and `GET /ops/orders/:id/stream` (SSE) | `orderSummariesPageSchema`; `orderTraceSchema`; `changeStreamSchemas` |
 | `GET /ops/topics`; live changes in `GET /ops/topics/stream` (SSE) | `topicsSchema`, lag history for 15 minutes; `topicStreamSchemas` |
-| `GET /ops/dead-letters` with `before`, `POST .../replay`, `POST .../discard` with `deadLetterSelectionSchema` | `deadLettersPageSchema`; 204 |
+| `GET /ops/dead-letters` with `before`, `POST .../replay`, `POST .../discard` with `deadLetterSelectionSchema`; signals in `GET /ops/dead-letters/stream` (SSE) | `deadLettersPageSchema`; 204; `changeStreamSchemas` |
 | `GET /ops/chaos`, `PUT /ops/chaos/settings`, `POST /ops/chaos/runs`, `POST /ops/chaos/services/:name/stop` and `/start` | `chaosStateSchema`; 204 |
 
 - `position` is the row number in the `monitoring` database. Pages are always newest first. `before` returns the 50 closest older messages, `after` the 50 closest newer ones; `hasMore` is about the same direction. Page numbers would repeat rows, because new events shift the list.
@@ -77,6 +77,8 @@ All pages are built. Login, events, orders, topics, dead letters, chaos and serv
 - **Requests:** `gateway` checks the operator and passes the request to `monitoring` without cookies, with the same `correlationId`. If `monitoring` does not answer, the console gets 503.
 - **Live events:** a message is sent to the stream only after it is saved. After a lost connection the console asks for `after` its newest position, so nothing is missed. Every 25 seconds a heartbeat keeps the stream open.
 - **Orders:** one `CreateOrder` message is one row of the list. The status is a pure function of all messages of the order. It takes the furthest state reached, not the last message, because after a rebuild the topics are read one after another. A message with an error does not change the status.
+- **Live orders and dead letters:** the stream sends only the signal `changed`, and the page loads its data again with the usual GET. The lists have pages, so a new row moves the borders of all loaded pages, and sending one row would leave gaps or repeats. `monitoring` joins changes into at most one signal per second, so 500 orders do not cause 500 reloads. One order gets one more signal five seconds after its last message, because its logs reach Loki later than its events. Replay and discard send a signal too, so a second operator sees the decision. After a lost connection the page reloads by itself.
+- **Hidden tabs:** the browser allows only six connections to `gateway` over HTTP/1.1, and every console tab needs two for its streams. Without a limit three open tabs take all six, and every button waits forever. A hidden tab closes its streams and opens them again when the operator returns; the page then loads what it missed. The storefront uses the same code (`shared/src/frontend/event-stream.ts`).
 - **Services:** `monitoring` asks `/ready` of every service each 5 seconds, only while someone needs the answer.
 
 ## Metrics and topics (step 10)

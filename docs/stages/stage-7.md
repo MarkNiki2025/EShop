@@ -12,7 +12,7 @@ Unit tests check rules, but the promises of the shop are made between processes:
 - **Services are real processes** (`node dist/main.js`): `orders`, `inventory`, `payments`, `notifications`, `monitoring`, `gateway`. A test can kill one with `SIGKILL`.
 - **Tests look from outside:** they publish a command to Kafka, read all topics with their own consumer group and check the databases. They do not import code of the services.
 - **Payments are simulated** with the scenario products of [stage 6](stage-6.md). Late money comes through the real webhook with a signed test message. Stripe itself is never called.
-- **`gateway` is used only by the product and metrics tests:** in the order process it only passes the command on, so the order tests publish that command themselves.
+- **`gateway` is used only by the product and live console tests:** in the order process it only passes the command on, so the order tests publish that command themselves.
 
 ## What is checked
 
@@ -22,7 +22,7 @@ Unit tests check rules, but the promises of the shop are made between processes:
 | `delivery.test.ts` | every event of an order sent again changes nothing; an event saved before a crash is sent after the restart; a broken message and an unknown version go to the dead letters without stopping the partition; version 1 of `OrderCancelled` still works |
 | `chaos.test.ts` | 500 orders with 35% failed payments, 30% duplicates and 20% events out of order, while `inventory` and `payments` are killed and `orders` restarts |
 | `products.test.ts` | products and stock changed by the operator through `gateway`, see [stage 9](stage-9.md) |
-| `metrics.test.ts` | the lag of a stopped service grows in the live stream of the console |
+| `live-console.test.ts` | live streams of the console: a new order, a change of one order, a new dead letter, the growing lag of a stopped service |
 
 After the 500 orders the test compares the databases: every order is finished, stock is not negative, no unit is lost or created, every confirmed order has exactly one successful payment and no other order has one. It also checks the three invariants of the console and that nothing went to the dead letters.
 

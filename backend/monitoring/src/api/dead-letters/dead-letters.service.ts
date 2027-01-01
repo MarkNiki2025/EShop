@@ -1,5 +1,7 @@
 import type { DeadLettersPage } from "@eshop/shared/contracts";
-import { Injectable } from "@nestjs/common";
+import { Injectable, type MessageEvent } from "@nestjs/common";
+import type { Observable } from "rxjs";
+import { signalChanges } from "@/common/live-stream.js";
 import { PAGE_SIZE, toNewestFirstPage } from "@/common/pagination.js";
 import type {
   DeadLetterDecisionStatus,
@@ -7,6 +9,7 @@ import type {
   Prisma,
 } from "@/generated/prisma/client.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
+import { DeadLetterMessagesService } from "@/internal/dead-letter-messages/dead-letter-messages.service.js";
 import { DeadLetterReplayService } from "@/internal/dead-letter-replay/dead-letter-replay.service.js";
 import {
   filterByPlaces,
@@ -26,7 +29,12 @@ export class DeadLettersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly replayer: DeadLetterReplayService,
+    private readonly messages: DeadLetterMessagesService,
   ) {}
+
+  watch(): Observable<MessageEvent> {
+    return signalChanges(this.messages.watchChanges());
+  }
 
   async getPage(before?: number): Promise<DeadLettersPage> {
     const found = await this.prisma.deadLetter.findMany({
@@ -52,12 +60,14 @@ export class DeadLettersService {
       },
       { timeout: REPLAY_TIMEOUT_MS },
     );
+    this.messages.announceChange();
   }
 
   async discard(positions: number[]): Promise<void> {
     await this.prisma.$transaction((transaction) =>
       this.saveDecisions(transaction, { positions, status: "discarded" }),
     );
+    this.messages.announceChange();
   }
 
   private async saveDecisions(

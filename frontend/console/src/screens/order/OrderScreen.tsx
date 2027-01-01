@@ -1,14 +1,16 @@
 "use client";
 
 import type { OrderTrace } from "@eshop/shared/contracts";
-import { Button } from "@eshop/shared/frontend";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { useMemo } from "react";
 import { CopyButton } from "@/components/CopyButton/CopyButton";
+import { LiveStatus } from "@/components/LiveStatus/LiveStatus";
 import { QueryError } from "@/components/QueryError/QueryError";
 import { OrderStatus } from "@/entities/order/components/OrderStatus/OrderStatus";
 import { orderTraceQueryOptions } from "@/entities/order/order.queries";
+import { useLiveRefresh } from "@/features/live-query/useLiveRefresh";
 import { CauseTree } from "@/features/order-trace/components/CauseTree/CauseTree";
 import { TraceLogs } from "@/features/order-trace/components/TraceLogs/TraceLogs";
 import { TraceTimeline } from "@/features/order-trace/components/TraceTimeline/TraceTimeline";
@@ -36,12 +38,21 @@ function describeProblems({ order, handlings }: OrderTrace): string {
 }
 
 export function OrderScreen({ orderId }: { orderId: string }) {
+  const liveOrder = useMemo(
+    () => ({
+      path: `/ops/orders/${orderId}/stream`,
+      queryKey: orderTraceQueryOptions(orderId).queryKey,
+    }),
+    [orderId],
+  );
+  const { isLost } = useLiveRefresh(liveOrder);
   const [view, setView] = useQueryState(
     "view",
     parseAsStringLiteral(VIEWS).withDefault("timeline"),
   );
   const {
     data: trace,
+    dataUpdatedAt,
     error,
     isFetching,
     refetch,
@@ -56,9 +67,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
         <h1>
           Замовлення {shortenId(orderId)} <CopyButton text={orderId} />
         </h1>
-        <Button variant="soft" disabled={isFetching} onClick={() => refetch()}>
-          Оновити
-        </Button>
+        {trace && <LiveStatus isLost={isLost} updatedAt={dataUpdatedAt} />}
       </div>
       {error && (
         <QueryError error={error} isRetrying={isFetching} onRetry={refetch} />

@@ -34,16 +34,17 @@ export function connectEventStream<Schemas extends MessageSchemas>({
   onLost,
   beforeReconnect,
 }: ConnectionOptions<Schemas>): () => void {
-  let source: EventSource;
+  let source: EventSource | undefined;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let retryDelay = FIRST_RETRY_MS;
   let isStopped = false;
 
   const listen = <Name extends keyof Schemas & string>(
+    stream: EventSource,
     name: Name,
     schema: Schemas[Name],
   ): void => {
-    source.addEventListener(name, ({ data }: MessageEvent<string>) => {
+    stream.addEventListener(name, ({ data }: MessageEvent<string>) => {
       const result = schema.safeParse(parseJson(data));
       if (result.success) {
         handlers[name](result.data as z.infer<Schemas[Name]>);
@@ -51,37 +52,59 @@ export function connectEventStream<Schemas extends MessageSchemas>({
     });
   };
 
+  const canConnect = (): boolean =>
+    !isStopped &&
+    !document.hidden &&
+    (!source || source.readyState === EventSource.CLOSED);
+
   const reconnect = async (): Promise<void> => {
     await beforeReconnect();
-    if (!isStopped) {
+    if (canConnect()) {
       connect();
     }
   };
 
-  const connect = () => {
-    source = new EventSource(url, { withCredentials: true });
+  const connect = (): void => {
+    const stream = new EventSource(url, { withCredentials: true });
+    source = stream;
     for (const [name, schema] of Object.entries(schemas)) {
-      listen(name, schema as Schemas[string]);
+      listen(stream, name, schema as Schemas[string]);
     }
 
-    source.onopen = () => {
+    stream.onopen = () => {
       retryDelay = FIRST_RETRY_MS;
       onOpen();
     };
-    source.onerror = () => {
+    stream.onerror = () => {
       onLost();
-      if (source.readyState === EventSource.CLOSED) {
+      if (stream.readyState === EventSource.CLOSED) {
         retryTimer = setTimeout(reconnect, retryDelay);
         retryDelay = Math.min(retryDelay * 2, MAX_RETRY_MS);
       }
     };
   };
 
-  connect();
+  const disconnect = (): void => {
+    clearTimeout(retryTimer);
+    source?.close();
+  };
+
+  const followVisibility = (): void => {
+    if (document.hidden) {
+      disconnect();
+    } else {
+      void reconnect();
+    }
+  };
+
+  document.addEventListener("visibilitychange", followVisibility);
+  if (canConnect()) {
+    connect();
+  }
 
   return () => {
     isStopped = true;
-    clearTimeout(retryTimer);
-    source.close();
+    document.removeEventListener("visibilitychange", followVisibility);
+    disconnect();
   };
 }

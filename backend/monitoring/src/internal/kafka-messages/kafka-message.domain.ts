@@ -43,14 +43,18 @@ export function readMessageContent(value: Buffer | null): MessageContent {
 
 export function readEventDetails(event: EventEnvelope): EventDetails {
   const { id, type, correlationId, payload } = event;
-  const order = orderPayloadSchema.safeParse(payload);
   return {
     service: findProducer(type),
     type: toIndexedText(type),
     eventId: id,
     correlationId: toIndexedText(correlationId),
-    orderId: order.success ? order.data.orderId : null,
+    orderId: readOrderId(payload),
   };
+}
+
+export function readOrderId(payload: unknown): string | null {
+  const order = orderPayloadSchema.safeParse(payload);
+  return order.success ? order.data.orderId : null;
 }
 
 export function toStorableText(text: string): string {

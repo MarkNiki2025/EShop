@@ -1,6 +1,6 @@
 import type { KafkaMessage } from "@eshop/shared/contracts";
 import { Injectable, type OnModuleDestroy } from "@nestjs/common";
-import { endWith, ignoreElements, type Observable, Subject } from "rxjs";
+import { type Observable, Subject } from "rxjs";
 import { Prisma } from "@/generated/prisma/client.js";
 import { PrismaService } from "@/infra/prisma/prisma.service.js";
 import {
@@ -28,10 +28,6 @@ export class KafkaMessagesService implements OnModuleDestroy {
 
   watchSaved(): Observable<KafkaMessage> {
     return this.saved.asObservable();
-  }
-
-  watchStop(): Observable<true> {
-    return this.saved.pipe(ignoreElements(), endWith(true as const));
   }
 
   async saveMessages(
