@@ -50,7 +50,7 @@ Only the current state. Replace lines that are no longer true, do not add a hist
 - On the server: a product with an uploaded photo added in the console, the photo saved in the bucket and shown from outside.
 - `docker-proxy` with test containers: allowed services stop and start, every other request is refused.
 
-**Not checked:** login, a paid order, emails and the rest of the console on the server; the stop buttons of the console inside the full `pnpm stack:up`; a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).
+**Not checked:** the full `pnpm stack:up` since product photos moved to S3; login, a paid order, emails and the rest of the console on the server; the stop buttons of the console inside the full `pnpm stack:up`; a refund made by real Stripe and shown in the storefront; Prometheus and Loki inside `pnpm stack:up` (only the config was validated).
 
 ## Known problems
 
