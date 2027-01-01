@@ -10,6 +10,8 @@ export const mockProducts: Product[] = [
     imageUrl: getMockPhotoUrl("keyboard.jpg"),
     price: 349900,
     available: 12,
+    category: "peripherals",
+    createdAt: "2026-12-30T12:00:00.000Z",
   },
   {
     id: "0b0f3a5e-6a0b-4f0c-9d5e-1f2a3b4c5d02",
@@ -17,6 +19,8 @@ export const mockProducts: Product[] = [
     imageUrl: getMockPhotoUrl("mouse.jpg"),
     price: 129900,
     available: 3,
+    category: "peripherals",
+    createdAt: "2026-12-30T12:00:00.000Z",
   },
   {
     id: "0b0f3a5e-6a0b-4f0c-9d5e-1f2a3b4c5d03",
@@ -24,6 +28,8 @@ export const mockProducts: Product[] = [
     imageUrl: getMockPhotoUrl("usb-hub.jpg"),
     price: 89950,
     available: 1,
+    category: "peripherals",
+    createdAt: "2026-12-30T12:00:00.000Z",
   },
   {
     id: "0b0f3a5e-6a0b-4f0c-9d5e-1f2a3b4c5d04",
@@ -31,5 +37,7 @@ export const mockProducts: Product[] = [
     imageUrl: getMockPhotoUrl("laptop-stand.jpg"),
     price: 74900,
     available: 0,
+    category: "home",
+    createdAt: "2026-12-30T12:00:00.000Z",
   },
 ];

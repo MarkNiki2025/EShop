@@ -1,0 +1,46 @@
+import type {
+  ProductCategory,
+  productImageUrls,
+} from "@eshop/shared/contracts";
+
+export const CATEGORY_NAMES: Record<ProductCategory, string> = {
+  computers: "Комп’ютери",
+  peripherals: "Периферія",
+  audio: "Аудіо",
+  mobile: "Смартфони й гаджети",
+  storage: "Накопичувачі",
+  video: "Фото й відео",
+  home: "Дім і робоче місце",
+  other: "Інше",
+};
+
+export const IMAGE_NAMES: Record<(typeof productImageUrls)[number], string> = {
+  "/photos/armchair.svg": "Крісло",
+  "/photos/backpack.svg": "Рюкзак",
+  "/photos/battery-charging.svg": "Батарея",
+  "/photos/cable.svg": "Кабель",
+  "/photos/camera.svg": "Камера",
+  "/photos/cpu.svg": "Процесор",
+  "/photos/gamepad-2.svg": "Геймпад",
+  "/photos/hard-drive.svg": "Диск",
+  "/photos/headphones.svg": "Навушники",
+  "/photos/keyboard.jpg": "Клавіатура",
+  "/photos/lamp-desk.svg": "Лампа",
+  "/photos/laptop-stand.jpg": "Підставка",
+  "/photos/laptop.svg": "Ноутбук",
+  "/photos/memory-stick.svg": "Пам’ять",
+  "/photos/mic.svg": "Мікрофон",
+  "/photos/monitor.svg": "Монітор",
+  "/photos/mouse.jpg": "Миша",
+  "/photos/printer.svg": "Принтер",
+  "/photos/projector.svg": "Проєктор",
+  "/photos/router.svg": "Роутер",
+  "/photos/smartphone.svg": "Смартфон",
+  "/photos/speaker.svg": "Колонка",
+  "/photos/tablet.svg": "Планшет",
+  "/photos/tv.svg": "Телевізор",
+  "/photos/usb-hub.jpg": "USB-хаб",
+  "/photos/usb.svg": "Флешка",
+  "/photos/watch.svg": "Годинник",
+  "/photos/webcam.svg": "Вебкамера",
+};

@@ -12,6 +12,12 @@ export function createCacheHandlers(
   queryClient: QueryClient,
 ): EventStreamHandlers<typeof liveUpdateSchemas> {
   return {
+    "product.added": (added) =>
+      queryClient.setQueryData<Product[]>(
+        productKeys.all,
+        (products) =>
+          products && [...products.filter(({ id }) => id !== added.id), added],
+      ),
     "product.stock": ({ productId, available }) =>
       queryClient.setQueryData<Product[]>(productKeys.all, (products) =>
         products?.map((product) =>

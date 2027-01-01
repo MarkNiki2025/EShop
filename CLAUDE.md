@@ -72,7 +72,7 @@ Keep: the current task and branch, decisions with their reasons, unfinished work
 - `eventId` means the envelope `id`: a UUID created once with the event. Retries and republishing keep the same `id`.
 - `aggregateId` means the entity the event is about: `orderId` in the order flow. It is carried in `payload`, not as an envelope field.
 - `occurredAt` is when the event happened (ISO 8601, UTC), not when it was published. Never use it for ordering.
-- Partition key: always `orderId`. The only exception is `products.events`, keyed by `productId`. Order is guaranteed only within one partition of one topic.
+- Partition key: always `orderId`. The only exceptions are `products.commands` and `products.events`, keyed by `productId`. Order is guaranteed only within one partition of one topic.
 - Validate with Zod both before publishing and after receiving. Never trust a parsed message without validation.
 - Names: events are PascalCase in the past tense (`StockReserved`); topics are `<domain>.events` or `<domain>.commands`.
 - Versioning: one schema per type + version, starting at 1. Never edit a version already in use: add a new one and keep the old one while anything can still read it. Unknown versions go to the DLQ.
@@ -122,7 +122,7 @@ First start: `pnpm install`, `pnpm env:init`, `pnpm infra:up`, `pnpm db:migrate`
 - `pnpm test:integration`: starts its own Kafka and PostgreSQL in Docker and runs the integration tests, including 500 orders with failures; takes a few minutes
 - `pnpm db:migrate`: applies the existing migrations of every service; run it before the services start
 - `pnpm --filter @eshop/orders migrate:dev --name <name>`: creates and applies a migration after a change in `prisma/schema.prisma`
-- `pnpm --filter @eshop/inventory seed`: adds the starting products and their `ProductChanged` events; needs a build, safe to run twice
+- `pnpm --filter @eshop/inventory seed`: adds the starting products, gives a category to the ones saved without it, and sends their `ProductChanged` events; needs a build, safe to run twice
 - `pnpm --filter @eshop/monitoring events:rebuild`: clears the messages saved by `monitoring`; the next start reads Kafka from the beginning. Stop `monitoring` first; needs a build
 - `pnpm --filter @eshop/gateway operator:grant <email>`: gives the `operator` role to a registered user, needed to sign in to the console; needs a build
 - `stripe listen --all-snapshot --forward-to localhost:3003/webhooks/stripe`: sends Stripe test webhooks to local `payments`; its `whsec_` secret goes into `STRIPE_WEBHOOK_SECRET`

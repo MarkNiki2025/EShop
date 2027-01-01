@@ -39,7 +39,10 @@ export const eventProducers = {
   PaymentRefunded: "payments",
   CancelPayment: "orders",
   EmailSent: "notifications",
+  CreateProduct: "gateway",
+  ChangeStock: "gateway",
   ProductChanged: "inventory",
+  StockChangeRejected: "inventory",
 } as const satisfies Record<EventType, ServiceName>;
 
 const countSchema = z.int().nonnegative();

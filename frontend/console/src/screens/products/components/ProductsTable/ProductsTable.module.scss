@@ -1,0 +1,76 @@
+@use "@eshop/shared/styles" as *;
+
+.viewport {
+  margin-bottom: $space-md;
+  overflow-x: auto;
+  border: 1px solid $border;
+  border-radius: $card-radius;
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 12px $space-md;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  thead th {
+    background: $surface;
+    color: $muted;
+    font-weight: 550;
+  }
+
+  tbody th {
+    font-weight: 550;
+  }
+
+  tbody th,
+  td {
+    border-top: 1px solid $border;
+  }
+
+  .number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .category {
+    white-space: normal;
+  }
+
+  .change {
+    margin: 0;
+    font-size: 0.875rem;
+    white-space: normal;
+
+    &:not(:empty) {
+      margin-top: 4px;
+    }
+
+    &[data-status="pending"] {
+      color: $warning;
+    }
+
+    &[data-status="applied"] {
+      color: $success;
+    }
+
+    &[data-status="rejected"] {
+      color: $danger;
+    }
+  }
+}
+
+.product {
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+  min-width: 180px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}

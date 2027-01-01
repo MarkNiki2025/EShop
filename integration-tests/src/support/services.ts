@@ -106,7 +106,7 @@ export class Services {
       LOKI_URL: UNUSED_URL,
       CHAOS_ENABLED: "true",
       MONITORING_URL: this.getUrl("monitoring"),
-      GATEWAY_URL: UNUSED_URL,
+      GATEWAY_URL: this.getUrl("gateway"),
       ORDERS_URL: this.getUrl("orders"),
       INVENTORY_URL: this.getUrl("inventory"),
       PAYMENTS_URL: this.getUrl("payments"),
@@ -115,6 +115,8 @@ export class Services {
       STRIPE_SECRET_KEY: "sk_test_integration_tests",
       STRIPE_WEBHOOK_SECRET,
       STOREFRONT_URL: "http://localhost:4000",
+      CONSOLE_URL: "http://localhost:4001",
+      JWT_ACCESS_SECRET: "integration-tests-secret-32-characters",
       SHOP_EMAIL: "shop@scenario.invalid",
     };
   }

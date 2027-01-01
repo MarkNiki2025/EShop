@@ -6,4 +6,5 @@ export { createHttpClient } from "./http-client";
 export { PasswordField } from "./PasswordField";
 export { createQueryClient } from "./query-client";
 export { getReturnPath } from "./return-path";
+export { SelectField } from "./SelectField";
 export { TextField } from "./TextField";

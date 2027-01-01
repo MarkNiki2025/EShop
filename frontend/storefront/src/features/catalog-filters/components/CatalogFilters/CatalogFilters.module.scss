@@ -1,0 +1,36 @@
+@use "@eshop/shared/styles" as *;
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-md;
+  align-items: end;
+  margin-bottom: $space-lg;
+
+  @media (min-width: $breakpoint-desktop) {
+    grid-template-columns: minmax(0, 1fr) 130px 130px 220px auto;
+  }
+}
+
+.search,
+.sort,
+.checkbox {
+  grid-column: 1 / -1;
+
+  @media (min-width: $breakpoint-desktop) {
+    grid-column: auto;
+  }
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  min-height: $button-height;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: $primary;
+  }
+}

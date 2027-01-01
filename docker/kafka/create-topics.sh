@@ -20,7 +20,7 @@ keep_forever() {
 }
 
 pids=()
-for topic in orders.commands orders.events inventory.events payments.commands payments.events notifications.events products.events; do
+for topic in orders.commands orders.events inventory.events payments.commands payments.events notifications.events products.commands products.events; do
   { create_topic "$topic" 6 && keep_forever "$topic"; } &
   pids+=("$!")
   { create_topic "$topic.dlq" 1 && keep_forever "$topic.dlq"; } &

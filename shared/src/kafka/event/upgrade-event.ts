@@ -17,6 +17,9 @@ const payloadUpgrades: Partial<
   PaymentRequested: {
     1: (payload) => ({ ...payload, isSimulated: false }),
   },
+  ProductChanged: {
+    1: (payload) => ({ ...payload, category: "other" }),
+  },
 };
 
 export function upgradeToCurrentVersion(event: AppEvent): AppEvent {

@@ -21,22 +21,20 @@ describe("delivery guarantees", () => {
     await shop.events.waitForEvent(orderId, "OrderConfirmed");
     await shop.events.waitForEvent(orderId, "EmailSent");
     await readEverything();
-    const events = shop.events.readOrderEvents(orderId);
+    const events = shop.events.readEvents(orderId);
     const stockBefore = await shop.readStock(item.productId);
 
     for (const event of events) await shop.publish(event);
     await waitUntil(
       () =>
-        shop.events.readOrderEvents(orderId).length >= events.length * 2
+        shop.events.readEvents(orderId).length >= events.length * 2
           ? true
           : undefined,
       { description: "the repeated events" },
     );
     await readEverything();
 
-    const ids = new Set(
-      shop.events.readOrderEvents(orderId).map(({ id }) => id),
-    );
+    const ids = new Set(shop.events.readEvents(orderId).map(({ id }) => id));
     expect(ids).toEqual(new Set(events.map(({ id }) => id)));
     expect(await shop.readStock(item.productId)).toBe(stockBefore);
     expect(

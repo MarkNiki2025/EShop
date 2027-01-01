@@ -6,13 +6,19 @@ import {
   createOrderRequestSchema,
   orderSchema,
 } from "@/contracts/order.js";
-import { priceSchema, productSchema } from "@/contracts/product.js";
+import {
+  createProductRequestSchema,
+  priceSchema,
+  productStateSchema,
+  stockChangeSchema,
+} from "@/contracts/product.js";
 import type { EventSchemas } from "@/contracts/registry.js";
 
 const emailKindSchema = z.enum(["customer", "shop", "cancellation"]);
 
 const orderId = z.uuid();
 const paymentId = z.uuid();
+const productId = z.uuid();
 
 export const eventSchemas = {
   CreateOrder: {
@@ -66,7 +72,15 @@ export const eventSchemas = {
     }),
   },
   EmailSent: { 1: z.object({ orderId, kind: emailKindSchema }) },
-  ProductChanged: { 1: productSchema },
+  CreateProduct: { 1: createProductRequestSchema.extend({ productId }) },
+  ChangeStock: { 1: z.object({ productId, change: stockChangeSchema }) },
+  ProductChanged: {
+    1: productStateSchema.omit({ category: true }),
+    2: productStateSchema,
+  },
+  StockChangeRejected: {
+    1: z.object({ productId, change: stockChangeSchema }),
+  },
 } satisfies EventSchemas;
 
 export type EventType = keyof typeof eventSchemas;
@@ -86,7 +100,10 @@ export const currentVersions = {
   PaymentRefunded: 1,
   CancelPayment: 1,
   EmailSent: 1,
-  ProductChanged: 1,
+  CreateProduct: 1,
+  ChangeStock: 1,
+  ProductChanged: 2,
+  StockChangeRejected: 1,
 } as const satisfies Record<EventType, number>;
 
 export const eventTopics = {
@@ -104,7 +121,10 @@ export const eventTopics = {
   PaymentRefunded: "payments.events",
   CancelPayment: "payments.commands",
   EmailSent: "notifications.events",
+  CreateProduct: "products.commands",
+  ChangeStock: "products.commands",
   ProductChanged: "products.events",
+  StockChangeRejected: "products.events",
 } as const satisfies Record<EventType, string>;
 
 type CurrentSchemas = {

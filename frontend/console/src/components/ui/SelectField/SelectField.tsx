@@ -1,5 +1,4 @@
-import { useId } from "react";
-import styles from "./SelectField.module.scss";
+import { SelectField as SharedSelectField } from "@eshop/shared/frontend";
 
 type SelectFieldProps<Option extends string> = {
   label: string;
@@ -16,24 +15,18 @@ export function SelectField<Option extends string>({
   value,
   onChange,
 }: SelectFieldProps<Option>) {
-  const id = useId();
-
   return (
-    <div className={styles.field}>
-      <label htmlFor={id}>{label}</label>
-      <select
-        id={id}
-        className={styles.select}
-        value={value ?? ""}
-        onChange={({ target }) =>
-          onChange(options.find((option) => option === target.value) ?? null)
-        }
-      >
-        <option value="">{allLabel}</option>
-        {options.map((option) => (
-          <option key={option}>{option}</option>
-        ))}
-      </select>
-    </div>
+    <SharedSelectField
+      label={label}
+      value={value ?? ""}
+      onChange={({ target }) =>
+        onChange(options.find((option) => option === target.value) ?? null)
+      }
+    >
+      <option value="">{allLabel}</option>
+      {options.map((option) => (
+        <option key={option}>{option}</option>
+      ))}
+    </SharedSelectField>
   );
 }

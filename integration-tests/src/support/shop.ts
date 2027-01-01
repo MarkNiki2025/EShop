@@ -113,12 +113,9 @@ export class Shop {
   }
 
   async publish(event: AppEvent): Promise<void> {
-    if (!("orderId" in event.payload)) {
-      throw new Error(`${event.type} does not belong to an order`);
-    }
     await this.publishRaw({
       topic: eventTopics[event.type],
-      key: event.payload.orderId,
+      key: readKey(event),
       value: JSON.stringify(event),
     });
   }
@@ -266,4 +263,9 @@ export class Shop {
     this.databases.set(name, pool);
     return pool;
   }
+}
+
+function readKey({ payload }: AppEvent): string {
+  if ("orderId" in payload) return payload.orderId;
+  return "productId" in payload ? payload.productId : payload.id;
 }

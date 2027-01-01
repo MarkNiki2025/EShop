@@ -57,14 +57,14 @@ export class EventLog {
     await this.consumer.disconnect();
   }
 
-  readOrderEvents(orderId: string): AppEvent[] {
+  readEvents(eventKey: string): AppEvent[] {
     return this.messages
-      .filter(({ topic, key }) => key === orderId && !topic.endsWith(".dlq"))
+      .filter(({ topic, key }) => key === eventKey && !topic.endsWith(".dlq"))
       .flatMap(({ value }) => parseEvent(value) ?? []);
   }
 
   readOrderEventTypes(orderId: string): EventType[] {
-    return this.readOrderEvents(orderId).map(({ type }) => type);
+    return this.readEvents(orderId).map(({ type }) => type);
   }
 
   readDeadLetters(): StoredMessage[] {
@@ -72,12 +72,12 @@ export class EventLog {
   }
 
   async waitForEvent<Type extends EventType>(
-    orderId: string,
+    key: string,
     type: Type,
   ): Promise<AppEvent<Type>> {
     const event = await waitUntil(
-      () => this.readOrderEvents(orderId).find((item) => item.type === type),
-      { description: `${type} of order ${orderId}` },
+      () => this.readEvents(key).find((item) => item.type === type),
+      { description: `${type} with the key ${key}` },
     );
     return event as unknown as AppEvent<Type>;
   }

@@ -1,0 +1,10 @@
+@use "@eshop/shared/styles" as *;
+
+.image {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: $space-sm;
+  background: $border;
+  object-fit: cover;
+}

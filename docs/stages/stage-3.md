@@ -86,7 +86,7 @@ Schemas: `shared/src/contracts`. Errors: `{ code, message, correlationId }`.
 |---|---|
 | `@confluentinc/kafka-javascript` | KafkaJS has had no release since February 2023. In a test with 1500 messages and a changing group both lost and repeated nothing. Price: a native module of 30 MB |
 | `orders` keeps a copy of prices | It can price an order while `inventory` is down |
-| `products.events` has the key `productId` | Stock changes of one product must stay in order. Every other topic uses `orderId` |
+| `products.commands` and `products.events` have the key `productId` | Stock changes of one product must stay in order. Every other topic uses `orderId` |
 | `*.events` topics are kept forever | A copy can be rebuilt from zero |
 | `paymentId`, not `orderId`, is the payment key | A second attempt for one order stays possible |
 | Stripe Checkout page | Card data never reaches our site |

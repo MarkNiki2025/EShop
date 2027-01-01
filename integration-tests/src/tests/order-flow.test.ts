@@ -21,7 +21,7 @@ describe("order through every service", () => {
     await shop.events.waitForEvent(orderId, "OrderConfirmed");
     await shop.events.waitForEvent(orderId, "EmailSent");
 
-    const events = shop.events.readOrderEvents(orderId);
+    const events = shop.events.readEvents(orderId);
     expect(events.map(({ type }) => type)).toEqual(
       expect.arrayContaining([
         "CreateOrder",

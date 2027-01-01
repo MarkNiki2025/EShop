@@ -44,6 +44,7 @@ function start() {
     url: "http://localhost/live-updates",
     schemas: liveUpdateSchemas,
     handlers: {
+      "product.added": vi.fn(),
       "product.stock": callbacks.onStock,
       "order.status": callbacks.onStatus,
     },

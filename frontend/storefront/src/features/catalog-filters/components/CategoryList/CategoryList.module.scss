@@ -1,0 +1,34 @@
+@use "@eshop/shared/styles" as *;
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+  min-width: 0;
+  margin: 0 0 $space-md;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: $space-sm;
+  padding: 0;
+  font-weight: 550;
+}
+
+.category {
+  min-height: $control-height;
+  padding: 0 $space-md;
+  border: 1px solid $border;
+  border-radius: $control-radius;
+  background: $surface;
+  color: $text;
+  font: inherit;
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    border-color: $primary;
+    background: $primary;
+    color: $on-primary;
+  }
+}

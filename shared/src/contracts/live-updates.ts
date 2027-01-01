@@ -8,6 +8,7 @@ export const productStockUpdateSchema = z.object({
 });
 
 export const liveUpdateSchemas = {
+  "product.added": productSchema,
   "product.stock": productStockUpdateSchema,
   "order.status": orderStatusUpdateSchema,
 };

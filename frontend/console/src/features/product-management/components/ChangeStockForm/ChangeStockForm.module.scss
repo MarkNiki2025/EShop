@@ -1,0 +1,34 @@
+@use "@eshop/shared/styles" as *;
+
+.controls {
+  display: flex;
+  gap: $space-sm;
+
+  button {
+    min-height: $control-height;
+    padding: 0 12px;
+  }
+}
+
+.amount {
+  box-sizing: border-box;
+  width: 80px;
+  height: $control-height;
+  padding: 0 12px;
+  border: 1px solid $border;
+  border-radius: $control-radius;
+  background: $surface;
+  color: $text;
+  font: inherit;
+
+  &[aria-invalid="true"] {
+    border-color: $danger;
+  }
+}
+
+.error {
+  margin: 4px 0 0;
+  color: $danger;
+  font-size: 0.875rem;
+  white-space: normal;
+}
